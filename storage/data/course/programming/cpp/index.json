@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "cpp",
+  "title": "Materi C++",
+  "description": "Bahasa berperforma tinggi untuk sistem dan kompetisi: I/O, kontrol alur, array dan vector, pointer, hingga dasar OOP dan polimorfisme.",
+  "modules": [
+    {
+      "slug": "io",
+      "title": "Pengantar & I/O (cin/cout)",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "01-io.json",
+      "order": 1
+    },
+    {
+      "slug": "loop",
+      "title": "Percabangan & Looping",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "02-loop.json",
+      "order": 2
+    },
+    {
+      "slug": "array",
+      "title": "Array & Vector",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "03-array.json",
+      "order": 3
+    },
+    {
+      "slug": "pointer",
+      "title": "Pointer",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "04-pointer.json",
+      "order": 4
+    },
+    {
+      "slug": "oop",
+      "title": "Dasar OOP",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "05-oop.json",
+      "order": 5
+    }
+  ]
+}

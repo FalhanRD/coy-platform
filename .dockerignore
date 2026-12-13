@@ -1,0 +1,9 @@
+.env
+.git
+*.zip
+scripts/
+storage/temp/*
+!storage/temp/.gitkeep
+storage/ratelimit/*
+!storage/ratelimit/.gitkeep
+node_modules

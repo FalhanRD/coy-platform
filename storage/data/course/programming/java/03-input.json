@@ -1,0 +1,198 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "input",
+  "order": 3,
+  "title": "Input dengan Scanner",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Program interaktif membaca data dari pengguna memakai kelas <code>Scanner</code> dari paket <code>java.util</code>. Buat objeknya dengan <code>new Scanner(System.in)</code>.</p><table><tr><th>Method</th><th>Membaca</th></tr><tr><td><code>nextInt()</code></td><td>bilangan bulat</td></tr><tr><td><code>nextDouble()</code></td><td>bilangan desimal</td></tr><tr><td><code>next()</code></td><td>satu kata</td></tr><tr><td><code>nextLine()</code></td><td>satu baris penuh</td></tr></table>",
+    "analogy": "`Scanner` seperti **petugas loket** yang menerima data dari pengguna: kamu tinggal memanggil method yang sesuai (`nextInt` untuk angka, `nextLine` untuk satu baris).",
+    "when": [
+      "Program interaktif yang butuh angka atau nama dari pengguna.",
+      "Soal ujian yang membaca masukan dari *stdin*."
+    ]
+  },
+  "anatomy": {
+    "intro": "Method `Scanner` dan tipe yang dibacanya:",
+    "head": [
+      "Method",
+      "Membaca",
+      "Berhenti di"
+    ],
+    "rows": [
+      [
+        "`nextInt()`",
+        "bilangan bulat",
+        "spasi/Enter berikutnya"
+      ],
+      [
+        "`nextDouble()`",
+        "bilangan desimal",
+        "spasi/Enter berikutnya"
+      ],
+      [
+        "`next()`",
+        "satu kata",
+        "spasi"
+      ],
+      [
+        "`nextLine()`",
+        "satu baris penuh",
+        "Enter"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Membaca nama dan dua bilangan",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "import java.util.Scanner;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Scanner sc = new Scanner(System.in);",
+        "        String nama = sc.next();",
+        "        int a = sc.nextInt();",
+        "        int b = sc.nextInt();",
+        "        System.out.println(\"Halo, \" + nama + \"!\");",
+        "        System.out.println(a + \" + \" + b + \" = \" + (a + b));",
+        "        sc.close();",
+        "    }",
+        "}"
+      ],
+      "stdin": "Sari\n12\n30"
+    },
+    {
+      "id": "ex2",
+      "title": "Mengatasi sisa Enter",
+      "caption": "<h3>Jebakan nextLine()</h3><p><code>nextInt()</code> tidak menghabiskan karakter Enter di akhir baris. Jika setelahnya Anda memanggil <code>nextLine()</code>, hasilnya string kosong. Solusinya: panggil <code>nextLine()</code> sekali untuk membuang sisa baris.</p>",
+      "language": "java",
+      "code": [
+        "import java.util.Scanner;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Scanner sc = new Scanner(System.in);",
+        "        int umur = sc.nextInt();",
+        "        sc.nextLine();                 // buang sisa Enter",
+        "        String alamat = sc.nextLine(); // sekarang aman",
+        "        System.out.println(umur + \" tahun, tinggal di \" + alamat);",
+        "    }",
+        "}"
+      ],
+      "stdin": "21\nJl. Merdeka No. 5, Jakarta"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Sisa Enter setelah `nextInt()`",
+      "wrong": {
+        "code": [
+          "int n = sc.nextInt();",
+          "String nama = sc.nextLine(); // kosong!"
+        ],
+        "note": "`nextLine()` langsung menelan Enter yang tersisa."
+      },
+      "right": {
+        "code": [
+          "int n = sc.nextInt();",
+          "sc.nextLine();               // buang sisa Enter",
+          "String nama = sc.nextLine();"
+        ],
+        "note": "Panggil `nextLine()` sekali untuk membuang sisa Enter."
+      },
+      "why": "`nextInt()` hanya membaca angka, sedangkan karakter Enter tetap berada di buffer."
+    }
+  ],
+  "challenge": {
+    "prompt": "Baca dua bilangan bulat dari input lalu cetak **jumlahnya**.",
+    "hint": "Panggil `sc.nextInt()` dua kali.",
+    "language": "java",
+    "starter": [
+      "import java.util.Scanner;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Scanner sc = new Scanner(System.in);",
+      "        // baca dua bilangan lalu cetak jumlahnya",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "import java.util.Scanner;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Scanner sc = new Scanner(System.in);",
+      "        int a = sc.nextInt();",
+      "        int b = sc.nextInt();",
+      "        System.out.println(a + b);",
+      "    }",
+      "}"
+    ],
+    "explanation": "Dengan input `7` dan `5`, program mencetak `12`. Ubah kotak input untuk mencoba nilai lain.",
+    "stdin": "7\n5"
+  },
+  "tips": [
+    "Di panel <b>Try it Yourself</b>, isi kotak <i>Input (stdin)</i> satu nilai per baris sesuai urutan pembacaan <code>Scanner</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Method Scanner untuk membaca satu baris teks penuh adalah ...",
+      "options": [
+        "next()",
+        "nextInt()",
+        "nextLine()",
+        "readLine()"
+      ],
+      "answerKey": "nextLine()"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Paket tempat kelas Scanner berada adalah ...",
+      "options": [
+        "java.io",
+        "java.util",
+        "java.lang",
+        "java.text"
+      ],
+      "answerKey": "java.util"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca dua bilangan bulat <code>a</code> dan <code>b</code> memakai <code>Scanner</code>, lalu cetak <b>jumlahnya</b>.",
+      "languages": {
+        "java": {
+          "label": "Java",
+          "starter": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        // cetak jumlah a + b\n    }\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "a = 7, b = 3",
+          "input": "7 3",
+          "expected": "10",
+          "pattern": "println"
+        },
+        {
+          "test": "a = -5, b = 5",
+          "input": "-5 5",
+          "expected": "0",
+          "pattern": "println"
+        },
+        {
+          "test": "a = 100, b = 250",
+          "input": "100\n250",
+          "expected": "350",
+          "pattern": "println"
+        }
+      ]
+    }
+  ]
+}

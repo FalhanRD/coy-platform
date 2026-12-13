@@ -1,0 +1,221 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "cpp",
+  "slug": "array",
+  "order": 3,
+  "title": "Array & Vector",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Array</b> menyimpan sejumlah elemen bertipe sama dengan ukuran tetap. Indeks dimulai dari <code>0</code>. <b>vector</b> (header <code>&lt;vector&gt;</code>) adalah array dinamis yang ukurannya bisa bertambah.</p>\n<h3>Array</h3>",
+    "analogy": "Array adalah **deretan loker** dengan ukuran tetap; `vector` adalah **loker yang bisa menambah slot** saat dibutuhkan.",
+    "when": [
+      "Menyimpan banyak data sejenis.",
+      "Menyortir dan mencari data dengan fungsi standar."
+    ]
+  },
+  "anatomy": {
+    "intro": "Array dibanding vector:",
+    "head": [
+      "",
+      "`int a[5]`",
+      "`vector<int> v`"
+    ],
+    "rows": [
+      [
+        "Ukuran",
+        "tetap",
+        "bisa berubah (`push_back`)"
+      ],
+      [
+        "Panjang",
+        "hitung manual",
+        "`v.size()`"
+      ],
+      [
+        "Menyortir",
+        "`sort(a, a + 5)`",
+        "`sort(v.begin(), v.end())`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Array dan loop",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int nilai[5] = {80, 65, 90, 75, 85};",
+        "    int total = 0;",
+        "    for (int i = 0; i < 5; i++) {",
+        "        total += nilai[i];",
+        "    }",
+        "    cout << \"Total: \" << total << endl;",
+        "    cout << \"Rata-rata: \" << total / 5.0 << endl;",
+        "    cout << \"Elemen pertama: \" << nilai[0] << \", terakhir: \" << nilai[4] << endl;",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "vector dan sort",
+      "caption": "<h3>vector</h3>\n<table><tr><th>Operasi</th><th>Fungsi</th></tr>\n<tr><td><code>v.push_back(x)</code></td><td>tambah di akhir</td></tr>\n<tr><td><code>v.size()</code></td><td>jumlah elemen</td></tr>\n<tr><td><code>v[i]</code>, <code>v.front()</code>, <code>v.back()</code></td><td>akses elemen</td></tr>\n<tr><td><code>sort(v.begin(), v.end())</code></td><td>urutkan naik (butuh <code>&lt;algorithm&gt;</code>)</td></tr>\n<tr><td><code>for (int x : v)</code></td><td>range-based for</td></tr></table>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "#include <vector>",
+        "#include <algorithm>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int n;",
+        "    cin >> n;",
+        "    vector<int> v(n);",
+        "    for (int i = 0; i < n; i++) cin >> v[i];",
+        "",
+        "    sort(v.begin(), v.end());",
+        "    for (int x : v) cout << x << \" \";",
+        "    cout << endl;",
+        "    cout << \"Terkecil: \" << v.front() << \", terbesar: \" << v.back() << endl;",
+        "    return 0;",
+        "}"
+      ],
+      "stdin": "5\n42 7 19 3 25"
+    },
+    {
+      "id": "ex3",
+      "title": "Array 2 dimensi (matriks)",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int m[2][3] = {{1, 2, 3}, {4, 5, 6}};",
+        "    for (int i = 0; i < 2; i++) {",
+        "        for (int j = 0; j < 3; j++) {",
+        "            cout << m[i][j] << \" \";",
+        "        }",
+        "        cout << endl;",
+        "    }",
+        "    return 0;",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Akses di luar batas array",
+      "wrong": {
+        "code": [
+          "int a[3] = {1, 2, 3};",
+          "cout << a[3];"
+        ],
+        "note": "*Undefined behavior*: tidak ada error, nilai acak bisa muncul."
+      },
+      "right": {
+        "code": [
+          "cout << a[2];          // atau v.at(3) pada vector"
+        ],
+        "note": "Jaga indeks 0 sampai ukuran-1; `at()` melempar exception bila salah."
+      },
+      "why": "C++ tidak memeriksa batas array secara otomatis."
+    }
+  ],
+  "challenge": {
+    "prompt": "Jumlahkan semua elemen `vector<int> v = {3, 5, 7, 9}` dan cetak hasilnya (`24`).",
+    "hint": "Gunakan `for (int x : v)`.",
+    "language": "cpp",
+    "starter": [
+      "#include <iostream>",
+      "#include <vector>",
+      "using namespace std;",
+      "",
+      "int main() {",
+      "    vector<int> v = {3, 5, 7, 9};",
+      "    // jumlahkan elemen",
+      "    return 0;",
+      "}"
+    ],
+    "solution": [
+      "#include <iostream>",
+      "#include <vector>",
+      "using namespace std;",
+      "",
+      "int main() {",
+      "    vector<int> v = {3, 5, 7, 9};",
+      "    int total = 0;",
+      "    for (int x : v) {",
+      "        total += x;",
+      "    }",
+      "    cout << total << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "explanation": "*Range-based for* menelusuri semua elemen tanpa indeks: 3 + 5 + 7 + 9 = 24."
+  },
+  "tips": [
+    "Mengakses <code>v[n]</code> pada vector berukuran n adalah <i>undefined behavior</i>: tidak ada pesan error yang jelas. Indeks valid adalah 0 sampai <code>size() - 1</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Indeks elemen pertama sebuah array di C++ adalah ...",
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "tergantung tipe"
+      ],
+      "answerKey": "0"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Header yang diperlukan untuk fungsi <code>sort()</code> adalah ...",
+      "options": [
+        "<vector>",
+        "<algorithm>",
+        "<iostream>",
+        "<sort>"
+      ],
+      "answerKey": "<algorithm>"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca <code>n</code>, lalu <code>n</code> bilangan bulat. Cetak <b>bilangan-bilangan itu dalam urutan terbalik</b>, dipisah spasi, dalam satu baris.",
+      "languages": {
+        "cpp": {
+          "label": "C++",
+          "starter": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i];\n    // cetak urutan terbalik\n    return 0;\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "1 2 3",
+          "input": "3\n1 2 3",
+          "expected": "3 2 1",
+          "pattern": "for|while"
+        },
+        {
+          "test": "satu elemen",
+          "input": "1\n9",
+          "expected": "9",
+          "pattern": "for|while"
+        },
+        {
+          "test": "lima elemen",
+          "input": "5\n4 8 15 16 23",
+          "expected": "23 16 15 8 4",
+          "pattern": "for|while"
+        }
+      ]
+    }
+  ]
+}

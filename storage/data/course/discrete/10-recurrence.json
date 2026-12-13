@@ -1,0 +1,150 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "recurrence",
+  "order": 10,
+  "title": "Relasi & Fungsi Rekurens",
+  "category": "Pembuktian & Rekurens",
+  "level": "Menengah",
+  "lab": "combinatorics",
+  "concept": {
+    "summary": "Mendefinisikan suku ke-n suatu barisan berdasarkan satu atau lebih suku sebelumnya disertai kondisi awal, serta mencari bentuk tertutupnya.",
+    "analogy": "Rekurens adalah cara kerja fungsi rekursif: masalah berukuran n dipecah menjadi sub-masalah berukuran lebih kecil sampai menyentuh base case. Kondisi awal adalah base case-nya.",
+    "objectives": [
+      "Menyusun relasi rekurens dari soal cerita (Hanoi, Fibonacci, tabungan).",
+      "Menghitung suku demi suku dan mencari bentuk tertutup dengan metode iterasi.",
+      "Menyelesaikan rekurens linear homogen orde dua dengan persamaan karakteristik."
+    ],
+    "blocks": [
+      {
+        "title": "Komponen rekurens",
+        "text": "Rekurens terdiri dari **relasi** (misalnya aₙ = aₙ₋₁ + aₙ₋₂) dan **kondisi awal** (a₀ = 0, a₁ = 1). Tanpa kondisi awal, barisan tidak terdefinisi tunggal."
+      },
+      {
+        "title": "Contoh klasik",
+        "items": [
+          "Faktorial: n! = n · (n − 1)!, 0! = 1.",
+          "Fibonacci: Fₙ = Fₙ₋₁ + Fₙ₋₂, F₀ = 0, F₁ = 1.",
+          "Menara Hanoi: Hₙ = 2Hₙ₋₁ + 1, H₁ = 1, bentuk tertutup Hₙ = 2ⁿ − 1.",
+          "Bunga majemuk: Mₙ = (1 + r)Mₙ₋₁."
+        ]
+      },
+      {
+        "title": "Metode iterasi (substitusi berulang)",
+        "text": "Substitusikan relasi ke dirinya sendiri sampai pola terlihat, lalu buktikan polanya dengan induksi."
+      },
+      {
+        "title": "Rekurens linear homogen orde dua",
+        "text": "Untuk aₙ = c₁aₙ₋₁ + c₂aₙ₋₂, bentuk persamaan karakteristik r² = c₁r + c₂. Bila akarnya r₁ ≠ r₂ maka aₙ = α·r₁ⁿ + β·r₂ⁿ, dan α, β ditentukan oleh dua kondisi awal. Untuk Fibonacci, r² = r + 1 memberi r = (1 ± √5)/2."
+      },
+      {
+        "title": "Kaitan dengan program",
+        "text": "Fibonacci rekursif murni memanggil dirinya berulang dan bertumbuh eksponensial; memoization atau iterasi menurunkannya menjadi O(n). Pembagian dua sub-masalah dengan biaya gabung n menghasilkan T(n) = 2T(n/2) + n = O(n log n) (contoh: merge sort)."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Jenis rekurens dan cara penyelesaiannya:",
+    "blocks": [
+      {
+        "title": "Ringkasan",
+        "head": [
+          "Jenis",
+          "Bentuk",
+          "Cara menyelesaikan"
+        ],
+        "rows": [
+          [
+            "Linear orde 1",
+            "aₙ = c·aₙ₋₁ + d",
+            "iterasi (substitusi berulang) lalu buktikan dengan induksi"
+          ],
+          [
+            "Linear homogen orde 2",
+            "aₙ = c₁aₙ₋₁ + c₂aₙ₋₂",
+            "persamaan karakteristik r² = c₁r + c₂"
+          ],
+          [
+            "Bagi-dan-taklukkan",
+            "T(n) = a·T(n/b) + f(n)",
+            "Teorema Master atau pohon rekursi"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Bentuk tertutup Menara Hanoi",
+      "problem": "Hₙ = 2Hₙ₋₁ + 1, H₁ = 1. Cari Hₙ.",
+      "steps": [
+        "Hₙ = 2(2Hₙ₋₂ + 1) + 1 = 4Hₙ₋₂ + 3",
+        "= 8Hₙ₋₃ + 7 = ... = 2ⁿ⁻¹H₁ + (2ⁿ⁻¹ − 1)",
+        "= 2ⁿ⁻¹ + 2ⁿ⁻¹ − 1 = 2ⁿ − 1"
+      ],
+      "answer": "Hₙ = 2ⁿ − 1. Untuk 4 cakram: 15 langkah."
+    },
+    {
+      "title": "Persamaan karakteristik",
+      "problem": "aₙ = 3aₙ₋₁ − 2aₙ₋₂ dengan a₀ = 1, a₁ = 3.",
+      "steps": [
+        "r² − 3r + 2 = 0, sehingga r = 1 atau r = 2.",
+        "aₙ = α + β·2ⁿ. Dari a₀: α + β = 1; dari a₁: α + 2β = 3, maka β = 2 dan α = −1.",
+        "Cek: a₂ = 3·3 − 2·1 = 7 dan 2³ − 1 = 7."
+      ],
+      "answer": "aₙ = 2ⁿ⁺¹ − 1."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Rekurens tanpa kondisi awal",
+      "wrong": "aₙ = aₙ₋₁ + aₙ₋₂  (selesai)",
+      "right": "Sertakan kondisi awal, misalnya a₀ = 0 dan a₁ = 1.",
+      "why": "Tanpa kondisi awal, banyak barisan berbeda memenuhi relasi yang sama."
+    },
+    {
+      "title": "Rumus ditebak dari beberapa suku",
+      "wrong": "Tiga suku pertama cocok, jadi rumusnya pasti benar.",
+      "right": "Buktikan rumus tertutup dengan induksi.",
+      "why": "Pola awal bisa menipu; hanya bukti yang menjamin semua n."
+    }
+  ],
+  "challenge": {
+    "prompt": "Diketahui a₀ = 1, a₁ = 2, dan aₙ = aₙ₋₁ + 2·aₙ₋₂. Hitung a₄ dan tebak rumus tertutupnya.",
+    "hint": "Hitung a₂, a₃, lalu a₄ berurutan.",
+    "steps": [
+      "a₂ = 2 + 2·1 = 4",
+      "a₃ = 4 + 2·2 = 8",
+      "a₄ = 8 + 2·4 = 16",
+      "Persamaan karakteristik r² − r − 2 = 0 → r = 2 atau r = −1; dengan a₀ = 1 dan a₁ = 2 didapat aₙ = 2ⁿ."
+    ],
+    "answer": "a₄ = 16, dengan rumus tertutup aₙ = 2ⁿ."
+  },
+  "labTip": "Di Lab 5 panel kanan, pilih Fibonacci atau Menara Hanoi dan tekan Langkah Berikutnya untuk melihat suku demi suku dihitung dari suku sebelumnya.",
+  "preset": {
+    "lab": "combinatorics",
+    "recurrence": "hanoi"
+  },
+  "quiz": [
+    {
+      "q": "Jika aₙ = 2·aₙ₋₁ + 1 dengan a₁ = 1, maka nilai a₃ adalah...",
+      "options": [
+        "7",
+        "5",
+        "9"
+      ],
+      "answer": 0,
+      "explain": "a₂ = 2·1 + 1 = 3, lalu a₃ = 2·3 + 1 = 7."
+    },
+    {
+      "q": "Banyak langkah minimum Menara Hanoi untuk 4 cakram adalah...",
+      "options": [
+        "15",
+        "8",
+        "16"
+      ],
+      "answer": 0,
+      "explain": "Hₙ = 2ⁿ − 1, sehingga H₄ = 16 − 1 = 15."
+    }
+  ]
+}

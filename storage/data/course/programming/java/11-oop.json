@@ -1,0 +1,198 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "oop",
+  "order": 11,
+  "title": "OOP: Class, Object & Constructor",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Class</b> adalah cetak biru; <b>object</b> adalah hasil nyata dari class (dibuat dengan <code>new</code>). <b>Constructor</b> adalah method khusus dengan nama sama seperti class dan tanpa tipe kembalian, dipakai untuk menginisialisasi object. Kata kunci <code>this</code> merujuk ke object saat ini.</p>",
+    "analogy": "**Class** adalah cetak biru rumah; **object** adalah rumah yang benar-benar dibangun dari cetak biru itu. Satu cetak biru bisa menghasilkan banyak rumah dengan isi berbeda.",
+    "when": [
+      "Memodelkan benda nyata (Mahasiswa, Akun, Produk) beserta data dan perilakunya.",
+      "Program besar yang butuh struktur dan bagian yang bisa dipakai ulang."
+    ]
+  },
+  "anatomy": {
+    "intro": "Komponen sebuah class:",
+    "head": [
+      "Komponen",
+      "Peran",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "Field",
+        "data milik objek",
+        "`String nama;`"
+      ],
+      [
+        "Constructor",
+        "menyiapkan objek saat dibuat",
+        "`Mahasiswa(String nama) {...}`"
+      ],
+      [
+        "Method",
+        "perilaku objek",
+        "`void perkenalan()`"
+      ],
+      [
+        "`this`",
+        "merujuk objek saat ini",
+        "`this.nama = nama;`"
+      ],
+      [
+        "`static`",
+        "milik class, bukan objek",
+        "`static int jumlah;`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Class, object, dan constructor",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static class Mahasiswa {",
+        "        String nama;",
+        "        int semester;",
+        "",
+        "        Mahasiswa(String nama, int semester) {",
+        "            this.nama = nama;",
+        "            this.semester = semester;",
+        "        }",
+        "",
+        "        void perkenalan() {",
+        "            System.out.println(\"Saya \" + nama + \", semester \" + semester);",
+        "        }",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        Mahasiswa a = new Mahasiswa(\"Sari\", 3);",
+        "        Mahasiswa b = new Mahasiswa(\"Budi\", 5);",
+        "        a.perkenalan();",
+        "        b.perkenalan();",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Instance method dan penghitung st…",
+      "caption": "<h3>Method dan Anggota static</h3>\n<p>Method biasa (<i>instance method</i>) bekerja pada data satu object. Anggota <code>static</code> dimiliki oleh <b>class</b> itu sendiri dan dipakai bersama semua object, misalnya penghitung jumlah object yang dibuat.</p>",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static class Kotak {",
+        "        static int jumlah = 0;",
+        "        int panjang, lebar;",
+        "",
+        "        Kotak(int panjang, int lebar) {",
+        "            this.panjang = panjang;",
+        "            this.lebar = lebar;",
+        "            jumlah++;",
+        "        }",
+        "",
+        "        int luas() { return panjang * lebar; }",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        Kotak a = new Kotak(3, 4);",
+        "        Kotak b = new Kotak(5, 2);",
+        "        System.out.println(a.luas() + \" \" + b.luas());",
+        "        System.out.println(\"Jumlah kotak: \" + Kotak.jumlah);",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Lupa `new` saat membuat objek",
+      "wrong": {
+        "code": [
+          "Mahasiswa m;",
+          "m.perkenalan();"
+        ],
+        "note": "`m` belum menunjuk objek: `NullPointerException`."
+      },
+      "right": {
+        "code": [
+          "Mahasiswa m = new Mahasiswa(\"Sari\");",
+          "m.perkenalan();"
+        ],
+        "note": "Buat objek dengan `new` sebelum memakainya."
+      },
+      "why": "Mendeklarasikan variabel tidak otomatis membuat objek."
+    }
+  ],
+  "challenge": {
+    "prompt": "Lengkapi class `Kucing` (field `nama`, constructor, method `suara()`) agar mencetak `Mimi berkata: meong`.",
+    "hint": "Constructor menyimpan `nama` memakai `this.nama = nama`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    static class Kucing {",
+      "        // field, constructor, dan method suara()",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Kucing k = new Kucing(\"Mimi\");",
+      "        k.suara();",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    static class Kucing {",
+      "        String nama;",
+      "",
+      "        Kucing(String nama) {",
+      "            this.nama = nama;",
+      "        }",
+      "",
+      "        void suara() {",
+      "            System.out.println(nama + \" berkata: meong\");",
+      "        }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Kucing k = new Kucing(\"Mimi\");",
+      "        k.suara();",
+      "    }",
+      "}"
+    ],
+    "explanation": "Constructor menyimpan nama ke field melalui `this`, sedangkan `suara()` membaca field itu untuk membentuk kalimat."
+  },
+  "tips": [
+    "Di proyek nyata, tiap class biasanya berada di file sendiri. Di sini dibuat <code>static class</code> di dalam <code>Main</code> agar muat dalam satu file."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Ciri utama sebuah constructor adalah ...",
+      "options": [
+        "Memakai kata void",
+        "Namanya sama dengan nama class dan tanpa tipe kembalian",
+        "Harus bernama init",
+        "Hanya boleh satu per program"
+      ],
+      "answerKey": "Namanya sama dengan nama class dan tanpa tipe kembalian"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Kata kunci untuk membuat object dari sebuah class adalah ...",
+      "options": [
+        "create",
+        "new",
+        "make",
+        "object"
+      ],
+      "answerKey": "new"
+    }
+  ]
+}

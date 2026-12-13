@@ -1,0 +1,153 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "functions",
+  "order": 8,
+  "title": "Fungsi (Injektif, Surjektif, Bijektif)",
+  "category": "Himpunan & Pemetaan",
+  "level": "Menengah",
+  "lab": "relation",
+  "concept": {
+    "summary": "Pemetaan khusus di mana setiap elemen domain dipasangkan ke tepat satu elemen kodomain, beserta klasifikasi satu-satu (injektif), pada (surjektif), dan korespondensi satu-satu (bijektif).",
+    "analogy": "Injektif: tidak ada target kodomain yang 'rebutan' (maksimal 1 panah masuk). Surjektif: semua target kodomain 'terpakai' (minimal 1 panah masuk). Bijektif: tepat 1 panah masuk untuk setiap target, sehingga fungsinya bisa dibalik.",
+    "objectives": [
+      "Membedakan fungsi dari relasi biasa serta domain, kodomain, dan range.",
+      "Menguji injektif, surjektif, dan bijektif pada diagram panah dan pada rumus.",
+      "Menghitung banyak fungsi dan komposisi fungsi."
+    ],
+    "blocks": [
+      {
+        "title": "Definisi fungsi f : A → B",
+        "text": "Setiap a ∈ A memiliki **tepat satu** f(a) ∈ B. A adalah **domain**, B adalah **kodomain**, dan himpunan nilai yang benar-benar dicapai f(A) adalah **range** (range ⊆ kodomain). Di diagram panah: setiap elemen domain punya tepat satu panah keluar."
+      },
+      {
+        "title": "Tiga klasifikasi",
+        "items": [
+          "**Injektif** (satu-satu): f(a₁) = f(a₂) ⇒ a₁ = a₂. Tidak ada dua input berbeda yang menuju output sama.",
+          "**Surjektif** (pada): ∀b ∈ B ∃a ∈ A: f(a) = b. Range sama dengan kodomain.",
+          "**Bijektif**: injektif sekaligus surjektif. Hanya fungsi bijektif yang punya invers f⁻¹."
+        ]
+      },
+      {
+        "title": "Menghitung (|A| = m, |B| = n)",
+        "items": [
+          "Banyak semua fungsi A → B adalah n^m.",
+          "Fungsi injektif ada bila m ≤ n, banyaknya P(n, m) = n!/(n − m)!.",
+          "Fungsi surjektif butuh m ≥ n. Fungsi bijektif butuh m = n dan banyaknya n!.",
+          "Prinsip sarang merpati: bila m > n, tidak mungkin injektif."
+        ]
+      },
+      {
+        "title": "Komposisi",
+        "text": "(g ∘ f)(x) = g(f(x)). Komposisi dua fungsi injektif adalah injektif; komposisi dua fungsi surjektif adalah surjektif."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Sifat fungsi dan ciri pada diagram panah:",
+    "blocks": [
+      {
+        "title": "Ringkasan",
+        "head": [
+          "Sifat",
+          "Syarat",
+          "Ciri diagram panah"
+        ],
+        "rows": [
+          [
+            "Fungsi",
+            "setiap a ∈ A punya tepat satu f(a)",
+            "tiap elemen domain: tepat 1 panah keluar"
+          ],
+          [
+            "Injektif",
+            "f(a₁) = f(a₂) ⇒ a₁ = a₂",
+            "tiap elemen kodomain: maksimal 1 panah masuk"
+          ],
+          [
+            "Surjektif",
+            "∀b ∃a: f(a) = b",
+            "tiap elemen kodomain: minimal 1 panah masuk"
+          ],
+          [
+            "Bijektif",
+            "injektif dan surjektif",
+            "tiap elemen kodomain: tepat 1 panah masuk"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "f(x) = x² pada bilangan bulat",
+      "problem": "Apakah f : ℤ → ℤ, f(x) = x² injektif? surjektif?",
+      "steps": [
+        "f(2) = f(−2) = 4 dengan 2 ≠ −2, sehingga tidak injektif.",
+        "Tidak ada x dengan x² = 2 atau x² = −1, sehingga tidak surjektif."
+      ],
+      "answer": "Bukan injektif dan bukan surjektif. Bila domain dibatasi ke ℕ, fungsi menjadi injektif."
+    },
+    {
+      "title": "Invers fungsi linear",
+      "problem": "f : ℝ → ℝ, f(x) = 2x + 1. Tunjukkan bijektif dan cari inversnya.",
+      "steps": [
+        "Injektif: 2a + 1 = 2b + 1 ⇒ a = b.",
+        "Surjektif: untuk y sembarang, x = (y − 1)/2 menghasilkan f(x) = y.",
+        "Dari y = 2x + 1 diperoleh x = (y − 1)/2."
+      ],
+      "answer": "Bijektif dengan f⁻¹(y) = (y − 1)/2."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Larangan panah masuk disalahartikan sebagai syarat fungsi",
+      "wrong": "Fungsi tidak boleh punya dua panah masuk ke satu elemen kodomain.",
+      "right": "Larangan itu syarat **injektif**. Fungsi hanya melarang dua panah **keluar** dari satu elemen domain.",
+      "why": "Dua input boleh menghasilkan output yang sama pada fungsi biasa."
+    },
+    {
+      "title": "Kodomain disamakan dengan range",
+      "wrong": "Range sama dengan kodomain.",
+      "right": "Range ⊆ kodomain; keduanya sama hanya jika fungsi surjektif.",
+      "why": "Range hanya berisi nilai yang benar-benar dicapai."
+    }
+  ],
+  "challenge": {
+    "prompt": "f : {1, 2, 3} → {a, b, c, d} dengan f(1) = a, f(2) = b, f(3) = c. Apakah f injektif? surjektif? Berapa banyak fungsi injektif dari A ke B?",
+    "hint": "Hitung P(4, 3).",
+    "steps": [
+      "Tiga input menuju tiga output berbeda, sehingga injektif.",
+      "Elemen d tidak dituju, sehingga tidak surjektif.",
+      "Banyak fungsi injektif = P(4, 3) = 4 · 3 · 2 = 24."
+    ],
+    "answer": "Injektif, tidak surjektif, dan ada 24 fungsi injektif dari A ke B."
+  },
+  "labTip": "Di Lab 4 bagian Pemetaan Fungsi, ubah f(a) sampai f(d) lewat dropdown dan perhatikan tiga kartu klasifikasi serta daftar elemen kodomain yang 'rebutan' atau 'menganggur'.",
+  "preset": {
+    "lab": "relation",
+    "function": "nonInjective"
+  },
+  "quiz": [
+    {
+      "q": "Fungsi yang sekaligus bersifat injektif dan surjektif disebut...",
+      "options": [
+        "Bijektif (korespondensi satu-satu)",
+        "Konstan",
+        "Relasi parsial"
+      ],
+      "answer": 0,
+      "explain": "Bijektif = injektif + surjektif, dan hanya fungsi bijektif yang memiliki invers."
+    },
+    {
+      "q": "Himpunan A dan B sama-sama berukuran 4. Jika f : A → B injektif, maka f pasti...",
+      "options": [
+        "Surjektif (jadi bijektif)",
+        "Konstan",
+        "Tidak surjektif"
+      ],
+      "answer": 0,
+      "explain": "Empat input berbeda menempati empat output berbeda, sehingga seluruh kodomain terpakai."
+    }
+  ]
+}

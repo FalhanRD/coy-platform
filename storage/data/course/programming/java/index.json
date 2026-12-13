@@ -1,0 +1,153 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "title": "Materi Java",
+  "description": "Bahasa berorientasi objek yang dipakai di Android dan backend perusahaan. Dari sintaks dasar, array, dan method, hingga OOP, exception, ArrayList, dan HashMap.",
+  "modules": [
+    {
+      "slug": "intro",
+      "title": "Pengantar Java",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "01-intro.json",
+      "order": 1
+    },
+    {
+      "slug": "var",
+      "title": "Variabel & Tipe Data",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "02-var.json",
+      "order": 2
+    },
+    {
+      "slug": "input",
+      "title": "Input dengan Scanner",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "03-input.json",
+      "order": 3
+    },
+    {
+      "slug": "op",
+      "title": "Operator",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "04-op.json",
+      "order": 4
+    },
+    {
+      "slug": "math",
+      "title": "Kelas Math & Bilangan Acak",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "05-math.json",
+      "order": 5
+    },
+    {
+      "slug": "str",
+      "title": "Strings",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "06-str.json",
+      "order": 6
+    },
+    {
+      "slug": "if",
+      "title": "Percabangan: if & switch",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "07-if.json",
+      "order": 7
+    },
+    {
+      "slug": "loop",
+      "title": "Perulangan (Loops)",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "08-loop.json",
+      "order": 8
+    },
+    {
+      "slug": "arr",
+      "title": "Array 1D & 2D",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "09-arr.json",
+      "order": 9
+    },
+    {
+      "slug": "method",
+      "title": "Method",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "10-method.json",
+      "order": 10
+    },
+    {
+      "slug": "oop",
+      "title": "OOP: Class, Object & Constructor",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "11-oop.json",
+      "order": 11
+    },
+    {
+      "slug": "enc",
+      "title": "Encapsulation",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "12-enc.json",
+      "order": 12
+    },
+    {
+      "slug": "inh",
+      "title": "Inheritance (Pewarisan)",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "13-inh.json",
+      "order": 13
+    },
+    {
+      "slug": "poly",
+      "title": "Polymorphism",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "14-poly.json",
+      "order": 14
+    },
+    {
+      "slug": "abs",
+      "title": "Abstract Class & Interface",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "15-abs.json",
+      "order": 15
+    },
+    {
+      "slug": "exc",
+      "title": "Exception Handling",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "16-exc.json",
+      "order": 16
+    },
+    {
+      "slug": "list",
+      "title": "ArrayList",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "17-list.json",
+      "order": 17
+    },
+    {
+      "slug": "map",
+      "title": "HashMap",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "18-map.json",
+      "order": 18
+    }
+  ]
+}

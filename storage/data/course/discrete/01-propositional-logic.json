@@ -1,0 +1,198 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "propositional-logic",
+  "order": 1,
+  "title": "Logika Proposisi & Pengkondisionalan",
+  "category": "Logika & Pembuktian",
+  "level": "Dasar",
+  "lab": "logic",
+  "concept": {
+    "summary": "Mempelajari pernyataan yang bernilai benar atau salah serta perangkai logika: negasi, konjungsi, disjungsi, XOR, implikasi p → q, dan biimplikasi p ↔ q.",
+    "analogy": "Bayangkan p → q sebagai janji sistem: 'Jika syarat p terpenuhi, maka jaminan q aktif.' Janji hanya dilanggar (bernilai FALSE) ketika syarat p TRUE tetapi hasil q FALSE. Bila syaratnya tidak terpenuhi, janji tidak pernah dilanggar sehingga nilainya TRUE.",
+    "objectives": [
+      "Membedakan proposisi dari kalimat yang bukan proposisi (pertanyaan, perintah, kalimat terbuka).",
+      "Menyusun tabel kebenaran untuk ¬, ∧, ∨, ⊕, → dan ↔.",
+      "Menentukan konverse, invers, dan kontraposisi dari p → q, serta mengklasifikasikan ekspresi sebagai tautologi, kontradiksi, atau kontingensi."
+    ],
+    "blocks": [
+      {
+        "title": "Apa itu proposisi?",
+        "text": "Proposisi adalah kalimat deklaratif yang bernilai **tepat satu**: benar atau salah. `2 + 3 = 5` adalah proposisi (benar). `x + 3 = 5` bukan proposisi karena nilainya bergantung pada x (kalimat terbuka). Pertanyaan ('Apakah server hidup?') dan perintah ('Tutup pintunya!') juga bukan proposisi."
+      },
+      {
+        "title": "Membaca p → q dengan benar",
+        "text": "Dalam p → q, p disebut **hipotesis/anteseden** dan q **konklusi/konsekuen**. Semua kalimat berikut berarti p → q:",
+        "items": [
+          "'Jika p maka q'  dan  'q jika p'",
+          "'p hanya jika q'",
+          "'p adalah syarat cukup untuk q'  (cukup p terjadi agar q terjamin)",
+          "'q adalah syarat perlu untuk p'  (tanpa q, p mustahil terjadi)"
+        ]
+      },
+      {
+        "title": "Tautologi, kontradiksi, kontingensi",
+        "text": "**Tautologi** selalu TRUE di semua baris (contoh: `p || !p`). **Kontradiksi** selalu FALSE (contoh: `p && !p`). **Kontingensi** bergantung pada nilai variabel, sebagian baris TRUE dan sebagian FALSE. Lab 1 mengklasifikasikan ekspresi Anda secara otomatis."
+      },
+      {
+        "title": "Prioritas operator pada Lab",
+        "text": "Dari yang paling kuat mengikat ke yang paling lemah: `!`, lalu `&&`, lalu `^`, lalu `||`, lalu `->`, lalu `<->`. Operator `->` bersifat asosiatif kanan, jadi `p -> q -> r` dibaca `p -> (q -> r)`. Gunakan kurung bila ragu."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Perangkai logika dan tabel kebenaran",
+        "text": "Pada tabel ini T = True dan F = False. Kolom terakhir memberi kapan hasilnya bernilai TRUE.",
+        "head": [
+          "Operator",
+          "Simbol / di Lab",
+          "Bernilai TRUE jika"
+        ],
+        "rows": [
+          [
+            "Negasi",
+            "¬p  /  !p",
+            "p bernilai F"
+          ],
+          [
+            "Konjungsi",
+            "p ∧ q  /  p && q",
+            "p dan q keduanya T"
+          ],
+          [
+            "Disjungsi (inklusif)",
+            "p ∨ q  /  p || q",
+            "minimal satu dari p, q bernilai T"
+          ],
+          [
+            "XOR (eksklusif)",
+            "p ⊕ q  /  p ^ q",
+            "tepat satu dari p, q bernilai T"
+          ],
+          [
+            "Implikasi",
+            "p → q  /  p -> q",
+            "kecuali p = T dan q = F"
+          ],
+          [
+            "Biimplikasi",
+            "p ↔ q  /  p <-> q",
+            "p dan q bernilai sama"
+          ]
+        ]
+      },
+      {
+        "title": "Konverse, invers, kontraposisi",
+        "text": "Dari p → q dapat dibentuk tiga kerabat. Hanya **kontraposisi** yang selalu ekuivalen dengan implikasi asalnya:",
+        "head": [
+          "Bentuk",
+          "Rumus",
+          "Ekuivalen dengan p → q?"
+        ],
+        "rows": [
+          [
+            "Konverse",
+            "q → p",
+            "Tidak"
+          ],
+          [
+            "Invers",
+            "¬p → ¬q",
+            "Tidak (ekuivalen dengan konverse)"
+          ],
+          [
+            "Kontraposisi",
+            "¬q → ¬p",
+            "Ya, selalu"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Janji dosen",
+      "problem": "Dosen berjanji: 'Jika nilai UAS ≥ 80, maka kamu lulus.' Kapan janji itu dilanggar?",
+      "steps": [
+        "Misalkan p = 'UAS ≥ 80' dan q = 'kamu lulus', sehingga janjinya p → q.",
+        "Janji dilanggar hanya jika syarat terpenuhi tetapi hasilnya tidak terjadi: p = T dan q = F.",
+        "Bila UAS < 80 (p = F), dosen bebas meluluskan atau tidak; janji tidak pernah dilanggar."
+      ],
+      "answer": "Janji dilanggar hanya ketika UAS ≥ 80 tetapi mahasiswa tidak lulus."
+    },
+    {
+      "title": "Negasi implikasi",
+      "problem": "Tentukan ingkaran dari 'Jika server down, maka admin dihubungi'.",
+      "steps": [
+        "Gunakan ¬(p → q) ≡ p ∧ ¬q.",
+        "p = 'server down', q = 'admin dihubungi'."
+      ],
+      "answer": "Server down **dan** admin tidak dihubungi."
+    },
+    {
+      "title": "Kontraposisi dari kalimat sehari-hari",
+      "problem": "Tulis kontraposisi dari 'Jika hujan, maka jalan basah'.",
+      "steps": [
+        "p = 'hujan', q = 'jalan basah'. Kontraposisi: ¬q → ¬p.",
+        "Ubah ke bahasa Indonesia."
+      ],
+      "answer": "Jika jalan tidak basah, maka tidak hujan."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Implikasi dengan p salah",
+      "wrong": "Karena p salah, maka p → q salah.",
+      "right": "Jika p salah, p → q **benar** (benar secara vakum).",
+      "why": "Implikasi hanya salah pada satu kasus: p benar dan q salah."
+    },
+    {
+      "title": "Konverse dianggap sama dengan implikasi",
+      "wrong": "p → q ekuivalen dengan q → p.",
+      "right": "Yang selalu ekuivalen dengan p → q adalah **kontraposisi** ¬q → ¬p.",
+      "why": "Konverse (q → p) memiliki tabel kebenaran yang berbeda pada baris p = F, q = T."
+    }
+  ],
+  "challenge": {
+    "prompt": "Tulis **kontraposisi** dan **negasi** dari pernyataan: 'Jika sebuah bilangan genap, maka kuadratnya genap.'",
+    "hint": "Misalkan p = 'bilangan genap' dan q = 'kuadratnya genap'.",
+    "steps": [
+      "p = 'bilangan genap', q = 'kuadratnya genap', sehingga pernyataan = p → q.",
+      "Kontraposisi: ¬q → ¬p.",
+      "Negasi: ¬(p → q) ≡ p ∧ ¬q."
+    ],
+    "answer": "Kontraposisi: 'Jika kuadratnya ganjil, maka bilangan itu ganjil.' Negasi: 'Bilangan itu genap dan kuadratnya ganjil.'"
+  },
+  "labTip": "Di Lab 1, ketik `p -> q` lalu bandingkan dengan `!q -> !p` pada kolom E₂ untuk melihat kontraposisi ekuivalen. Klik baris tabel untuk melihat langkah evaluasinya di Live Row Inspector.",
+  "preset": {
+    "lab": "logic",
+    "vars": 2,
+    "e1": "p -> q",
+    "e2": "!p || q"
+  },
+  "quiz": [
+    {
+      "q": "Kapan implikasi (p → q) bernilai FALSE?",
+      "options": [
+        "p = True, q = False",
+        "p = False, q = True",
+        "p = False, q = False"
+      ],
+      "answer": 0,
+      "explain": "Janji hanya dilanggar ketika syarat terpenuhi (p = T) tetapi hasilnya tidak terjadi (q = F)."
+    },
+    {
+      "q": "Manakah yang selalu ekuivalen dengan p → q?",
+      "options": [
+        "¬q → ¬p (kontraposisi)",
+        "q → p (konverse)",
+        "¬p → ¬q (invers)"
+      ],
+      "answer": 0,
+      "explain": "Kontraposisi ¬q → ¬p memiliki tabel kebenaran identik dengan p → q. Konverse dan invers tidak."
+    }
+  ]
+}

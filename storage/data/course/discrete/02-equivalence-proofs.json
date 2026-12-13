@@ -1,0 +1,169 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "equivalence-proofs",
+  "order": 2,
+  "title": "Ekuivalensi Logis & Metode Pembuktian",
+  "category": "Logika & Pembuktian",
+  "level": "Dasar",
+  "lab": "logic",
+  "concept": {
+    "summary": "Dua ekspresi ekuivalen bila selalu bernilai sama. Hukum-hukum ekuivalensi dipakai untuk menyederhanakan logika dan menjadi dasar metode pembuktian: langsung, kontraposisi, dan kontradiksi.",
+    "analogy": "Ekuivalensi itu seperti refactor tanpa mengubah perilaku program: `if (!(a > 0 && b > 0))` boleh ditulis ulang menjadi `if (a <= 0 || b <= 0)` karena hasilnya selalu sama untuk semua nilai a dan b.",
+    "objectives": [
+      "Membuktikan ekuivalensi dengan tabel kebenaran maupun dengan hukum-hukum logika.",
+      "Menerapkan hukum De Morgan, implikasi, dan kontraposisi untuk menyederhanakan ekspresi.",
+      "Memilih metode pembuktian yang tepat: langsung, kontraposisi, kontradiksi, atau contoh penyangkal."
+    ],
+    "blocks": [
+      {
+        "title": "Dua cara membuktikan ekuivalensi",
+        "items": [
+          "**Tabel kebenaran**: hitung kedua ekspresi di semua baris; ekuivalen bila kolom hasilnya identik. Pasti benar tetapi membesar eksponensial (2ⁿ baris).",
+          "**Aljabar logika**: ubah satu sisi langkah demi langkah memakai hukum-hukum di atas sampai sama dengan sisi lain. Ringkas, tetapi Anda harus mencatat hukum yang dipakai tiap langkah."
+        ]
+      },
+      {
+        "title": "Metode pembuktian",
+        "items": [
+          "**Langsung**: asumsikan p benar, turunkan q.",
+          "**Kontraposisi**: untuk membuktikan p → q, asumsikan ¬q lalu tunjukkan ¬p.",
+          "**Kontradiksi**: asumsikan negasi dari klaim, turunkan pernyataan yang bertentangan (r ∧ ¬r).",
+          "**Kasus-kasus**: bagi menjadi kasus yang mencakup semua kemungkinan, buktikan tiap kasus.",
+          "**Contoh penyangkal (counterexample)**: satu contoh yang gagal sudah cukup untuk menyangkal klaim ∀x P(x)."
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Hukum-hukum ekuivalensi penting",
+        "text": "",
+        "head": [
+          "Nama",
+          "Ekuivalensi"
+        ],
+        "rows": [
+          [
+            "Negasi ganda",
+            "¬¬p ≡ p"
+          ],
+          [
+            "De Morgan",
+            "¬(p ∧ q) ≡ ¬p ∨ ¬q   dan   ¬(p ∨ q) ≡ ¬p ∧ ¬q"
+          ],
+          [
+            "Implikasi sebagai disjungsi",
+            "p → q ≡ ¬p ∨ q"
+          ],
+          [
+            "Kontraposisi",
+            "p → q ≡ ¬q → ¬p"
+          ],
+          [
+            "Negasi implikasi",
+            "¬(p → q) ≡ p ∧ ¬q"
+          ],
+          [
+            "Biimplikasi",
+            "p ↔ q ≡ (p → q) ∧ (q → p)"
+          ],
+          [
+            "Distributif",
+            "p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r)"
+          ],
+          [
+            "Absorpsi",
+            "p ∨ (p ∧ q) ≡ p   dan   p ∧ (p ∨ q) ≡ p"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Bukti aljabar: p → (q → r) ≡ (p ∧ q) → r",
+      "problem": "Buktikan kedua ekspresi ekuivalen tanpa tabel kebenaran.",
+      "steps": [
+        "p → (q → r) ≡ ¬p ∨ (¬q ∨ r)   (hukum implikasi, dua kali)",
+        "≡ (¬p ∨ ¬q) ∨ r   (asosiatif)",
+        "≡ ¬(p ∧ q) ∨ r   (De Morgan)",
+        "≡ (p ∧ q) → r   (hukum implikasi)"
+      ],
+      "answer": "Terbukti ekuivalen. Ini dikenal sebagai currying: fungsi dua argumen sama dengan rantai dua fungsi satu argumen."
+    },
+    {
+      "title": "Kontraposisi: jika n² genap maka n genap",
+      "problem": "Buktikan untuk bilangan bulat n.",
+      "steps": [
+        "Kontraposisinya: jika n ganjil maka n² ganjil.",
+        "Misalkan n = 2k + 1 untuk suatu bilangan bulat k.",
+        "n² = 4k² + 4k + 1 = 2(2k² + 2k) + 1, yang berbentuk 2m + 1."
+      ],
+      "answer": "n² ganjil, sehingga kontraposisi terbukti, dan implikasi aslinya pun terbukti."
+    },
+    {
+      "title": "Refactor kondisi program",
+      "problem": "Sederhanakan `if (!(x > 5 && y < 3))`.",
+      "steps": [
+        "Terapkan De Morgan: ¬(A ∧ B) ≡ ¬A ∨ ¬B.",
+        "¬(x > 5) menjadi x ≤ 5, dan ¬(y < 3) menjadi y ≥ 3."
+      ],
+      "answer": "`if (x <= 5 || y >= 3)`"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "De Morgan tanpa membalik operator",
+      "wrong": "¬(p ∧ q) ≡ ¬p ∧ ¬q",
+      "right": "¬(p ∧ q) ≡ ¬p ∨ ¬q",
+      "why": "De Morgan menegasikan tiap bagian **dan** menukar ∧ dengan ∨ (atau sebaliknya)."
+    },
+    {
+      "title": "Membuktikan klaim ∀ dengan contoh",
+      "wrong": "Klaim benar untuk n = 1, 2, 3, jadi terbukti.",
+      "right": "Gunakan bukti umum (misalnya induksi). Untuk menyangkal, satu counterexample cukup.",
+      "why": "Contoh yang berhasil tidak menjamin kasus lain; contoh yang gagal menjatuhkan klaim."
+    }
+  ],
+  "challenge": {
+    "prompt": "Sederhanakan ¬(p ∨ ¬q) memakai hukum De Morgan dan negasi ganda.",
+    "hint": "Negasikan tiap bagian, tukar ∨ menjadi ∧.",
+    "steps": [
+      "¬(p ∨ ¬q) ≡ ¬p ∧ ¬(¬q)  (De Morgan)",
+      "≡ ¬p ∧ q  (negasi ganda)"
+    ],
+    "answer": "¬p ∧ q. Uji di Lab 1: E₁ = `!(p || !q)` dan E₂ = `!p && q`."
+  },
+  "labTip": "Muat preset De Morgan di Lab 1: `!(p && q)` pada E₁ dan `!p || !q` pada E₂. Badge ekuivalensi akan menunjukkan apakah semua baris cocok.",
+  "preset": {
+    "lab": "logic",
+    "vars": 2,
+    "e1": "!(p && q)",
+    "e2": "!p || !q"
+  },
+  "quiz": [
+    {
+      "q": "¬(p ∧ q) ekuivalen dengan...",
+      "options": [
+        "¬p ∨ ¬q",
+        "¬p ∧ ¬q",
+        "p ∨ q"
+      ],
+      "answer": 0,
+      "explain": "De Morgan: negasi konjungsi menjadi disjungsi dari negasi, dan sebaliknya."
+    },
+    {
+      "q": "Untuk membuktikan 'jika n² genap maka n genap' lewat kontraposisi, yang diasumsikan adalah...",
+      "options": [
+        "n ganjil, lalu tunjukkan n² ganjil",
+        "n genap, lalu tunjukkan n² genap",
+        "n² ganjil, lalu tunjukkan n ganjil"
+      ],
+      "answer": 0,
+      "explain": "Kontraposisi dari p → q adalah ¬q → ¬p: asumsikan 'n tidak genap' (ganjil), tunjukkan 'n² tidak genap'."
+    }
+  ]
+}

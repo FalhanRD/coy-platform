@@ -1,0 +1,200 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "python",
+  "slug": "collection",
+  "order": 3,
+  "title": "List & Dictionary",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Python punya struktur data bawaan yang sangat praktis. <b>List</b> menyimpan urutan nilai yang bisa diubah; <b>dictionary</b> menyimpan pasangan <i>key</i> dan <i>value</i>.</p>\n<h3>List</h3>\n<table><tr><th>Operasi</th><th>Fungsi</th></tr>\n<tr><td><code>lst.append(x)</code></td><td>tambah di akhir</td></tr>\n<tr><td><code>lst[0]</code>, <code>lst[-1]</code></td><td>elemen pertama / terakhir</td></tr>\n<tr><td><code>lst[1:3]</code></td><td>irisan (slice) indeks 1 sampai 2</td></tr>\n<tr><td><code>lst.sort()</code>, <code>sorted(lst)</code></td><td>urutkan (mengubah / salinan baru)</td></tr>\n<tr><td><code>len(lst)</code>, <code>sum(lst)</code></td><td>jumlah elemen / total</td></tr></table>",
+    "analogy": "**List** adalah daftar belanja berurutan; **dictionary** adalah buku telepon: kamu mencari nilai lewat nama (key), bukan lewat urutan.",
+    "when": [
+      "Menyimpan kumpulan data yang bisa berubah.",
+      "Memetakan satu hal ke hal lain (kata → jumlah, NIM → nama)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Operasi list dan dictionary:",
+    "head": [
+      "Struktur",
+      "Operasi",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "list",
+        "tambah / akses / iris",
+        "`a.append(4)`, `a[0]`, `a[1:3]`"
+      ],
+      [
+        "list",
+        "comprehension",
+        "`[x*x for x in a]`"
+      ],
+      [
+        "dict",
+        "tambah / ubah",
+        "`d[\"nama\"] = \"Sari\"`"
+      ],
+      [
+        "dict",
+        "akses aman",
+        "`d.get(\"umur\", 0)`"
+      ],
+      [
+        "dict",
+        "telusuri",
+        "`for k, v in d.items():`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Operasi dasar list dan list compr…",
+      "caption": "",
+      "language": "python",
+      "code": [
+        "nilai = [80, 65, 90]",
+        "nilai.append(75)",
+        "nilai.sort()",
+        "print(nilai)",
+        "print(\"Terendah:\", nilai[0], \"Tertinggi:\", nilai[-1])",
+        "print(\"Rata-rata:\", sum(nilai) / len(nilai))",
+        "",
+        "kuadrat = [x * x for x in range(1, 6)]",
+        "print(kuadrat)",
+        "print([x for x in nilai if x >= 75])"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Dictionary: tambah, ubah, telusuri",
+      "caption": "<h3>Dictionary</h3>\n<p>Akses nilai lewat key: <code>d[\"kunci\"]</code>. Metode <code>d.get(k, default)</code> aman untuk key yang mungkin tidak ada. Telusuri dengan <code>d.items()</code>.</p>",
+      "language": "python",
+      "code": [
+        "mhs = {\"nama\": \"Sari\", \"prodi\": \"Informatika\"}",
+        "mhs[\"ipk\"] = 3.9",
+        "mhs[\"prodi\"] = \"Sistem Informasi\"",
+        "",
+        "print(mhs[\"nama\"])",
+        "print(mhs.get(\"alamat\", \"belum diisi\"))",
+        "for kunci, nilai in mhs.items():",
+        "    print(kunci, \"=\", nilai)",
+        "print(\"ipk\" in mhs, len(mhs))"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Menghitung frekuensi kata dengan…",
+      "caption": "",
+      "language": "python",
+      "code": [
+        "kalimat = input().split()",
+        "frekuensi = {}",
+        "for kata in kalimat:",
+        "    frekuensi[kata] = frekuensi.get(kata, 0) + 1",
+        "",
+        "for kata in sorted(frekuensi):",
+        "    print(kata, frekuensi[kata])"
+      ],
+      "stdin": "apel jeruk apel mangga jeruk apel"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Mengakses key yang tidak ada",
+      "wrong": {
+        "code": [
+          "d = {\"a\": 1}",
+          "print(d[\"b\"])"
+        ],
+        "note": "`KeyError: 'b'`."
+      },
+      "right": {
+        "code": [
+          "print(d.get(\"b\", 0))"
+        ],
+        "note": "Pakai `get` dengan nilai cadangan, atau cek `\"b\" in d` lebih dulu."
+      },
+      "why": "Indeks `[]` pada dictionary mengharuskan key benar-benar ada."
+    }
+  ],
+  "challenge": {
+    "prompt": "Buat list kuadrat dari `1..5` dengan *list comprehension* dan cetak: `[1, 4, 9, 16, 25]`.",
+    "hint": "`[x * x for x in range(1, 6)]`",
+    "language": "python",
+    "starter": [
+      "kuadrat = []",
+      "# isi dengan list comprehension",
+      "print(kuadrat)"
+    ],
+    "solution": [
+      "kuadrat = [x * x for x in range(1, 6)]",
+      "print(kuadrat)"
+    ],
+    "explanation": "Comprehension merangkum loop `for` dan `append` dalam satu ekspresi."
+  },
+  "tips": [
+    "List memakai kurung siku <code>[ ]</code>, dictionary memakai kurung kurawal <code>{ }</code>, dan tuple (list yang tidak bisa diubah) memakai kurung biasa <code>( )</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Cara mengambil elemen <b>terakhir</b> dari list <code>lst</code> adalah ...",
+      "options": [
+        "lst[0]",
+        "lst[len(lst)]",
+        "lst[-1]",
+        "lst.last()"
+      ],
+      "answerKey": "lst[-1]"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Metode dictionary yang mengembalikan nilai bawaan jika key tidak ada adalah ...",
+      "options": [
+        "d.find(k)",
+        "d.get(k, default)",
+        "d.search(k)",
+        "d.value(k)"
+      ],
+      "answerKey": "d.get(k, default)"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca satu baris berisi bilangan bulat dipisah spasi, lalu cetak <b>nilai terbesar</b> dan <b>rata-ratanya</b> dalam satu baris dipisah spasi. Rata-rata dicetak dengan <b>dua angka desimal</b>.",
+      "snippet": {
+        "lang": "Contoh",
+        "code": "Input : 4 8 6\nOutput: 8 6.00"
+      },
+      "languages": {
+        "python": {
+          "label": "Python",
+          "starter": "angka = list(map(int, input().split()))\n# cetak: terbesar rata-rata\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "4 8 6",
+          "input": "4 8 6",
+          "expected": "8 6.00",
+          "pattern": "max|sum"
+        },
+        {
+          "test": "10 20",
+          "input": "10 20",
+          "expected": "20 15.00",
+          "pattern": "max|sum"
+        },
+        {
+          "test": "5",
+          "input": "5",
+          "expected": "5 5.00",
+          "pattern": "max|sum"
+        }
+      ]
+    }
+  ]
+}

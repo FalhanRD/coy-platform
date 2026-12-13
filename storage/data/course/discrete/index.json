@@ -1,0 +1,154 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "title": "Matematika Diskrit",
+  "description": "Logika, himpunan, relasi, fungsi, induksi, kombinatorial, dan graf dengan 6 Visual Lab interaktif.",
+  "labs": [
+    {
+      "id": "logic",
+      "title": "Tabel & Kepastian",
+      "full": "Logic Compiler & Truth Table",
+      "icon": "table-2"
+    },
+    {
+      "id": "validity",
+      "title": "Validitas Premis",
+      "full": "Premise & Argument Validity",
+      "icon": "scale"
+    },
+    {
+      "id": "quantifier",
+      "title": "Kuantor (∀ / ∃)",
+      "full": "Quantifier Evaluator",
+      "icon": "infinity"
+    },
+    {
+      "id": "relation",
+      "title": "Relasi & Fungsi",
+      "full": "Matriks Relasi & Pemetaan Fungsi",
+      "icon": "git-fork"
+    },
+    {
+      "id": "combinatorics",
+      "title": "Kombinatorika",
+      "full": "Permutasi, Kombinasi & Rekurens",
+      "icon": "dices"
+    },
+    {
+      "id": "graph",
+      "title": "Graph Lab",
+      "full": "Interactive Graph Playground",
+      "icon": "waypoints"
+    }
+  ],
+  "modules": [
+    {
+      "slug": "propositional-logic",
+      "title": "Logika Proposisi & Pengkondisionalan",
+      "level": "Dasar",
+      "group": "Logika & Pembuktian",
+      "category": "Logika & Pembuktian",
+      "file": "01-propositional-logic.json",
+      "order": 1
+    },
+    {
+      "slug": "equivalence-proofs",
+      "title": "Ekuivalensi Logis & Metode Pembuktian",
+      "level": "Dasar",
+      "group": "Logika & Pembuktian",
+      "category": "Logika & Pembuktian",
+      "file": "02-equivalence-proofs.json",
+      "order": 2
+    },
+    {
+      "slug": "arguments-inference",
+      "title": "Argumen & Validitas Inferensi",
+      "level": "Dasar",
+      "group": "Logika & Pembuktian",
+      "category": "Logika & Pembuktian",
+      "file": "03-arguments-inference.json",
+      "order": 3
+    },
+    {
+      "slug": "predicate-logic",
+      "title": "Logika Predikat & Kuantor (∀, ∃)",
+      "level": "Menengah",
+      "group": "Logika & Pembuktian",
+      "category": "Logika & Pembuktian",
+      "file": "04-predicate-logic.json",
+      "order": 4
+    },
+    {
+      "slug": "sets",
+      "title": "Himpunan & Operasi Himpunan",
+      "level": "Dasar",
+      "group": "Himpunan & Pemetaan",
+      "category": "Himpunan & Pemetaan",
+      "file": "05-sets.json",
+      "order": 5
+    },
+    {
+      "slug": "set-matrix",
+      "title": "Hubungan Himpunan & Matriks Biner",
+      "level": "Menengah",
+      "group": "Himpunan & Pemetaan",
+      "category": "Himpunan & Pemetaan",
+      "file": "06-set-matrix.json",
+      "order": 6
+    },
+    {
+      "slug": "relations",
+      "title": "Relasi & Sifat-Sifat Relasi",
+      "level": "Menengah",
+      "group": "Himpunan & Pemetaan",
+      "category": "Himpunan & Pemetaan",
+      "file": "07-relations.json",
+      "order": 7
+    },
+    {
+      "slug": "functions",
+      "title": "Fungsi (Injektif, Surjektif, Bijektif)",
+      "level": "Menengah",
+      "group": "Himpunan & Pemetaan",
+      "category": "Himpunan & Pemetaan",
+      "file": "08-functions.json",
+      "order": 8
+    },
+    {
+      "slug": "math-induction",
+      "title": "Induksi Matematika",
+      "level": "Menengah",
+      "group": "Pembuktian & Rekurens",
+      "category": "Pembuktian & Rekurens",
+      "file": "09-math-induction.json",
+      "order": 9
+    },
+    {
+      "slug": "recurrence",
+      "title": "Relasi & Fungsi Rekurens",
+      "level": "Menengah",
+      "group": "Pembuktian & Rekurens",
+      "category": "Pembuktian & Rekurens",
+      "file": "10-recurrence.json",
+      "order": 10
+    },
+    {
+      "slug": "combinatorics",
+      "title": "Kombinatorial, Permutasi & Kombinasi",
+      "level": "Menengah",
+      "group": "Pencacahan",
+      "category": "Pencacahan",
+      "file": "11-combinatorics.json",
+      "order": 11
+    },
+    {
+      "slug": "graph-theory",
+      "title": "Teori Graf & Penelusuran (BFS/DFS)",
+      "level": "Menengah",
+      "group": "Struktur Graf",
+      "category": "Struktur Graf",
+      "file": "12-graph-theory.json",
+      "order": 12
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "abs",
+  "order": 15,
+  "title": "Abstract Class & Interface",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Abstract class</b> adalah class yang tidak boleh dibuat objeknya langsung; ia boleh memiliki method abstrak (tanpa isi) yang wajib diimplementasikan oleh subclass. <b>Interface</b> adalah kontrak berisi method yang harus dimiliki class yang <code>implements</code>-nya; satu class boleh mengimplementasikan banyak interface.</p>",
+    "analogy": "**Abstract class** seperti formulir kontrak yang sebagian sudah terisi dan sebagian sengaja dikosongkan. **Interface** seperti daftar kemampuan (misalnya SIM): siapa pun yang punya wajib memenuhi isinya.",
+    "when": [
+      "Beberapa class punya kerangka sama tetapi detail berbeda (abstract class).",
+      "Beberapa class tak berhubungan harus memiliki kemampuan yang sama (interface)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Abstract class dibanding interface:",
+    "head": [
+      "",
+      "Abstract class",
+      "Interface"
+    ],
+    "rows": [
+      [
+        "Dibuat objek langsung?",
+        "tidak",
+        "tidak"
+      ],
+      [
+        "Boleh punya field & method berisi?",
+        "ya",
+        "method `default`/`static`, konstanta saja"
+      ],
+      [
+        "Pewarisan",
+        "satu class (`extends`)",
+        "banyak interface (`implements`)"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Abstract class",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "abstract class Bentuk {",
+        "    abstract double luas();",
+        "",
+        "    void info() {",
+        "        System.out.println(\"Luas = \" + luas());",
+        "    }",
+        "}",
+        "",
+        "class Persegi extends Bentuk {",
+        "    double sisi;",
+        "    Persegi(double sisi) { this.sisi = sisi; }",
+        "    @Override double luas() { return sisi * sisi; }",
+        "}",
+        "",
+        "class Lingkaran extends Bentuk {",
+        "    double r;",
+        "    Lingkaran(double r) { this.r = r; }",
+        "    @Override double luas() { return Math.PI * r * r; }",
+        "}",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Bentuk a = new Persegi(4);",
+        "        Bentuk b = new Lingkaran(1);",
+        "        a.info();",
+        "        System.out.printf(\"Luas = %.2f%n\", b.luas());",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Interface",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "interface Terbang {",
+        "    void terbang();",
+        "}",
+        "",
+        "interface Berenang {",
+        "    void berenang();",
+        "}",
+        "",
+        "class Bebek implements Terbang, Berenang {",
+        "    public void terbang()   { System.out.println(\"Bebek terbang rendah\"); }",
+        "    public void berenang()  { System.out.println(\"Bebek berenang\"); }",
+        "}",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Bebek d = new Bebek();",
+        "        d.terbang();",
+        "        d.berenang();",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Membuat objek dari class abstract",
+      "wrong": {
+        "code": [
+          "Bentuk b = new Bentuk();"
+        ],
+        "note": "Compile error: `Bentuk` abstract."
+      },
+      "right": {
+        "code": [
+          "Bentuk b = new Persegi(5);"
+        ],
+        "note": "Buat objek dari class turunan konkret."
+      },
+      "why": "Class abstract memang belum lengkap sehingga tidak boleh langsung dibuat."
+    }
+  ],
+  "challenge": {
+    "prompt": "Implementasikan interface `Bentuk` (method `luas()`) pada class `Persegi` bersisi 5. Cetak luasnya (`25.0`).",
+    "hint": "`class Persegi implements Bentuk` dan tulis `public double luas()`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    interface Bentuk { double luas(); }",
+      "",
+      "    // class Persegi implements Bentuk",
+      "",
+      "    public static void main(String[] args) {",
+      "        Bentuk b = new Persegi(5);",
+      "        System.out.println(b.luas());",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    interface Bentuk { double luas(); }",
+      "",
+      "    static class Persegi implements Bentuk {",
+      "        private final double sisi;",
+      "        Persegi(double sisi) { this.sisi = sisi; }",
+      "        public double luas() { return sisi * sisi; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Bentuk b = new Persegi(5);",
+      "        System.out.println(b.luas());",
+      "    }",
+      "}"
+    ],
+    "explanation": "Method interface otomatis `public`, jadi implementasinya juga harus `public`. 5 × 5 = 25.0."
+  },
+  "tips": [
+    "Method di interface otomatis <code>public</code>, sehingga implementasinya di class juga harus ditulis <code>public</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Apa yang terjadi jika kita menulis new Bentuk() untuk sebuah abstract class Bentuk?",
+      "options": [
+        "Berjalan normal",
+        "Compile error",
+        "Runtime error",
+        "Menghasilkan null"
+      ],
+      "answerKey": "Compile error"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Satu class di Java dapat mengimplementasikan ...",
+      "options": [
+        "Hanya satu interface",
+        "Maksimal dua interface",
+        "Banyak interface",
+        "Tidak ada interface"
+      ],
+      "answerKey": "Banyak interface"
+    }
+  ]
+}

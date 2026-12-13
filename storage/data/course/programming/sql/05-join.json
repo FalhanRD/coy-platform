@@ -1,0 +1,169 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "slug": "join",
+  "order": 5,
+  "title": "JOIN",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p>Data yang rapi biasanya dipecah ke beberapa tabel. <code>JOIN</code> menggabungkan baris dari dua tabel berdasarkan kolom yang berhubungan (di sini <code>nim</code>).</p>\n<table><tr><th>Jenis</th><th>Hasil</th></tr>\n<tr><td><code>INNER JOIN</code></td><td>hanya baris yang cocok di <b>kedua</b> tabel</td></tr>\n<tr><td><code>LEFT JOIN</code></td><td>semua baris tabel kiri; kolom tabel kanan <code>NULL</code> bila tidak cocok</td></tr></table>\n<p>Beri alias pada tabel (<code>FROM mahasiswa m</code>) agar penulisan kolom lebih singkat, misalnya <code>m.nama</code>.</p>",
+    "analogy": "`JOIN` seperti **mencocokkan dua daftar** lewat kolom penghubung: daftar mahasiswa dicocokkan dengan daftar nilai lewat NIM.",
+    "when": [
+      "Data tersebar di beberapa tabel (normalisasi).",
+      "Mencari data yang tidak punya pasangan (belum punya nilai)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Jenis JOIN utama:",
+    "head": [
+      "Jenis",
+      "Hasil"
+    ],
+    "rows": [
+      [
+        "`INNER JOIN`",
+        "hanya baris yang cocok di kedua tabel"
+      ],
+      [
+        "`LEFT JOIN`",
+        "semua baris tabel kiri; yang tak cocok berisi `NULL`"
+      ],
+      [
+        "`ON a.k = b.k`",
+        "syarat pencocokan"
+      ],
+      [
+        "alias `m`, `n`",
+        "mempersingkat nama tabel"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "INNER JOIN: nama dan skor",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT m.nama, n.mk, n.skor",
+        "FROM mahasiswa m",
+        "INNER JOIN nilai n ON n.nim = m.nim",
+        "ORDER BY m.nama, n.mk"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL); CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    },
+    {
+      "id": "ex2",
+      "title": "LEFT JOIN: termasuk yang belum pu…",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT m.nama, n.mk, n.skor",
+        "FROM mahasiswa m",
+        "LEFT JOIN nilai n ON n.nim = m.nim",
+        "WHERE n.skor IS NULL OR n.skor >= 90",
+        "ORDER BY m.nama"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL); CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    },
+    {
+      "id": "ex3",
+      "title": "JOIN dengan GROUP BY",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT m.nama, COUNT(n.mk) AS jumlah_mk, ROUND(AVG(n.skor), 1) AS rata",
+        "FROM mahasiswa m",
+        "LEFT JOIN nilai n ON n.nim = m.nim",
+        "GROUP BY m.nim, m.nama",
+        "ORDER BY m.nama"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL); CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Lupa syarat `ON`",
+      "wrong": {
+        "code": [
+          "SELECT m.nama, n.skor FROM mahasiswa m JOIN nilai n;"
+        ],
+        "note": "Hasilnya bisa kombinasi semua baris (*cross join*) atau error."
+      },
+      "right": {
+        "code": [
+          "SELECT m.nama, n.skor FROM mahasiswa m JOIN nilai n ON n.nim = m.nim;"
+        ],
+        "note": "Selalu tulis `ON` yang menghubungkan kunci kedua tabel."
+      },
+      "why": "Tanpa syarat pencocokan, setiap baris kiri dipasangkan dengan setiap baris kanan."
+    }
+  ],
+  "challenge": {
+    "prompt": "Tampilkan `nama` mahasiswa yang **belum punya nilai** sama sekali (hanya `Rina`).",
+    "hint": "`LEFT JOIN` lalu saring `WHERE n.nim IS NULL`.",
+    "language": "sql",
+    "starter": [
+      "-- tulis query di sini",
+      ""
+    ],
+    "solution": [
+      "SELECT m.nama FROM mahasiswa m LEFT JOIN nilai n ON n.nim = m.nim WHERE n.nim IS NULL;"
+    ],
+    "explanation": "`LEFT JOIN` mempertahankan semua mahasiswa; baris tanpa pasangan di `nilai` memiliki `n.nim` = `NULL`.",
+    "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL); CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+  },
+  "tips": [
+    "Dua tabel disiapkan otomatis: <code>mahasiswa(nim, nama, prodi, ipk)</code> dan <code>nilai(nim, mk, skor)</code>. Ubah query-nya dan lihat hasilnya. Selalu tulis syarat <code>ON</code>; JOIN tanpa syarat yang tepat menghasilkan kombinasi baris yang tidak masuk akal."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "JOIN yang hanya menampilkan baris yang cocok di <b>kedua</b> tabel adalah ...",
+      "options": [
+        "LEFT JOIN",
+        "INNER JOIN",
+        "OUTER JOIN",
+        "CROSS JOIN"
+      ],
+      "answerKey": "INNER JOIN"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Pada <code>LEFT JOIN</code>, jika baris tabel kiri tidak punya pasangan di tabel kanan, kolom tabel kanan berisi ...",
+      "options": [
+        "0",
+        "string kosong",
+        "NULL",
+        "baris dihapus"
+      ],
+      "answerKey": "NULL"
+    },
+    {
+      "type": "code",
+      "prompt": "Tampilkan <b>nama</b> mahasiswa dan <b>skor</b>-nya untuk mata kuliah <b>Basdat</b>, diurutkan dari skor tertinggi.",
+      "instruction": "Tulis tepat satu perintah SELECT.",
+      "snippet": {
+        "lang": "SQL",
+        "code": "mahasiswa(nim, nama, prodi, ipk)\n\n1001 | Sari | Informatika | 3.9\n1002 | Budi | Sistem Informasi | 3.2\n1003 | Dewi | Informatika | 3.7\n1004 | Andi | Teknik Elektro | 3.5\n1005 | Rina | Sistem Informasi | NULL\n\nnilai(nim, mk, skor)\n\n1001 | Basdat | 90\n1001 | Algo | 85\n1002 | Basdat | 70\n1002 | Algo | 75\n1003 | Basdat | 80\n1003 | Algo | 95\n1004 | Algo | 60"
+      },
+      "languages": {
+        "sql": {
+          "label": "SQL",
+          "starter": "SELECT \nFROM mahasiswa m\nJOIN nilai n ON \nWHERE \n"
+        }
+      },
+      "sqlSetup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL); CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);",
+      "tests": [
+        {
+          "test": "Hasil query",
+          "input": "",
+          "expected": "Sari | 90\nDewi | 80\nBudi | 70",
+          "pattern": "join[\\s\\S]*on[\\s\\S]*basdat[\\s\\S]*order\\s+by[\\s\\S]*desc"
+        }
+      ]
+    }
+  ],
+  "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL); CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+}

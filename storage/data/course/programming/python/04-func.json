@@ -1,0 +1,201 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "python",
+  "slug": "func",
+  "order": 4,
+  "title": "Fungsi",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p>Fungsi adalah blok kode bernama yang bisa dipakai berulang. Dibuat dengan <code>def</code>, menerima <b>parameter</b>, dan mengembalikan nilai dengan <code>return</code>. Fungsi tanpa <code>return</code> mengembalikan <code>None</code>.</p>\n<h3>Parameter dan Nilai Kembali</h3>",
+    "analogy": "Fungsi adalah **resep yang diberi nama**: kamu menulisnya sekali, lalu memanggil namanya setiap kali butuh dengan bahan (argumen) yang berbeda.",
+    "when": [
+      "Menghindari kode yang diulang.",
+      "Memecah masalah menjadi langkah kecil yang bisa diuji sendiri."
+    ]
+  },
+  "anatomy": {
+    "intro": "Anatomi `def rata(a, b=0): return (a + b) / 2`:",
+    "head": [
+      "Bagian",
+      "Peran"
+    ],
+    "rows": [
+      [
+        "`def`",
+        "memulai definisi fungsi"
+      ],
+      [
+        "`rata`",
+        "nama fungsi"
+      ],
+      [
+        "`(a, b=0)`",
+        "parameter; `b` punya nilai bawaan"
+      ],
+      [
+        "`return`",
+        "mengirim hasil (tanpa `return` hasilnya `None`)"
+      ],
+      [
+        "`lambda x: x*2`",
+        "fungsi mini satu ekspresi"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Fungsi dengan parameter dan return",
+      "caption": "",
+      "language": "python",
+      "code": [
+        "def luas_persegi_panjang(panjang, lebar):",
+        "    return panjang * lebar",
+        "",
+        "def sapa(nama, sapaan=\"Halo\"):",
+        "    return f\"{sapaan}, {nama}!\"",
+        "",
+        "print(luas_persegi_panjang(4, 5))",
+        "print(sapa(\"Sari\"))",
+        "print(sapa(\"Budi\", sapaan=\"Selamat pagi\"))"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Return banyak nilai dan lambda",
+      "caption": "<h3>Mengembalikan Banyak Nilai dan Lambda</h3>\n<p>Python bisa mengembalikan beberapa nilai sekaligus (berupa tuple). <b>Lambda</b> adalah fungsi satu baris tanpa nama, sering dipakai sebagai kunci pengurutan.</p>",
+      "language": "python",
+      "code": [
+        "def statistik(data):",
+        "    return min(data), max(data), sum(data) / len(data)",
+        "",
+        "terkecil, terbesar, rata = statistik([70, 85, 60, 95])",
+        "print(terkecil, terbesar, rata)",
+        "",
+        "mahasiswa = [(\"Sari\", 3.9), (\"Budi\", 3.2), (\"Dewi\", 3.7)]",
+        "urut = sorted(mahasiswa, key=lambda m: m[1], reverse=True)",
+        "print(urut)"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Faktorial rekursif",
+      "caption": "<h3>Rekursi</h3>\n<p>Fungsi boleh memanggil dirinya sendiri. Setiap fungsi rekursif wajib punya <b>kasus dasar</b> yang menghentikan pemanggilan.</p>",
+      "language": "python",
+      "code": [
+        "def faktorial(n):",
+        "    if n <= 1:",
+        "        return 1",
+        "    return n * faktorial(n - 1)",
+        "",
+        "for i in range(0, 6):",
+        "    print(i, faktorial(i))"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Nilai bawaan berupa list",
+      "wrong": {
+        "code": [
+          "def tambah(x, daftar=[]):",
+          "    daftar.append(x)",
+          "    return daftar"
+        ],
+        "note": "List yang sama dipakai bersama di setiap pemanggilan."
+      },
+      "right": {
+        "code": [
+          "def tambah(x, daftar=None):",
+          "    if daftar is None:",
+          "        daftar = []",
+          "    daftar.append(x)",
+          "    return daftar"
+        ],
+        "note": "Pakai `None` lalu buat list baru di dalam fungsi."
+      },
+      "why": "Nilai bawaan dievaluasi sekali saat fungsi didefinisikan, bukan setiap dipanggil."
+    }
+  ],
+  "challenge": {
+    "prompt": "Buat fungsi `rata(a, b)` yang mengembalikan rata-rata dua angka, lalu cetak `rata(7, 4)` (`5.5`).",
+    "hint": "`return (a + b) / 2`",
+    "language": "python",
+    "starter": [
+      "# tulis fungsi rata di sini",
+      "",
+      "print(rata(7, 4))"
+    ],
+    "solution": [
+      "def rata(a, b):",
+      "    return (a + b) / 2",
+      "",
+      "print(rata(7, 4))"
+    ],
+    "explanation": "Operator `/` di Python selalu menghasilkan `float`, jadi hasilnya `5.5`."
+  },
+  "tips": [
+    "Variabel yang dibuat di dalam fungsi bersifat <b>lokal</b> dan hilang setelah fungsi selesai. Jangan memberi nilai bawaan berupa list kosong (<code>def f(x=[])</code>) karena list itu dipakai bersama pada semua pemanggilan."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Kata kunci untuk membuat fungsi di Python adalah ...",
+      "options": [
+        "function",
+        "def",
+        "fun",
+        "func"
+      ],
+      "answerKey": "def"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Fungsi yang tidak memiliki <code>return</code> akan mengembalikan ...",
+      "options": [
+        "0",
+        "False",
+        "None",
+        "string kosong"
+      ],
+      "answerKey": "None"
+    },
+    {
+      "type": "code",
+      "prompt": "Tulis fungsi <code>prima(n)</code> yang mengembalikan <code>True</code> jika n bilangan prima. Baca <code>n</code>, lalu cetak <code>YA</code> jika prima dan <code>TIDAK</code> jika bukan.",
+      "languages": {
+        "python": {
+          "label": "Python",
+          "starter": "def prima(n):\n    # kembalikan True jika n prima\n    pass\n\nn = int(input())\nprint(\"YA\" if prima(n) else \"TIDAK\")\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "n = 7",
+          "input": "7",
+          "expected": "YA",
+          "pattern": "def"
+        },
+        {
+          "test": "n = 1",
+          "input": "1",
+          "expected": "TIDAK",
+          "pattern": "def"
+        },
+        {
+          "test": "n = 12",
+          "input": "12",
+          "expected": "TIDAK",
+          "pattern": "def"
+        },
+        {
+          "test": "n = 2",
+          "input": "2",
+          "expected": "YA",
+          "pattern": "def"
+        }
+      ]
+    }
+  ]
+}

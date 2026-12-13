@@ -1,0 +1,232 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "cpp",
+  "slug": "oop",
+  "order": 5,
+  "title": "Dasar OOP",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>OOP</b> (<i>Object-Oriented Programming</i>) mengelompokkan data dan perilaku ke dalam <b>class</b>. Class adalah cetak biru; <b>objek</b> adalah hasil cetakannya.</p>\n<ul><li><b>Atribut</b>: data milik objek (variabel anggota).</li>\n<li><b>Method</b>: fungsi milik objek.</li>\n<li><b>Constructor</b>: method khusus (nama sama dengan class) yang dijalankan saat objek dibuat.</li>\n<li><code>private</code> menyembunyikan data dari luar class, <code>public</code> bisa diakses dari mana saja (enkapsulasi).</li></ul>\n<h3>Class, Constructor, dan Method</h3>",
+    "analogy": "Class adalah **cetak biru**, objek adalah **barang jadi**. Pewarisan membuat cetak biru baru dari cetak biru lama dengan tambahan atau perubahan.",
+    "when": [
+      "Memodelkan entitas dengan data dan perilaku.",
+      "Menulis kode yang bisa menangani banyak jenis objek lewat tipe induk."
+    ]
+  },
+  "anatomy": {
+    "intro": "Elemen penting class C++:",
+    "head": [
+      "Elemen",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`private:` / `public:`",
+        "mengatur siapa yang boleh mengakses anggota"
+      ],
+      [
+        "Constructor",
+        "menyiapkan objek (nama sama dengan class)"
+      ],
+      [
+        "`virtual`",
+        "mengizinkan method ditimpa dan dipilih saat program berjalan"
+      ],
+      [
+        "`class B : public A`",
+        "B mewarisi A"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Class Mahasiswa",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "#include <string>",
+        "using namespace std;",
+        "",
+        "class Mahasiswa {",
+        "private:",
+        "    string nama;",
+        "    double ipk;",
+        "",
+        "public:",
+        "    Mahasiswa(string n, double i) {",
+        "        nama = n;",
+        "        ipk = i;",
+        "    }",
+        "",
+        "    string getNama() { return nama; }",
+        "",
+        "    void setIpk(double i) {",
+        "        if (i >= 0 && i <= 4) ipk = i;",
+        "    }",
+        "",
+        "    void tampil() {",
+        "        cout << nama << \" (IPK \" << ipk << \")\" << endl;",
+        "    }",
+        "};",
+        "",
+        "int main() {",
+        "    Mahasiswa m(\"Sari\", 3.5);",
+        "    m.tampil();",
+        "    m.setIpk(3.9);",
+        "    m.setIpk(9.9);",
+        "    m.tampil();",
+        "    cout << m.getNama() << endl;",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Pewarisan dan polymorphism",
+      "caption": "<h3>Pewarisan dan Method virtual</h3>\n<p>Class turunan memakai atribut dan method class induk (<code>: public Induk</code>). Method <code>virtual</code> memungkinkan <i>polymorphism</i>: method yang dipanggil ditentukan oleh jenis objek aslinya.</p>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "class Hewan {",
+        "public:",
+        "    virtual void suara() { cout << \"...\" << endl; }",
+        "    virtual ~Hewan() {}",
+        "};",
+        "",
+        "class Kucing : public Hewan {",
+        "public:",
+        "    void suara() override { cout << \"Meong\" << endl; }",
+        "};",
+        "",
+        "class Anjing : public Hewan {",
+        "public:",
+        "    void suara() override { cout << \"Guk guk\" << endl; }",
+        "};",
+        "",
+        "int main() {",
+        "    Kucing k;",
+        "    Anjing a;",
+        "    Hewan *kebun[2] = {&k, &a};",
+        "    for (int i = 0; i < 2; i++) kebun[i]->suara();",
+        "    return 0;",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Lupa `virtual` pada method induk",
+      "wrong": {
+        "code": [
+          "class Hewan { public: void suara() {...} };"
+        ],
+        "note": "Memanggil lewat pointer `Hewan*` selalu memakai versi induk."
+      },
+      "right": {
+        "code": [
+          "class Hewan { public: virtual void suara() {...} };"
+        ],
+        "note": "Beri `virtual` agar polimorfisme bekerja."
+      },
+      "why": "Tanpa `virtual`, pemilihan method ditentukan oleh tipe pointer, bukan tipe objek."
+    }
+  ],
+  "challenge": {
+    "prompt": "Buat class `Persegi` dengan sisi (`int`) dan method `luas()`. Cetak luas persegi bersisi 6 (`36`).",
+    "hint": "Constructor menyimpan sisi; `luas()` mengembalikan `sisi * sisi`.",
+    "language": "cpp",
+    "starter": [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "// class Persegi",
+      "",
+      "int main() {",
+      "    Persegi p(6);",
+      "    cout << p.luas() << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "solution": [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "class Persegi {",
+      "private:",
+      "    int sisi;",
+      "public:",
+      "    Persegi(int s) : sisi(s) {}",
+      "    int luas() { return sisi * sisi; }",
+      "};",
+      "",
+      "int main() {",
+      "    Persegi p(6);",
+      "    cout << p.luas() << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "explanation": "Anggota `private` disembunyikan; hanya `luas()` yang `public`. Constructor memakai *initializer list* `: sisi(s)`."
+  },
+  "tips": [
+    "Anggota class secara bawaan bersifat <code>private</code> (pada <code>struct</code> bawaannya <code>public</code>). Jangan lupa titik koma setelah kurung kurawal penutup class: <code>};</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Method khusus yang dijalankan otomatis saat objek dibuat disebut ...",
+      "options": [
+        "destructor",
+        "constructor",
+        "setter",
+        "template"
+      ],
+      "answerKey": "constructor"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Hak akses yang membuat anggota class <b>tidak</b> bisa diakses dari luar class adalah ...",
+      "options": [
+        "public",
+        "private",
+        "static",
+        "virtual"
+      ],
+      "answerKey": "private"
+    },
+    {
+      "type": "code",
+      "prompt": "Lengkapi class <code>Persegi</code> dengan constructor <code>Persegi(int s)</code> dan method <code>luas()</code> yang mengembalikan sisi × sisi. Program membaca sisi lalu mencetak luasnya.",
+      "languages": {
+        "cpp": {
+          "label": "C++",
+          "starter": "#include <iostream>\nusing namespace std;\n\nclass Persegi {\nprivate:\n    int sisi;\npublic:\n    // constructor dan method luas()\n};\n\nint main() {\n    int s;\n    cin >> s;\n    Persegi p(s);\n    cout << p.luas() << endl;\n    return 0;\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "sisi 4",
+          "input": "4",
+          "expected": "16",
+          "pattern": "class"
+        },
+        {
+          "test": "sisi 1",
+          "input": "1",
+          "expected": "1",
+          "pattern": "class"
+        },
+        {
+          "test": "sisi 12",
+          "input": "12",
+          "expected": "144",
+          "pattern": "class"
+        }
+      ]
+    }
+  ]
+}

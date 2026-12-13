@@ -1,0 +1,170 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "str",
+  "order": 6,
+  "title": "Strings",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p><code>String</code> adalah objek teks yang bersifat <b>immutable</b> (tidak dapat diubah; setiap operasi menghasilkan String baru). Method penting: <code>length()</code>, <code>charAt(i)</code>, <code>substring(a, b)</code>, <code>indexOf()</code>, <code>contains()</code>, <code>toUpperCase()</code>, dan <code>equals()</code>.</p>",
+    "analogy": "`String` seperti **rangkaian manik** yang tidak bisa diubah: setiap perubahan sebenarnya membuat rangkaian baru. Untuk banyak perubahan sekaligus, pakai `StringBuilder`.",
+    "when": [
+      "Mengolah nama, pesan, dan input teks.",
+      "Memvalidasi format (panjang, awalan, isi) sebelum disimpan."
+    ]
+  },
+  "anatomy": {
+    "intro": "Method `String` yang sering dipakai:",
+    "head": [
+      "Method",
+      "Fungsi",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "`length()`",
+        "jumlah karakter",
+        "`\"COY\".length()` → `3`"
+      ],
+      [
+        "`charAt(i)`",
+        "karakter pada indeks i",
+        "`\"COY\".charAt(1)` → `'O'`"
+      ],
+      [
+        "`substring(a, b)`",
+        "potongan a sampai b-1",
+        "`\"COYKU\".substring(0, 3)` → `\"COY\"`"
+      ],
+      [
+        "`equals(s)`",
+        "bandingkan isi",
+        "`a.equals(b)`"
+      ],
+      [
+        "`toUpperCase()`",
+        "huruf besar",
+        "`\"coy\".toUpperCase()`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Operasi String dan StringBuilder",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        String s = \"Pemrograman Java\";",
+        "        System.out.println(s.length());",
+        "        System.out.println(s.charAt(0));",
+        "        System.out.println(s.substring(0, 11));",
+        "        System.out.println(s.toUpperCase());",
+        "        System.out.println(s.indexOf(\"Java\"));",
+        "        System.out.println(s.contains(\"gram\"));",
+        "",
+        "        String a = new String(\"coy\");",
+        "        String b = new String(\"coy\");",
+        "        System.out.println(a == b);",
+        "        System.out.println(a.equals(b));",
+        "",
+        "        StringBuilder sb = new StringBuilder();",
+        "        for (int i = 1; i <= 3; i++) sb.append(i).append(',');",
+        "        System.out.println(sb);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "trim, split, replace, dan format",
+      "caption": "<h3>Membersihkan, Memecah, dan Memformat String</h3>\n<table><tr><th>Method</th><th>Fungsi</th></tr>\n<tr><td><code>trim()</code></td><td>buang spasi di awal dan akhir</td></tr>\n<tr><td><code>split(\" \")</code></td><td>pecah menjadi array berdasarkan pemisah</td></tr>\n<tr><td><code>replace(a, b)</code></td><td>ganti semua kemunculan</td></tr>\n<tr><td><code>String.format(...)</code></td><td>menyusun teks berformat</td></tr></table>",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        String kalimat = \"  belajar java itu seru  \";",
+        "        String bersih = kalimat.trim();",
+        "        System.out.println(\"[\" + bersih + \"]\");",
+        "",
+        "        String[] kata = bersih.split(\" \");",
+        "        System.out.println(kata.length + \" kata, kata pertama: \" + kata[0]);",
+        "        System.out.println(bersih.replace(\"java\", \"COY\"));",
+        "        System.out.println(String.format(\"%s punya %d huruf\", kata[1], kata[1].length()));",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Membandingkan String dengan `==`",
+      "wrong": {
+        "code": [
+          "if (a == b) { ... }"
+        ],
+        "note": "`==` membandingkan *referensi*, hasilnya bisa `false` walau isinya sama."
+      },
+      "right": {
+        "code": [
+          "if (a.equals(b)) { ... }"
+        ],
+        "note": "Gunakan `equals()` (atau `equalsIgnoreCase()`) untuk membandingkan isi."
+      },
+      "why": "Dua objek String berbeda bisa berisi teks yang sama."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dari kata `coy`, cetak versi **terbalik** dalam **huruf besar** (`YOC`).",
+    "hint": "`new StringBuilder(kata).reverse().toString()` lalu `toUpperCase()`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        String kata = \"coy\";",
+      "        // balik dan jadikan huruf besar",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        String kata = \"coy\";",
+      "        String hasil = new StringBuilder(kata).reverse().toString().toUpperCase();",
+      "        System.out.println(hasil);",
+      "    }",
+      "}"
+    ],
+    "explanation": "`StringBuilder.reverse()` membalik teks, `toString()` mengubahnya kembali menjadi `String`, lalu `toUpperCase()` memberi `YOC`."
+  },
+  "tips": [
+    "Bandingkan isi String dengan <code>equals()</code>, bukan <code>==</code>. Operator <code>==</code> hanya membandingkan referensi objek."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Cara yang benar untuk membandingkan isi dua String di Java adalah ...",
+      "options": [
+        "a == b",
+        "a.equals(b)",
+        "a = b",
+        "a.compare(b)"
+      ],
+      "answerKey": "a.equals(b)"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Method untuk mengubah semua huruf String menjadi huruf besar adalah ...",
+      "options": [
+        "upper()",
+        "toUpperCase()",
+        "capitalize()",
+        "makeUpper()"
+      ],
+      "answerKey": "toUpperCase()"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "math",
+  "order": 5,
+  "title": "Kelas Math & Bilangan Acak",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Kelas <code>Math</code> (otomatis tersedia, tanpa import) berisi method statis untuk perhitungan.</p><table><tr><th>Method</th><th>Fungsi</th></tr><tr><td><code>Math.max(a, b)</code> / <code>Math.min(a, b)</code></td><td>nilai terbesar / terkecil</td></tr><tr><td><code>Math.abs(x)</code></td><td>nilai mutlak</td></tr><tr><td><code>Math.pow(x, y)</code></td><td>x pangkat y (hasil <code>double</code>)</td></tr><tr><td><code>Math.sqrt(x)</code></td><td>akar kuadrat</td></tr><tr><td><code>Math.round(x)</code></td><td>pembulatan terdekat</td></tr><tr><td><code>Math.ceil(x)</code> / <code>Math.floor(x)</code></td><td>bulatkan ke atas / ke bawah</td></tr></table>",
+    "analogy": "Kelas `Math` adalah **kotak perkakas matematika** yang siap pakai: kamu tidak perlu menulis rumus akar atau pangkat sendiri.",
+    "when": [
+      "Perhitungan geometri, statistik sederhana, dan pembulatan.",
+      "Membuat angka acak untuk simulasi atau permainan."
+    ]
+  },
+  "anatomy": {
+    "intro": "Method `Math` yang paling berguna:",
+    "head": [
+      "Method",
+      "Hasil",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "`Math.sqrt(x)`",
+        "akar kuadrat (`double`)",
+        "`Math.sqrt(16)` → `4.0`"
+      ],
+      [
+        "`Math.pow(a, b)`",
+        "a pangkat b (`double`)",
+        "`Math.pow(2, 3)` → `8.0`"
+      ],
+      [
+        "`Math.abs(x)`",
+        "nilai mutlak",
+        "`Math.abs(-5)` → `5`"
+      ],
+      [
+        "`Math.round(x)`",
+        "pembulatan terdekat",
+        "`Math.round(2.6)` → `3`"
+      ],
+      [
+        "`Math.max/min`",
+        "terbesar/terkecil",
+        "`Math.max(3, 9)` → `9`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Method-method Math",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        System.out.println(Math.max(7, 12));",
+        "        System.out.println(Math.abs(-4.5));",
+        "        System.out.println(Math.pow(2, 10));",
+        "        System.out.println(Math.sqrt(81));",
+        "        System.out.println(Math.round(3.5));",
+        "        System.out.println(Math.ceil(3.1));",
+        "        System.out.println(Math.floor(3.9));",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Random dengan seed tetap",
+      "caption": "<h3>Bilangan acak</h3><p>Gunakan <code>java.util.Random</code>. Dengan seed tetap, urutan angkanya selalu sama sehingga mudah diuji.</p>",
+      "language": "java",
+      "code": [
+        "import java.util.Random;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Random rnd = new Random(42);",
+        "        for (int i = 0; i < 3; i++) {",
+        "            int dadu = rnd.nextInt(6) + 1; // 1..6",
+        "            System.out.println(\"Dadu: \" + dadu);",
+        "        }",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Menyimpan hasil `Math.sqrt` ke `int`",
+      "wrong": {
+        "code": [
+          "int r = Math.sqrt(16);"
+        ],
+        "note": "Compile error: `sqrt` mengembalikan `double`."
+      },
+      "right": {
+        "code": [
+          "int r = (int) Math.sqrt(16);"
+        ],
+        "note": "Gunakan casting atau simpan ke `double`."
+      },
+      "why": "Hampir semua method `Math` bekerja dan mengembalikan `double`."
+    }
+  ],
+  "challenge": {
+    "prompt": "Sisi tegak segitiga siku-siku adalah `3` dan `4`. Cetak panjang sisi miringnya dengan `Math.sqrt` dan `Math.pow`.",
+    "hint": "c = √(a² + b²)",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        double a = 3, b = 4;",
+      "        // hitung sisi miring",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        double a = 3, b = 4;",
+      "        double c = Math.sqrt(Math.pow(a, 2) + Math.pow(b, 2));",
+      "        System.out.println(c);",
+      "    }",
+      "}"
+    ],
+    "explanation": "√(9 + 16) = √25 = 5, dan karena tipenya `double` hasil dicetak `5.0`."
+  },
+  "tips": [
+    "<code>Math.pow</code> dan <code>Math.sqrt</code> mengembalikan <code>double</code>. Gunakan casting <code>(int)</code> bila membutuhkan bilangan bulat."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Hasil dari Math.pow(2, 3) adalah ...",
+      "options": [
+        "6",
+        "8.0",
+        "9",
+        "8"
+      ],
+      "answerKey": "8.0"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Method untuk membulatkan bilangan ke bawah adalah ...",
+      "options": [
+        "Math.round()",
+        "Math.ceil()",
+        "Math.floor()",
+        "Math.trunc()"
+      ],
+      "answerKey": "Math.floor()"
+    }
+  ]
+}

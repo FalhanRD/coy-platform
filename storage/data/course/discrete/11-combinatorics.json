@@ -1,0 +1,157 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "combinatorics",
+  "order": 11,
+  "title": "Kombinatorial, Permutasi & Kombinasi",
+  "category": "Pencacahan",
+  "level": "Menengah",
+  "lab": "combinatorics",
+  "concept": {
+    "summary": "Kaidah penjumlahan, kaidah perkalian, faktorial, permutasi P(n, r) yang memperhatikan urutan, serta kombinasi C(n, r) yang mengabaikan urutan.",
+    "analogy": "Tanyakan satu hal: 'Jika posisi dua objek yang terpilih ditukar, apakah hasilnya dianggap kasus baru?' Jika YA, pakai Permutasi; jika SAMA SAJA, pakai Kombinasi.",
+    "objectives": [
+      "Memilih antara kaidah perkalian dan penjumlahan.",
+      "Menghitung P(n, r), C(n, r), permutasi dengan unsur sama, dan kombinasi dengan pengulangan.",
+      "Menjelaskan hubungan P(n, r) = C(n, r) · r!."
+    ],
+    "blocks": [
+      {
+        "title": "Dua kaidah dasar",
+        "items": [
+          "**Perkalian**: tugas berurutan dengan a cara lalu b cara menghasilkan a × b cara.",
+          "**Penjumlahan**: dua pilihan yang saling lepas dengan a cara atau b cara menghasilkan a + b cara."
+        ]
+      },
+      {
+        "title": "Hubungan P dan C",
+        "text": "P(n, r) = C(n, r) · r!. Setiap kelompok r anggota (satu kombinasi) dapat diurutkan dalam r! cara. Sifat lain: C(n, r) = C(n, n − r) dan Σ C(n, k) = 2ⁿ, yaitu jumlah semua subset dari n elemen."
+      },
+      {
+        "title": "Pohon keputusan",
+        "text": "Urutkan pertanyaan: (1) apakah ada urutan? (2) apakah boleh berulang? Urutan + tanpa ulang: P(n, r). Urutan + ulang: nʳ. Tanpa urutan + tanpa ulang: C(n, r). Tanpa urutan + ulang: C(n + r − 1, r)."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Rumus inti",
+        "text": "",
+        "head": [
+          "Konsep",
+          "Rumus",
+          "Urutan penting?"
+        ],
+        "rows": [
+          [
+            "Faktorial",
+            "n! = n · (n−1) · ... · 1,  0! = 1",
+            "-"
+          ],
+          [
+            "Permutasi P(n, r)",
+            "n! / (n − r)!",
+            "Ya"
+          ],
+          [
+            "Kombinasi C(n, r)",
+            "n! / (r! (n − r)!)",
+            "Tidak"
+          ],
+          [
+            "Permutasi unsur sama",
+            "n! / (n₁! n₂! ... nₖ!)",
+            "Ya"
+          ],
+          [
+            "Kombinasi berulang",
+            "C(n + r − 1, r)",
+            "Tidak"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Pengurus vs tim",
+      "problem": "Dari 5 orang, pilih (a) Ketua, Sekretaris, Bendahara; (b) tim berisi 3 orang.",
+      "steps": [
+        "(a) Jabatan berbeda sehingga urutan penting: P(5, 3) = 5 · 4 · 3 = 60.",
+        "(b) Tim tidak mengenal jabatan: C(5, 3) = 60 / 3! = 10."
+      ],
+      "answer": "(a) 60, (b) 10."
+    },
+    {
+      "title": "Permutasi huruf berulang",
+      "problem": "Banyak susunan huruf kata MATEMATIKA.",
+      "steps": [
+        "Total 10 huruf: M ×2, A ×3, T ×2, E ×1, I ×1, K ×1.",
+        "10! / (2! · 3! · 2!) = 3.628.800 / 24"
+      ],
+      "answer": "151.200 susunan."
+    },
+    {
+      "title": "PIN 4 digit",
+      "problem": "Banyak PIN 4 digit (a) tanpa digit berulang, (b) boleh berulang.",
+      "steps": [
+        "(a) P(10, 4) = 10 · 9 · 8 · 7 = 5.040.",
+        "(b) 10⁴ = 10.000."
+      ],
+      "answer": "(a) 5.040, (b) 10.000."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Memakai kombinasi untuk jabatan berbeda",
+      "wrong": "Memilih Ketua, Wakil, Sekretaris dari 5 orang: C(5, 3) = 10.",
+      "right": "Jabatan berbeda berarti urutan penting: P(5, 3) = 60.",
+      "why": "Menukar dua orang pada jabatan berbeda menghasilkan susunan baru."
+    },
+    {
+      "title": "Lupa membagi r! pada kombinasi",
+      "wrong": "C(n, r) = n! / (n − r)!",
+      "right": "C(n, r) = n! / (r! (n − r)!)",
+      "why": "n!/(n − r)! adalah rumus permutasi P(n, r); kombinasi membagi lagi r! karena urutan tidak dihitung."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dari 8 mahasiswa: (a) pilih Ketua, Wakil, dan Sekretaris (jabatan berbeda), (b) pilih tim beranggota 3 orang. Hitung banyak cara masing-masing.",
+    "hint": "(a) permutasi, (b) kombinasi; C = P / r!.",
+    "steps": [
+      "(a) P(8, 3) = 8 · 7 · 6 = 336.",
+      "(b) C(8, 3) = P(8, 3) / 3! = 336 / 6 = 56."
+    ],
+    "answer": "(a) 336 cara, (b) 56 cara."
+  },
+  "labTip": "Di Lab 5 panel kiri, geser n dan r lalu bandingkan daftar permutasi (AB ≠ BA) dengan kombinasi ({A,B} = {B,A}). Rasio jumlah keduanya selalu r!.",
+  "preset": {
+    "lab": "combinatorics",
+    "n": 5,
+    "r": 3
+  },
+  "quiz": [
+    {
+      "q": "Memilih 3 pengurus (Ketua, Sekretaris, Bendahara) dari 5 orang menggunakan...",
+      "options": [
+        "Permutasi P(5, 3)",
+        "Kombinasi C(5, 3)",
+        "Kaidah Penjumlahan"
+      ],
+      "answer": 0,
+      "explain": "Jabatan berbeda, jadi menukar orang pada dua jabatan menghasilkan susunan baru: urutan penting."
+    },
+    {
+      "q": "Nilai C(6, 2) adalah...",
+      "options": [
+        "15",
+        "30",
+        "12"
+      ],
+      "answer": 0,
+      "explain": "C(6, 2) = 6! / (2! · 4!) = (6 · 5) / 2 = 15."
+    }
+  ]
+}

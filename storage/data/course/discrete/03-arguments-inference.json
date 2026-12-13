@@ -1,0 +1,175 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "arguments-inference",
+  "order": 3,
+  "title": "Argumen & Validitas Inferensi",
+  "category": "Logika & Pembuktian",
+  "level": "Dasar",
+  "lab": "validity",
+  "concept": {
+    "summary": "Mengevaluasi apakah kesimpulan Q benar-benar mengikuti sekumpulan premis P₁, P₂, ..., Pₙ secara logis, tanpa ada contoh penyangkal.",
+    "analogy": "Argumen VALID bila tidak mungkin semua premisnya TRUE sementara kesimpulannya FALSE. Validitas hanya soal bentuk, bukan isi. Pada p → q dengan ¬p, nilai q TIDAK TENTU (bisa True atau False), sehingga menyimpulkan ¬q tidak sah.",
+    "objectives": [
+      "Mendefinisikan argumen valid sebagai (P₁ ∧ ... ∧ Pₙ) → Q yang tautologi.",
+      "Mengenali aturan inferensi baku dan dua kekeliruan klasik.",
+      "Menguji validitas lewat baris kritis dan menemukan counterexample."
+    ],
+    "blocks": [
+      {
+        "title": "Definisi argumen valid",
+        "text": "Argumen dengan premis P₁, ..., Pₙ dan kesimpulan Q ditulis P₁, ..., Pₙ ⊢ Q. Argumen **valid** bila setiap kombinasi nilai variabel yang membuat semua premis TRUE juga membuat Q TRUE. Baris di mana semua premis TRUE disebut **baris kritis**."
+      },
+      {
+        "title": "Valid belum tentu benar",
+        "text": "Argumen valid dengan premis yang benar disebut **sound**. Argumen bisa valid tetapi kesimpulannya salah di dunia nyata bila ada premis yang salah. Sebaliknya, kesimpulan yang benar tidak membuat argumennya valid."
+      },
+      {
+        "title": "Dua kekeliruan klasik",
+        "items": [
+          "**Mengafirmasi konsekuen**: p → q, q ⊢ p. TIDAK valid (counterexample: p = F, q = T).",
+          "**Menyangkal anteseden**: p → q, ¬p ⊢ ¬q. TIDAK valid (counterexample: p = F, q = T)."
+        ]
+      },
+      {
+        "title": "Kepastian kesimpulan",
+        "text": "Pada baris kritis, kesimpulan bisa **pasti benar** (semua baris kritis bernilai T), **pasti salah** (semua F), atau **tidak tentu** (campuran). Argumen valid sama dengan 'pasti benar' di semua baris kritis. Bila tidak ada baris kritis (premis saling bertentangan), argumen valid secara vakum."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Aturan inferensi baku",
+        "text": "",
+        "head": [
+          "Aturan",
+          "Premis",
+          "Kesimpulan"
+        ],
+        "rows": [
+          [
+            "Modus Ponens",
+            "p → q,  p",
+            "q"
+          ],
+          [
+            "Modus Tollens",
+            "p → q,  ¬q",
+            "¬p"
+          ],
+          [
+            "Silogisme Hipotetis",
+            "p → q,  q → r",
+            "p → r"
+          ],
+          [
+            "Silogisme Disjungtif",
+            "p ∨ q,  ¬p",
+            "q"
+          ],
+          [
+            "Adisi",
+            "p",
+            "p ∨ q"
+          ],
+          [
+            "Simplifikasi",
+            "p ∧ q",
+            "p"
+          ],
+          [
+            "Konjungsi",
+            "p,  q",
+            "p ∧ q"
+          ],
+          [
+            "Resolusi",
+            "p ∨ q,  ¬p ∨ r",
+            "q ∨ r"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Modus Tollens",
+      "problem": "Jika hujan, jalan basah. Jalan tidak basah. Apa kesimpulannya?",
+      "steps": [
+        "p = 'hujan', q = 'jalan basah'. Premis: p → q dan ¬q.",
+        "Aturan Modus Tollens: p → q, ¬q ⊢ ¬p."
+      ],
+      "answer": "Tidak hujan. Argumen valid."
+    },
+    {
+      "title": "Mengafirmasi konsekuen",
+      "problem": "Jika saya belajar, saya lulus. Saya lulus. Apakah pasti saya belajar?",
+      "steps": [
+        "Premis: p → q dan q; kesimpulan yang diminta: p.",
+        "Cari baris kritis dengan p = F, q = T: p → q bernilai T, q bernilai T, tetapi p bernilai F."
+      ],
+      "answer": "Tidak valid. Counterexample: tidak belajar tetapi tetap lulus (misalnya ujiannya mudah)."
+    },
+    {
+      "title": "Rantai lima premis",
+      "problem": "p → q, q → r, r → s, s → t, p ⊢ t. Valid?",
+      "steps": [
+        "Satu-satunya baris yang membuat kelima premis TRUE adalah p = q = r = s = t = T.",
+        "Pada baris itu t = T."
+      ],
+      "answer": "Valid (Modus Ponens berantai)."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Menilai validitas dari kebenaran kesimpulan",
+      "wrong": "Kesimpulannya benar di dunia nyata, jadi argumennya valid.",
+      "right": "Validitas hanya bergantung pada bentuk: cari baris kritis dan counterexample.",
+      "why": "Argumen tidak valid tetap bisa kebetulan memiliki kesimpulan yang benar."
+    },
+    {
+      "title": "Mengafirmasi konsekuen",
+      "wrong": "p → q, q ⊢ p (dianggap valid)",
+      "right": "Tidak valid: counterexample p = F, q = T.",
+      "why": "Kebenaran q bisa berasal dari sebab lain selain p."
+    }
+  ],
+  "challenge": {
+    "prompt": "Premis: p → q, q → r, ¬r. Kesimpulan: ¬p. Apakah argumen ini valid? Sebutkan aturan yang dipakai.",
+    "hint": "Terapkan Modus Tollens dua kali.",
+    "steps": [
+      "Dari q → r dan ¬r, Modus Tollens memberi ¬q.",
+      "Dari p → q dan ¬q, Modus Tollens memberi ¬p."
+    ],
+    "answer": "Valid (Modus Tollens berantai). Cek di Lab 2 dengan 3 premis dan kesimpulan `!p`."
+  },
+  "labTip": "Di Lab 2, pilih preset 'Fallacy (¬p → ¬q)'. Perhatikan counterexample merah dan status kepastian 'Tidak Tentu', lalu bandingkan dengan preset Modus Tollens.",
+  "preset": {
+    "lab": "validity",
+    "key": "modusTollens"
+  },
+  "quiz": [
+    {
+      "q": "Diketahui premis (p → q) dan ¬p. Apakah kesimpulan ¬q pasti benar?",
+      "options": [
+        "Tidak tentu (argumen tidak valid)",
+        "Ya, pasti benar (Modus Tollens)",
+        "Ya, pasti salah"
+      ],
+      "answer": 0,
+      "explain": "Saat p = F, q boleh T maupun F. Itu kekeliruan 'menyangkal anteseden', bukan Modus Tollens."
+    },
+    {
+      "q": "Argumen 'p → q, q ⊢ p' adalah...",
+      "options": [
+        "Kekeliruan mengafirmasi konsekuen (tidak valid)",
+        "Modus Ponens (valid)",
+        "Silogisme hipotetis (valid)"
+      ],
+      "answer": 0,
+      "explain": "Baris p = F, q = T membuat kedua premis TRUE tetapi kesimpulan p FALSE: counterexample."
+    }
+  ]
+}

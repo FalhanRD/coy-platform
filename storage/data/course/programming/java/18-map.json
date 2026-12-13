@@ -1,0 +1,170 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "map",
+  "order": 18,
+  "title": "HashMap",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><code>HashMap&lt;K, V&gt;</code> menyimpan pasangan <b>key – value</b>. Key bersifat unik; mencari value lewat key sangat cepat. Cocok untuk kamus, penghitung frekuensi, dan data berindeks nama.</p><table><tr><th>Method</th><th>Fungsi</th></tr><tr><td><code>put(k, v)</code></td><td>simpan / timpa pasangan</td></tr><tr><td><code>get(k)</code></td><td>ambil value (null jika tidak ada)</td></tr><tr><td><code>containsKey(k)</code></td><td>cek key</td></tr><tr><td><code>getOrDefault(k, d)</code></td><td>ambil value atau nilai bawaan</td></tr><tr><td><code>remove(k)</code></td><td>hapus pasangan</td></tr><tr><td><code>keySet()</code> / <code>values()</code></td><td>kumpulan key / value</td></tr></table>",
+    "analogy": "`HashMap` seperti **kamus**: kamu mencari arti (value) lewat kata (key), tidak perlu membaca halaman satu per satu.",
+    "when": [
+      "Menghitung frekuensi kemunculan.",
+      "Menyimpan pasangan seperti NIM → nama atau kode → harga."
+    ]
+  },
+  "anatomy": {
+    "intro": "Method `HashMap` yang sering dipakai:",
+    "head": [
+      "Method",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`put(k, v)`",
+        "menambah atau mengganti pasangan"
+      ],
+      [
+        "`get(k)`",
+        "mengambil value (atau `null`)"
+      ],
+      [
+        "`getOrDefault(k, d)`",
+        "mengambil value atau nilai cadangan"
+      ],
+      [
+        "`containsKey(k)`",
+        "apakah key ada"
+      ],
+      [
+        "`keySet()` / `entrySet()`",
+        "menelusuri semua key / pasangan"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Operasi dasar HashMap",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "import java.util.HashMap;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        HashMap<String, Integer> nilai = new HashMap<>();",
+        "        nilai.put(\"Sari\", 85);",
+        "        nilai.put(\"Budi\", 70);",
+        "        nilai.put(\"Sari\", 90); // menimpa nilai lama",
+        "",
+        "        System.out.println(nilai.get(\"Sari\"));",
+        "        System.out.println(nilai.containsKey(\"Dewi\"));",
+        "        System.out.println(nilai.getOrDefault(\"Dewi\", 0));",
+        "        System.out.println(\"Jumlah data: \" + nilai.size());",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Menghitung frekuensi huruf",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "import java.util.Map;",
+        "import java.util.TreeMap;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        String kata = \"banana\";",
+        "        Map<Character, Integer> freq = new TreeMap<>();",
+        "        for (char c : kata.toCharArray()) {",
+        "            freq.put(c, freq.getOrDefault(c, 0) + 1);",
+        "        }",
+        "        for (Map.Entry<Character, Integer> e : freq.entrySet()) {",
+        "            System.out.println(e.getKey() + \" -> \" + e.getValue());",
+        "        }",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Mengambil key yang tidak ada",
+      "wrong": {
+        "code": [
+          "int n = map.get(\"z\");   // NullPointerException"
+        ],
+        "note": "`get` mengembalikan `null`; unboxing ke `int` gagal."
+      },
+      "right": {
+        "code": [
+          "int n = map.getOrDefault(\"z\", 0);"
+        ],
+        "note": "Beri nilai cadangan dengan `getOrDefault`."
+      },
+      "why": "`HashMap` tidak melempar error untuk key yang hilang, tetapi mengembalikan `null`."
+    }
+  ],
+  "challenge": {
+    "prompt": "Hitung frekuensi huruf pada teks `aab` memakai `HashMap<Character,Integer>`. Cetak mapnya: `{a=2, b=1}`.",
+    "hint": "`map.put(c, map.getOrDefault(c, 0) + 1)` di setiap putaran.",
+    "language": "java",
+    "starter": [
+      "import java.util.HashMap;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        String teks = \"aab\";",
+      "        HashMap<Character, Integer> frek = new HashMap<>();",
+      "        // hitung frekuensi lalu cetak frek",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "import java.util.HashMap;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        String teks = \"aab\";",
+      "        HashMap<Character, Integer> frek = new HashMap<>();",
+      "        for (char c : teks.toCharArray()) {",
+      "            frek.put(c, frek.getOrDefault(c, 0) + 1);",
+      "        }",
+      "        System.out.println(frek);",
+      "    }",
+      "}"
+    ],
+    "explanation": "`getOrDefault(c, 0) + 1` menambah hitungan huruf yang sudah ada atau mulai dari 1 untuk huruf baru."
+  },
+  "tips": [
+    "<code>HashMap</code> tidak menjamin urutan. Gunakan <code>TreeMap</code> untuk urutan key terurut, atau <code>LinkedHashMap</code> untuk urutan penyisipan."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Jika put() dipanggil dengan key yang sudah ada, maka ...",
+      "options": [
+        "Terjadi exception",
+        "Value lama ditimpa",
+        "Ditambah pasangan duplikat",
+        "Operasi diabaikan"
+      ],
+      "answerKey": "Value lama ditimpa"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Method yang mengembalikan nilai bawaan jika key tidak ditemukan adalah ...",
+      "options": [
+        "get()",
+        "getOrDefault()",
+        "find()",
+        "containsKey()"
+      ],
+      "answerKey": "getOrDefault()"
+    }
+  ]
+}

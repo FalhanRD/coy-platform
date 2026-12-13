@@ -1,0 +1,171 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "poly",
+  "order": 14,
+  "title": "Polymorphism",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Polymorphism</b> (banyak bentuk) memungkinkan satu referensi bertipe <i>superclass</i> menunjuk ke objek <i>subclass</i>, dan method yang dijalankan ditentukan oleh <b>objek aslinya</b> saat program berjalan (<i>dynamic dispatch</i>).</p><ul><li><b>Overriding</b>: subclass mengganti method milik superclass (<code>@Override</code>).</li><li><b>Overloading</b>: method bernama sama dengan parameter berbeda dalam satu class.</li></ul>",
+    "analogy": "Polimorfisme seperti **tombol play di remote universal**: tombolnya sama, tetapi TV, speaker, dan proyektor bereaksi dengan caranya sendiri-sendiri.",
+    "when": [
+      "Memproses sekumpulan objek berbeda lewat satu tipe induk.",
+      "Menambah jenis baru tanpa mengubah kode lama."
+    ]
+  },
+  "anatomy": {
+    "intro": "Dua wajah polimorfisme:",
+    "head": [
+      "",
+      "Overloading",
+      "Overriding"
+    ],
+    "rows": [
+      [
+        "Terjadi di",
+        "class yang sama",
+        "class induk dan turunan"
+      ],
+      [
+        "Yang berbeda",
+        "daftar parameter",
+        "isi method (signature sama)"
+      ],
+      [
+        "Ditentukan saat",
+        "kompilasi",
+        "program berjalan (*dynamic dispatch*)"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Overriding dan dynamic dispatch",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "class Hewan {",
+        "    void suara() { System.out.println(\"...\"); }",
+        "}",
+        "",
+        "class Kucing extends Hewan {",
+        "    @Override",
+        "    void suara() { System.out.println(\"Meong\"); }",
+        "}",
+        "",
+        "class Anjing extends Hewan {",
+        "    @Override",
+        "    void suara() { System.out.println(\"Guk guk\"); }",
+        "}",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Hewan[] kebun = { new Kucing(), new Anjing(), new Hewan() };",
+        "        for (Hewan h : kebun) {",
+        "            h.suara();",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Overloading",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static int tambah(int a, int b) { return a + b; }",
+        "    static double tambah(double a, double b) { return a + b; }",
+        "    static int tambah(int a, int b, int c) { return a + b + c; }",
+        "",
+        "    public static void main(String[] args) {",
+        "        System.out.println(tambah(2, 3));",
+        "        System.out.println(tambah(2.5, 3.5));",
+        "        System.out.println(tambah(1, 2, 3));",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Signature tidak sama saat override",
+      "wrong": {
+        "code": [
+          "@Override",
+          "void suara(int volume) { }"
+        ],
+        "note": "Compile error: tidak ada method induk dengan parameter itu."
+      },
+      "right": {
+        "code": [
+          "@Override",
+          "void suara() { }"
+        ],
+        "note": "Samakan nama dan parameter; `@Override` membantu menangkap salah ketik."
+      },
+      "why": "Tanpa signature identik, yang terjadi adalah overloading, bukan overriding."
+    }
+  ],
+  "challenge": {
+    "prompt": "Simpan `Kucing` dan `Anjing` dalam array bertipe `Hewan`, lalu panggil `suara()` pada tiap elemen. Hasil: `meong` lalu `guk`.",
+    "hint": "Tipe variabel adalah `Hewan`, tetapi objek aslinya berbeda-beda.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    static class Hewan { void suara() { System.out.println(\"...\"); } }",
+      "    static class Kucing extends Hewan { @Override void suara() { System.out.println(\"meong\"); } }",
+      "    static class Anjing extends Hewan { @Override void suara() { System.out.println(\"guk\"); } }",
+      "",
+      "    public static void main(String[] args) {",
+      "        // buat array Hewan berisi Kucing dan Anjing, lalu loop",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    static class Hewan { void suara() { System.out.println(\"...\"); } }",
+      "    static class Kucing extends Hewan { @Override void suara() { System.out.println(\"meong\"); } }",
+      "    static class Anjing extends Hewan { @Override void suara() { System.out.println(\"guk\"); } }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Hewan[] daftar = { new Kucing(), new Anjing() };",
+      "        for (Hewan h : daftar) {",
+      "            h.suara();",
+      "        }",
+      "    }",
+      "}"
+    ],
+    "explanation": "Walau variabel bertipe `Hewan`, JVM memanggil `suara()` milik objek sebenarnya (dynamic dispatch)."
+  },
+  "tips": [
+    "Overloading diputuskan saat <i>kompilasi</i> (berdasarkan daftar parameter), sedangkan overriding diputuskan saat <i>runtime</i> (berdasarkan tipe objek)."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Anotasi yang menandai bahwa sebuah method mengganti method superclass adalah ...",
+      "options": [
+        "@Override",
+        "@Overload",
+        "@Super",
+        "@Replace"
+      ],
+      "answerKey": "@Override"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Method bernama sama dengan daftar parameter berbeda dalam satu class disebut ...",
+      "options": [
+        "Overriding",
+        "Overloading",
+        "Encapsulation",
+        "Casting"
+      ],
+      "answerKey": "Overloading"
+    }
+  ]
+}

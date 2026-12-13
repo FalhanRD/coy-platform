@@ -1,0 +1,140 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "graph-theory",
+  "order": 12,
+  "title": "Teori Graf & Penelusuran (BFS/DFS)",
+  "category": "Struktur Graf",
+  "level": "Menengah",
+  "lab": "graph",
+  "concept": {
+    "summary": "Struktur G = (V, E) yang memodelkan jaringan simpul dan sisi, representasi matriks dan list ketetanggaan, derajat simpul, serta penelusuran graf BFS dan DFS.",
+    "analogy": "Graf memodelkan relasi bebas antar objek: peta jalan, jaringan komputer, media sosial, hingga ketergantungan mata kuliah (DAG). BFS menjelajah seperti riak air (lapis demi lapis), DFS seperti menyusuri lorong sampai buntu lalu mundur.",
+    "objectives": [
+      "Menyebutkan istilah graf dan menghitung derajat simpul.",
+      "Mengubah graf menjadi matriks atau list ketetanggaan.",
+      "Menjalankan BFS dan DFS dengan tangan, dan mengetahui kapan memakai yang mana."
+    ],
+    "blocks": [
+      {
+        "title": "Istilah dasar",
+        "items": [
+          "Graf G = (V, E): V himpunan simpul, E himpunan sisi. Sisi pada graf tak berarah berupa pasangan tak terurut; pada graf berarah berupa pasangan terurut (busur).",
+          "Derajat simpul deg(v) = banyak sisi yang terhubung ke v. Pada graf berarah ada derajat masuk dan keluar.",
+          "**Lemma jabat tangan**: Σ deg(v) = 2|E| pada graf tak berarah (jumlah derajat selalu genap).",
+          "Jalur: barisan simpul bertetangga. Sirkuit/siklus: jalur yang kembali ke simpul awal. Graf terhubung: ada jalur antara setiap pasangan simpul.",
+          "Pohon: graf terhubung tanpa siklus, dengan |E| = |V| − 1."
+        ]
+      },
+      {
+        "title": "BFS dan DFS",
+        "items": [
+          "**BFS** memakai **antrian** (FIFO): kunjungi semua tetangga terdekat dahulu. Pada graf tak berbobot, BFS menemukan jalur dengan sisi paling sedikit. Waktu O(V + E).",
+          "**DFS** memakai **tumpukan** (atau rekursi): masuk sedalam mungkin lalu mundur. Berguna untuk deteksi siklus, urutan topologis, dan komponen terhubung. Waktu O(V + E).",
+          "Tandai simpul sebagai 'dikunjungi' saat dimasukkan ke antrian (BFS) atau saat dikunjungi (DFS) agar tidak berulang. Pada graf tak terhubung, ulangi dari simpul yang belum dikunjungi."
+        ]
+      },
+      {
+        "title": "Konvensi Lab",
+        "text": "Tetangga diproses menurut urutan abjad (A sebelum B). Penelusuran dimulai dari simpul yang sedang Anda pilih; bila tidak ada yang dipilih, dimulai dari simpul A."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Representasi",
+        "text": "",
+        "head": [
+          "Representasi",
+          "Memori",
+          "Cek sisi (u, v)",
+          "Cocok untuk"
+        ],
+        "rows": [
+          [
+            "Matriks ketetanggaan",
+            "O(V²)",
+            "O(1)",
+            "graf padat"
+          ],
+          [
+            "List ketetanggaan",
+            "O(V + E)",
+            "O(deg u)",
+            "graf jarang"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "BFS vs DFS pada graf bawaan Lab",
+      "problem": "Sisi: A–B, A–C, B–D, C–D. Telusuri dari A.",
+      "steps": [
+        "BFS: antrian [A] → kunjungi A, masukkan B, C → kunjungi B, masukkan D → kunjungi C → kunjungi D.",
+        "DFS: A → B (tetangga pertama A) → D (tetangga B yang belum dikunjungi) → C (mundur ke D lalu C)."
+      ],
+      "answer": "BFS: A, B, C, D.  DFS: A, B, D, C. Jumlah derajat = 2+2+2+2 = 8 = 2·4 sisi."
+    },
+    {
+      "title": "Matriks ketetanggaan",
+      "problem": "Tulis matriks untuk graf di atas (urutan A, B, C, D).",
+      "steps": [
+        "Baris A: [0,1,1,0]; B: [1,0,0,1]; C: [1,0,0,1]; D: [0,1,1,0]."
+      ],
+      "answer": "Matriks simetris karena graf tak berarah; setiap baris berjumlah 2 (derajat)."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "BFS memakai tumpukan (stack)",
+      "wrong": "BFS: masukkan simpul ke stack, lalu ambil dari atas.",
+      "right": "BFS memakai **antrian (queue)**; stack atau rekursi dipakai oleh DFS.",
+      "why": "Antrian menjaga urutan lapis demi lapis dari simpul awal."
+    },
+    {
+      "title": "Satu penelusuran dianggap menjangkau semua simpul",
+      "wrong": "Setelah satu kali BFS dari A, semua simpul pasti terkunjungi.",
+      "right": "Pada graf tak terhubung hanya komponen milik simpul awal yang terjangkau; ulangi dari simpul yang belum dikunjungi.",
+      "why": "Simpul di komponen lain tidak punya jalur dari simpul awal."
+    }
+  ],
+  "challenge": {
+    "prompt": "Graf tak berarah dengan simpul A–E dan sisi A–B, A–C, B–D, C–D, D–E. Tentukan derajat tiap simpul dan urutan BFS dari A (tetangga urut abjad).",
+    "hint": "Σ derajat harus sama dengan 2|E|.",
+    "steps": [
+      "deg(A) = 2, deg(B) = 2, deg(C) = 2, deg(D) = 3, deg(E) = 1; jumlahnya 10 = 2 · 5 sisi.",
+      "BFS: antrian [A] → kunjungi A, masukkan B, C → kunjungi B, masukkan D → kunjungi C (D sudah masuk) → kunjungi D, masukkan E → kunjungi E."
+    ],
+    "answer": "Derajat: A=2, B=2, C=2, D=3, E=1. Urutan BFS: A, B, C, D, E. Gambar graf ini di Lab 6 dan jalankan BFS."
+  },
+  "labTip": "Di Lab 6, klik area kosong untuk menambah simpul, klik dua simpul berurutan untuk membuat/menghapus sisi, lalu tekan BFS atau DFS. Ganti ke mode Berarah dan perhatikan matriks tidak lagi simetris.",
+  "preset": {
+    "lab": "graph"
+  },
+  "quiz": [
+    {
+      "q": "Jumlah derajat seluruh simpul pada graf tak berarah selalu sama dengan...",
+      "options": [
+        "2 × jumlah sisi (2|E|)",
+        "Jumlah simpul (|V|)",
+        "Jumlah sisi (|E|)"
+      ],
+      "answer": 0,
+      "explain": "Setiap sisi menyumbang 1 derajat pada tiap ujungnya, jadi total 2|E| (lemma jabat tangan)."
+    },
+    {
+      "q": "Struktur data yang dipakai BFS adalah...",
+      "options": [
+        "Antrian (queue)",
+        "Tumpukan (stack)",
+        "Tabel hash"
+      ],
+      "answer": 0,
+      "explain": "BFS memproses simpul dengan urutan masuk lebih dulu keluar lebih dulu (FIFO), sehingga melebar lapis demi lapis."
+    }
+  ]
+}

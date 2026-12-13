@@ -1,0 +1,268 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * COY — pengatur route dinamis, endpoint API, dan renderer halaman (shell SPA).
+ * Dipanggil oleh public/index.php. Folder src/ berada di luar document root.
+ */
+if (!defined('COY_ROOT')) { http_response_code(403); exit; }
+
+const COY_API_FILES = ['run' => 'runner.php', 'health' => 'runner.php', 'ai' => 'ai.php', 'content' => 'content.php'];
+const COY_PAGE_TITLES = [
+    'home'      => 'Beranda — COY',
+    'flexing'   => 'Flexing & Study Activity — COY',
+    'course'    => 'Mode Materi — COY',
+    'mode-kuis' => 'Mode Kuis — COY',
+    'quiz'      => 'Kuis — COY',
+    'settings'  => 'Settings — COY',
+];
+
+function coy_json(string $relative): ?array {
+    if (!preg_match('#^course/[a-z0-9_\-/]+\.json$#i', $relative) || str_contains($relative, '..')) return null;
+    $full = COY_ROOT . '/storage/data/' . $relative;
+    if (!is_file($full)) return null;
+    $data = json_decode((string) file_get_contents($full), true);
+    return is_array($data) ? $data : null;
+}
+
+function coy_h(mixed $value): string {
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function coy_asset(string $file): string {
+    $full = COY_ROOT . '/public/' . $file;
+    return '/' . $file . '?v=' . (is_file($full) ? filemtime($full) : '0');
+}
+
+/** Katalog kursus + jumlah modul + rentang level (dibaca dari index.json tiap kursus/bahasa). */
+function coy_load_courses(): array {
+    $catalog = coy_json('course/catalog.json');
+    $courses = [];
+    foreach (($catalog['courses'] ?? []) as $course) {
+        if (!is_array($course) || empty($course['id'])) continue;
+        $units = 0;
+        if (($course['type'] ?? '') === 'languages') {
+            foreach (($course['languages'] ?? []) as $i => $lang) {
+                $index = coy_json((string) ($lang['index'] ?? '')) ?? [];
+                $modules = $index['modules'] ?? [];
+                $counts = [];
+                foreach ($modules as $m) { $counts[$m['level'] ?? ''] = ($counts[$m['level'] ?? ''] ?? 0) + 1; }
+                $course['languages'][$i]['units'] = count($modules);
+                $course['languages'][$i]['levelCounts'] = $counts;
+                $units += count($modules);
+            }
+        } elseif (!empty($course['index'])) {
+            $units = count((coy_json((string) $course['index']) ?? [])['modules'] ?? []);
+        }
+        $course['units'] = $units;
+        $courses[(string) $course['id']] = $course;
+    }
+    return $courses;
+}
+
+function coy_redirect(string $to): never {
+    header('Location: ' . $to, true, 301);
+    exit;
+}
+
+function coy_not_found(string $path): never {
+    http_response_code(404);
+    coy_render_shell('404', [
+        'title' => 'Halaman tidak ditemukan — COY',
+        'courses' => [],
+        'courseView' => 'hub',
+        'progLang' => '',
+        'requestedPath' => $path,
+    ]);
+    exit;
+}
+
+function coy_dispatch(): void {
+    $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+    $parts = array_values(array_filter(explode('/', trim($path, '/')), static fn (string $s): bool => $s !== ''));
+    $first = strtolower($parts[0] ?? '');
+
+    // Dotfile (.env, .git, ...) dan folder internal tidak pernah dilayani.
+    $hidden = array_filter($parts, static fn (string $s): bool => $s[0] === '.');
+    if ($hidden || $first === 'src' || $first === 'storage') coy_not_found($path);
+
+    // ---- API ----
+    if ($first === 'api') {
+        $name = strtolower($parts[1] ?? '');
+        if (!isset(COY_API_FILES[$name]) || count($parts) > 2) {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Endpoint tidak ditemukan.']);
+            return;
+        }
+        require COY_ROOT . '/src/api/' . COY_API_FILES[$name];
+        return;
+    }
+
+    // ---- Alias rute lama ----
+    if ($first === 'sillabus') coy_redirect('/course');
+    if ($first === 'course') {
+        $sub = strtolower($parts[1] ?? '');
+        $alias = ['ddp' => 'programming', 'diskrit' => 'discrete'];
+        if (isset($alias[$sub])) coy_redirect('/course/' . $alias[$sub] . (count($parts) > 2 ? '/' . implode('/', array_map('rawurlencode', array_slice($parts, 2))) : ''));
+    }
+
+    $page = match ($first) {
+        '', 'home' => 'home',
+        'course', 'mode-kuis', 'quiz', 'settings', 'flexing' => $first,
+        default => '404',
+    };
+    // Batas segmen: /course/<kursus>/<bahasa>/<modul> = 4, /quiz/<slug> (atau /quiz/review) = 2, lainnya = 1.
+    $maxParts = ['course' => 4, 'quiz' => 2][$page] ?? 1;
+    if ($page === '404' || count($parts) > $maxParts) coy_not_found($path);
+
+    $courses = [];
+    $courseView = 'hub';
+    $progLang = '';
+    if ($page === 'course') {
+        // Validitas rute ditentukan oleh rutenya, bukan oleh ada/tidaknya data: katalog hilang atau kosong tetap
+        // menampilkan halaman dengan state kosong, bukan 404. Hanya rute yang memang tidak dikenal yang 404.
+        $courses = coy_load_courses();
+        $sub = strtolower($parts[1] ?? '');
+        if ($sub === 'programming') {
+            $courseView = 'programming';
+            if (isset($parts[2])) {
+                $progLang = strtolower($parts[2]);
+                $ids = array_filter(array_map(static fn (array $l): string => (string) ($l['id'] ?? ''), $courses['programming']['languages'] ?? []));
+                // Bahasa baru dianggap tidak ada bila daftar bahasa tersedia dan tidak memuatnya.
+                if ($ids && !in_array($progLang, $ids, true)) coy_not_found($path);
+            }
+        } elseif ($sub === 'discrete') {
+            $courseView = 'discrete';
+        } elseif ($sub !== '') {
+            coy_not_found($path);
+        }
+    }
+
+    coy_render_shell($page, [
+        'title' => COY_PAGE_TITLES[$page],
+        'courses' => $courses,
+        'courseView' => $courseView,
+        'progLang' => $progLang,
+        'requestedPath' => $path,
+    ]);
+}
+
+/** Merender kerangka HTML (head + navbar + semua view + footer + skrip). */
+function coy_render_shell(string $page, array $ctx): void {
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-cache');
+    header('X-Content-Type-Options: nosniff');
+
+    $title = (string) $ctx['title'];
+    $courses = $ctx['courses'];
+    $courseView = $ctx['courseView'];
+    $progLang = $ctx['progLang'];
+    $requestedPath = $ctx['requestedPath'];
+    $hiddenUnless = static fn (string $name): string => $page === $name ? '' : 'hidden';
+    $courseHidden = static fn (string $name): string => $courseView === $name ? '' : 'hidden';
+    $asset = 'coy_asset';
+    $h = 'coy_h';
+        $views = COY_ROOT . '/src/views/';
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><?= $h($title) ?></title>
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="alternate icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#7ACAB0">
+
+<?php
+// Stylesheet CDN dimuat non-blocking agar loader sudah tampil pada render pertama (media=print lalu diaktifkan saat selesai).
+$deferredCss = ['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap'];
+// CodeMirror (CSS + JS) TIDAK dimuat di layout: app.js memuatnya lazy hanya saat editor kode dibutuhkan.
+?>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="<?= $asset('assets/css/loader.css') ?>">
+<?php foreach ($deferredCss as $href): ?>
+<link rel="stylesheet" href="<?= $h($href) ?>" media="print" onload="this.media='all'">
+<?php endforeach; ?>
+<noscript>
+<?php foreach ($deferredCss as $href): ?>
+<link rel="stylesheet" href="<?= $h($href) ?>">
+<?php endforeach; ?>
+<style>body[data-boot] > * { visibility: visible !important; opacity: 1 !important; animation-play-state: running !important; } #coy-pageloader { display: none !important; }</style>
+</noscript>
+<link rel="stylesheet" href="<?= $asset('assets/css/global.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/home.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/quiz-mode.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/quiz-cbt.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/ai-tutor.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/course/hub.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/course/discrete-lab.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/settings.css') ?>">
+<?php if ($page === '404'): ?>
+<link rel="stylesheet" href="<?= $asset('assets/css/404.css') ?>">
+<?php endif; ?>
+</head>
+<body class="min-h-screen flex flex-col" data-page="<?= $h($page) ?>" data-boot>
+<script>try {
+  var m = localStorage.getItem('coy_nav_mode');
+  if (m === 'bottom') m = 'floating'; // nilai lama
+  if (m === 'floating') document.body.classList.add('nav-mode-floating');
+  else if (m === 'center-orb') document.body.classList.add('nav-mode-orb');
+  if (localStorage.getItem('coy_flexing') === '0') document.body.classList.add('flexing-disabled');
+} catch (e) {}</script>
+
+<?php include COY_ROOT . '/src/components/loader.php'; ?>
+
+<?php include COY_ROOT . '/src/components/navbar.php'; ?>
+
+<main class="<?= $page === '404' ? 'flex-1 w-full' : 'flex-1 w-full pb-10' ?>">
+<?php if ($page === '404'): ?>
+<?php include $views . '404.php'; ?>
+<?php else: ?>
+<?php include $views . 'home.php'; /* Beranda + halaman Flexing (mobile) tampil melebar penuh */ ?>
+<div class="coy-narrow w-full max-w-[1400px] mx-auto px-4">
+<section id="view-course" class="<?= $hiddenUnless('course') ?> pt-5" data-course-view="<?= $h($courseView) ?>" data-prog-lang="<?= $h($progLang) ?>">
+<?php
+include $views . 'course/hub.php';
+include $views . 'course/programming.php';
+include $views . 'course/discrete.php';
+?>
+</section>
+<?php
+include $views . 'quiz-mode.php';
+include $views . 'quiz.php';
+include $views . 'settings.php';
+?>
+</div>
+<?php endif; ?>
+</main>
+
+<?php include COY_ROOT . '/src/components/footer.php'; ?>
+
+<script src="<?= $asset('assets/js/loader.js') ?>"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<?php if ($page === '404'): ?>
+<script src="<?= $asset('assets/js/error.js') ?>"></script>
+<?php else: ?>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="<?= $asset('assets/js/markdown.js') ?>"></script>
+<script src="<?= $asset('assets/js/flexing.js') ?>"></script>
+<script src="<?= $asset('assets/js/app.js') ?>"></script>
+<script src="<?= $asset('assets/js/ai-service.js') ?>"></script>
+<script src="<?= $asset('assets/js/ai-tutor.js') ?>"></script>
+<script src="<?= $asset('assets/js/quiz-review.js') ?>"></script>
+<script src="<?= $asset('assets/js/course/reader.js') ?>"></script>
+<script src="<?= $asset('assets/js/course/discrete-lab.js') ?>"></script>
+<script src="<?= $asset('assets/js/course/manager.js') ?>"></script>
+<?php endif; ?>
+</body>
+</html>
+<?php
+}

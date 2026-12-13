@@ -1,0 +1,213 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "enc",
+  "order": 12,
+  "title": "Encapsulation",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Encapsulation</b> menyembunyikan data internal object dengan menjadikan field <code>private</code>, lalu menyediakan akses terkontrol lewat method <i>getter</i> dan <i>setter</i> yang dapat memvalidasi nilai.</p>",
+    "analogy": "Encapsulation seperti **brankas dengan petugas**: isi (field) disembunyikan, dan orang hanya bisa menyetor atau mengambil lewat petugas (setter/getter) yang memeriksa aturan lebih dulu.",
+    "when": [
+      "Data harus dijaga valid (saldo tidak boleh negatif).",
+      "Kamu ingin mengubah isi class tanpa merusak kode lain yang memakainya."
+    ]
+  },
+  "anatomy": {
+    "intro": "Pola encapsulation:",
+    "head": [
+      "Bagian",
+      "Modifier",
+      "Tugas"
+    ],
+    "rows": [
+      [
+        "Field",
+        "`private`",
+        "menyimpan data; tidak bisa diakses langsung dari luar"
+      ],
+      [
+        "Getter",
+        "`public`",
+        "membaca nilai field"
+      ],
+      [
+        "Setter",
+        "`public`",
+        "mengubah field setelah validasi"
+      ],
+      [
+        "`toString()`",
+        "`public`",
+        "menampilkan objek sebagai teks"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Field private dengan validasi",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static class Rekening {",
+        "        private double saldo;",
+        "",
+        "        public double getSaldo() { return saldo; }",
+        "",
+        "        public void setor(double jumlah) {",
+        "            if (jumlah > 0) saldo += jumlah;",
+        "        }",
+        "",
+        "        public boolean tarik(double jumlah) {",
+        "            if (jumlah <= 0 || jumlah > saldo) return false;",
+        "            saldo -= jumlah;",
+        "            return true;",
+        "        }",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        Rekening r = new Rekening();",
+        "        r.setor(100000);",
+        "        System.out.println(r.tarik(30000));",
+        "        System.out.println(r.tarik(900000));",
+        "        System.out.println(r.getSaldo());",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Getter, setter, dan toString",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static class Siswa {",
+        "        private String nama;",
+        "        private int nilai;",
+        "",
+        "        Siswa(String nama, int nilai) {",
+        "            this.nama = nama;",
+        "            setNilai(nilai);",
+        "        }",
+        "",
+        "        public String getNama() { return nama; }",
+        "        public int getNilai() { return nilai; }",
+        "",
+        "        public void setNilai(int nilai) {",
+        "            if (nilai < 0 || nilai > 100) {",
+        "                System.out.println(\"Nilai ditolak: \" + nilai);",
+        "                return;",
+        "            }",
+        "            this.nilai = nilai;",
+        "        }",
+        "",
+        "        @Override",
+        "        public String toString() { return nama + \" (\" + nilai + \")\"; }",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        Siswa s = new Siswa(\"Sari\", 90);",
+        "        s.setNilai(150);",
+        "        System.out.println(s);",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Field dibuat `public`",
+      "wrong": {
+        "code": [
+          "public int saldo;",
+          "// di luar: akun.saldo = -999;"
+        ],
+        "note": "Siapa pun bisa mengisi nilai yang tidak masuk akal."
+      },
+      "right": {
+        "code": [
+          "private int saldo;",
+          "public void setor(int jumlah) {",
+          "    if (jumlah > 0) saldo += jumlah;",
+          "}"
+        ],
+        "note": "Sembunyikan field dan ubah lewat method yang memvalidasi."
+      },
+      "why": "Validasi hanya bisa ditegakkan jika semua perubahan melewati satu pintu."
+    }
+  ],
+  "challenge": {
+    "prompt": "Class `Akun` punya `saldo` private dan method `setor(int)` yang **menolak** jumlah ≤ 0. Setelah `setor(100)` dan `setor(-50)` cetak saldo (`100`).",
+    "hint": "Di dalam `setor`, cek `jumlah > 0` sebelum menambah.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    static class Akun {",
+      "        private int saldo;",
+      "        // method setor dan getSaldo",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Akun a = new Akun();",
+      "        a.setor(100);",
+      "        a.setor(-50);",
+      "        System.out.println(a.getSaldo());",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    static class Akun {",
+      "        private int saldo;",
+      "",
+      "        void setor(int jumlah) {",
+      "            if (jumlah > 0) saldo += jumlah;",
+      "        }",
+      "",
+      "        int getSaldo() {",
+      "            return saldo;",
+      "        }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Akun a = new Akun();",
+      "        a.setor(100);",
+      "        a.setor(-50);",
+      "        System.out.println(a.getSaldo());",
+      "    }",
+      "}"
+    ],
+    "explanation": "`setor(-50)` diabaikan oleh validasi sehingga saldo tetap `100`."
+  },
+  "tips": [
+    "Aturan praktis: field dibuat <code>private</code>, method yang dibutuhkan dari luar dibuat <code>public</code>. Bila field tidak boleh berubah setelah dibuat, cukup sediakan getter tanpa setter."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Modifier akses yang membuat field hanya bisa diakses dari dalam class itu sendiri adalah ...",
+      "options": [
+        "public",
+        "protected",
+        "private",
+        "static"
+      ],
+      "answerKey": "private"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Method yang dipakai untuk <b>membaca</b> nilai field private disebut ...",
+      "options": [
+        "setter",
+        "getter",
+        "constructor",
+        "destructor"
+      ],
+      "answerKey": "getter"
+    }
+  ]
+}

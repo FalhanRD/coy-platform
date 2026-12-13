@@ -1,0 +1,158 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "sets",
+  "order": 5,
+  "title": "Himpunan & Operasi Himpunan",
+  "category": "Himpunan & Pemetaan",
+  "level": "Dasar",
+  "lab": "relation",
+  "concept": {
+    "summary": "Koleksi objek yang terdefinisi jelas beserta operasi gabungan (∪), irisan (∩), selisih (−), komplemen, beda simetris, dan produk Kartesius (A × B).",
+    "analogy": "Setiap operasi himpunan punya kembaran langsung di logika: x ∈ A ∩ B berarti (x ∈ A) AND (x ∈ B), x ∈ A ∪ B berarti OR, dan komplemen berarti NOT. Di program: `a & b`, `a | b`, `a - b` pada set Python.",
+    "objectives": [
+      "Menulis himpunan dengan notasi pendaftaran dan notasi pembentuk himpunan.",
+      "Menghitung ∪, ∩, −, komplemen, ⊕, A × B, dan himpunan kuasa P(A).",
+      "Menghubungkan operasi himpunan dengan perangkai logika."
+    ],
+    "blocks": [
+      {
+        "title": "Dasar-dasar",
+        "items": [
+          "Anggota tidak berurutan dan tidak berulang: {1, 2, 2, 3} = {3, 1, 2}.",
+          "x ∈ A artinya x anggota A; ∅ adalah himpunan kosong; U adalah semesta pembicaraan.",
+          "Kardinalitas |A| adalah banyak anggota berbeda. |∅| = 0, tetapi |{∅}| = 1.",
+          "A ⊆ B (subset) bila ∀x (x ∈ A → x ∈ B). A ⊂ B bila A ⊆ B dan A ≠ B."
+        ]
+      },
+      {
+        "title": "Ukuran dan himpunan kuasa",
+        "items": [
+          "|A × B| = |A| · |B|.",
+          "Himpunan kuasa P(A) adalah himpunan semua subset A, dan |P(A)| = 2^|A|.",
+          "Inklusi-eksklusi dua himpunan: |A ∪ B| = |A| + |B| − |A ∩ B|.",
+          "De Morgan himpunan: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ dan (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ."
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Operasi himpunan",
+        "text": "",
+        "head": [
+          "Operasi",
+          "Definisi",
+          "Padanan logika"
+        ],
+        "rows": [
+          [
+            "Gabungan A ∪ B",
+            "{x | x ∈ A atau x ∈ B}",
+            "∨"
+          ],
+          [
+            "Irisan A ∩ B",
+            "{x | x ∈ A dan x ∈ B}",
+            "∧"
+          ],
+          [
+            "Selisih A − B",
+            "{x | x ∈ A dan x ∉ B}",
+            "A ∧ ¬B"
+          ],
+          [
+            "Komplemen Aᶜ",
+            "{x ∈ U | x ∉ A}",
+            "¬"
+          ],
+          [
+            "Beda simetris A ⊕ B",
+            "(A − B) ∪ (B − A)",
+            "⊕ (XOR)"
+          ],
+          [
+            "Produk Kartesius A × B",
+            "{(a, b) | a ∈ A, b ∈ B}",
+            "pasangan terurut"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Operasi dasar",
+      "problem": "A = {1, 2, 3, 4} dan B = {3, 4, 5}. Hitung A ∪ B, A ∩ B, A − B, A ⊕ B.",
+      "steps": [
+        "A ∪ B = {1, 2, 3, 4, 5}",
+        "A ∩ B = {3, 4}",
+        "A − B = {1, 2}",
+        "A ⊕ B = (A − B) ∪ (B − A) = {1, 2} ∪ {5} = {1, 2, 5}"
+      ],
+      "answer": "Cek inklusi-eksklusi: |A ∪ B| = 4 + 3 − 2 = 5."
+    },
+    {
+      "title": "Himpunan kuasa",
+      "problem": "Tuliskan P({a, b}).",
+      "steps": [
+        "Subset dari ukuran 0, 1, 2: ∅; {a}, {b}; {a, b}."
+      ],
+      "answer": "P({a, b}) = {∅, {a}, {b}, {a, b}}, banyaknya 2² = 4."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Mencampur ∅ dan {∅}",
+      "wrong": "∅ = {∅}",
+      "right": "|∅| = 0, sedangkan |{∅}| = 1.",
+      "why": "Himpunan kosong tidak punya anggota; {∅} punya satu anggota, yaitu ∅."
+    },
+    {
+      "title": "Banyak himpunan kuasa",
+      "wrong": "|P(A)| = 2·|A|",
+      "right": "|P(A)| = 2^|A|",
+      "why": "Setiap anggota punya dua pilihan (ikut atau tidak) sehingga hasilnya berlipat ganda per anggota."
+    }
+  ],
+  "challenge": {
+    "prompt": "A = {1, 2, 3, 4, 5} dan B = {4, 5, 6}. Hitung A ∩ B, A − B, A ⊕ B, dan |A ∪ B|.",
+    "hint": "|A ∪ B| = |A| + |B| − |A ∩ B|.",
+    "steps": [
+      "A ∩ B = {4, 5}",
+      "A − B = {1, 2, 3}",
+      "A ⊕ B = (A − B) ∪ (B − A) = {1, 2, 3, 6}",
+      "|A ∪ B| = 5 + 3 − 2 = 6"
+    ],
+    "answer": "A ∩ B = {4, 5}; A − B = {1, 2, 3}; A ⊕ B = {1, 2, 3, 6}; |A ∪ B| = 6."
+  },
+  "labTip": "Di Lab 4, panel 'Operasi Himpunan' memungkinkan Anda menyalakan anggota A dan B dari U = {1..8} lalu melihat ∪, ∩, −, ⊕, dan komplemen otomatis.",
+  "preset": {
+    "lab": "relation",
+    "section": "sets"
+  },
+  "quiz": [
+    {
+      "q": "Jika |A| = 3 dan |B| = 4, berapa banyak pasangan terurut dalam A × B?",
+      "options": [
+        "12",
+        "7",
+        "81"
+      ],
+      "answer": 0,
+      "explain": "|A × B| = |A| · |B| = 3 · 4 = 12 (kaidah perkalian)."
+    },
+    {
+      "q": "Jika |A| = 3, berapa banyak anggota himpunan kuasa P(A)?",
+      "options": [
+        "8",
+        "6",
+        "9"
+      ],
+      "answer": 0,
+      "explain": "Tiap anggota boleh dipilih atau tidak: 2³ = 8 subset."
+    }
+  ]
+}

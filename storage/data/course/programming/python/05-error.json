@@ -1,0 +1,194 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "python",
+  "slug": "error",
+  "order": 5,
+  "title": "Error Handling",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p>Error yang terjadi saat program berjalan disebut <b>exception</b>. Jika tidak ditangani, program berhenti dan menampilkan <i>traceback</i>. Tangani dengan <code>try</code> / <code>except</code>.</p>\n<table><tr><th>Exception</th><th>Penyebab umum</th></tr>\n<tr><td><code>ValueError</code></td><td><code>int(\"abc\")</code>: nilai tidak bisa dikonversi</td></tr>\n<tr><td><code>ZeroDivisionError</code></td><td>membagi dengan nol</td></tr>\n<tr><td><code>IndexError</code></td><td>indeks list di luar batas</td></tr>\n<tr><td><code>KeyError</code></td><td>key tidak ada di dictionary</td></tr>\n<tr><td><code>TypeError</code></td><td>operasi pada tipe yang tidak cocok</td></tr></table>\n<h3>try, except, else, finally</h3>",
+    "analogy": "`try/except` seperti **jaring pengaman**: jika ada yang jatuh (error), jaring menangkapnya dan program tidak ikut rubuh.",
+    "when": [
+      "Input pengguna bisa salah format.",
+      "Operasi yang bisa gagal: bagi nol, kunci hilang, konversi tipe."
+    ]
+  },
+  "anatomy": {
+    "intro": "Blok penanganan error:",
+    "head": [
+      "Blok",
+      "Dijalankan ketika"
+    ],
+    "rows": [
+      [
+        "`try`",
+        "selalu dicoba lebih dulu"
+      ],
+      [
+        "`except Tipe:`",
+        "terjadi error bertipe itu"
+      ],
+      [
+        "`else`",
+        "tidak ada error"
+      ],
+      [
+        "`finally`",
+        "selalu, ada error atau tidak"
+      ],
+      [
+        "`raise`",
+        "melempar error sendiri"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Menangani ValueError dan ZeroDivi…",
+      "caption": "",
+      "language": "python",
+      "code": [
+        "teks = input()",
+        "try:",
+        "    angka = int(teks)",
+        "    hasil = 100 / angka",
+        "except ValueError:",
+        "    print(\"Bukan bilangan bulat\")",
+        "except ZeroDivisionError:",
+        "    print(\"Tidak boleh dibagi nol\")",
+        "else:",
+        "    print(\"Hasil:\", hasil)",
+        "finally:",
+        "    print(\"Selesai diproses\")"
+      ],
+      "stdin": "abc"
+    },
+    {
+      "id": "ex2",
+      "title": "raise dan exception kustom",
+      "caption": "<h3>raise dan Exception Buatan Sendiri</h3>\n<p><code>raise</code> melempar exception secara manual, cocok untuk memvalidasi data. Kita juga bisa membuat jenis exception sendiri dengan mewarisi <code>Exception</code>.</p>",
+      "language": "python",
+      "code": [
+        "class UmurTidakValid(Exception):",
+        "    pass",
+        "",
+        "def set_umur(umur):",
+        "    if umur < 0:",
+        "        raise UmurTidakValid(\"Umur tidak boleh negatif\")",
+        "    return umur",
+        "",
+        "for data in (20, -3):",
+        "    try:",
+        "        print(\"Umur diset:\", set_umur(data))",
+        "    except UmurTidakValid as error:",
+        "        print(\"Ditolak:\", error)"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`except` tanpa tipe",
+      "wrong": {
+        "code": [
+          "try:",
+          "    x = int(teks)",
+          "except:",
+          "    pass"
+        ],
+        "note": "Semua error (bahkan salah ketik nama variabel) ikut tertelan."
+      },
+      "right": {
+        "code": [
+          "try:",
+          "    x = int(teks)",
+          "except ValueError:",
+          "    print(\"bukan angka\")"
+        ],
+        "note": "Tangkap tipe yang spesifik dan tanggapi dengan jelas."
+      },
+      "why": "Error yang disembunyikan membuat bug sulit ditemukan."
+    }
+  ],
+  "challenge": {
+    "prompt": "Ubah `\"abc\"` menjadi `int`. Jika gagal cetak `bukan angka`.",
+    "hint": "Tangkap `ValueError`.",
+    "language": "python",
+    "starter": [
+      "teks = \"abc\"",
+      "# coba int(teks) dengan try/except"
+    ],
+    "solution": [
+      "teks = \"abc\"",
+      "try:",
+      "    print(int(teks))",
+      "except ValueError:",
+      "    print(\"bukan angka\")"
+    ],
+    "explanation": "`int(\"abc\")` melempar `ValueError` sehingga blok `except` yang berjalan."
+  },
+  "tips": [
+    "Tangkap exception yang <b>spesifik</b> (mis. <code>ValueError</code>), bukan <code>except:</code> kosong yang menelan semua error termasuk kesalahan pemrograman. Urutkan blok <code>except</code> dari yang paling spesifik."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Blok yang <b>selalu</b> dijalankan, ada atau tidak ada exception, adalah ...",
+      "options": [
+        "try",
+        "except",
+        "else",
+        "finally"
+      ],
+      "answerKey": "finally"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Exception yang muncul saat menjalankan <code>int(\"abc\")</code> adalah ...",
+      "options": [
+        "TypeError",
+        "ValueError",
+        "KeyError",
+        "IndexError"
+      ],
+      "answerKey": "ValueError"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca satu baris. Jika bisa diubah menjadi bilangan bulat, cetak <b>dua kali lipatnya</b>; jika tidak, cetak <code>INVALID</code>.",
+      "languages": {
+        "python": {
+          "label": "Python",
+          "starter": "teks = input()\n# gunakan try / except\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "21",
+          "input": "21",
+          "expected": "42",
+          "pattern": "try"
+        },
+        {
+          "test": "abc",
+          "input": "abc",
+          "expected": "INVALID",
+          "pattern": "try"
+        },
+        {
+          "test": "-5",
+          "input": "-5",
+          "expected": "-10",
+          "pattern": "try"
+        },
+        {
+          "test": "3.5",
+          "input": "3.5",
+          "expected": "INVALID",
+          "pattern": "try"
+        }
+      ]
+    }
+  ]
+}

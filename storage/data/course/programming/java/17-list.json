@@ -1,0 +1,177 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "list",
+  "order": 17,
+  "title": "ArrayList",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p>Array berukuran tetap. <code>ArrayList</code> (paket <code>java.util</code>) adalah daftar yang ukurannya bisa bertambah dan berkurang. Tipe isinya ditulis dalam tanda <code>&lt; &gt;</code> (<i>generics</i>), dan harus tipe objek seperti <code>Integer</code>, bukan <code>int</code>.</p><table><tr><th>Method</th><th>Fungsi</th></tr><tr><td><code>add(x)</code></td><td>tambah di akhir</td></tr><tr><td><code>get(i)</code></td><td>ambil elemen indeks i</td></tr><tr><td><code>set(i, x)</code></td><td>ganti elemen indeks i</td></tr><tr><td><code>remove(i)</code></td><td>hapus elemen indeks i</td></tr><tr><td><code>size()</code></td><td>jumlah elemen</td></tr><tr><td><code>contains(x)</code></td><td>cek keberadaan</td></tr></table>",
+    "analogy": "`ArrayList` seperti **daftar belanja yang bisa bertambah**: kamu bebas menambah dan mencoret item, tanpa memikirkan ukuran awal seperti array biasa.",
+    "when": [
+      "Jumlah data tidak diketahui di awal.",
+      "Perlu menambah, menghapus, dan mencari elemen dengan mudah."
+    ]
+  },
+  "anatomy": {
+    "intro": "Method `ArrayList` yang paling sering dipakai:",
+    "head": [
+      "Method",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`add(x)`",
+        "menambah di akhir"
+      ],
+      [
+        "`get(i)`",
+        "mengambil elemen indeks i"
+      ],
+      [
+        "`set(i, x)`",
+        "mengganti elemen indeks i"
+      ],
+      [
+        "`remove(i)` / `remove(obj)`",
+        "menghapus berdasarkan indeks / objek"
+      ],
+      [
+        "`size()`",
+        "jumlah elemen"
+      ],
+      [
+        "`contains(x)`",
+        "apakah ada elemen x"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Operasi dasar ArrayList",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "import java.util.ArrayList;",
+        "import java.util.Collections;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        ArrayList<String> buah = new ArrayList<>();",
+        "        buah.add(\"Mangga\");",
+        "        buah.add(\"Apel\");",
+        "        buah.add(\"Jeruk\");",
+        "        buah.set(1, \"Anggur\");",
+        "        buah.remove(0);",
+        "        Collections.sort(buah);",
+        "",
+        "        System.out.println(buah);",
+        "        System.out.println(\"Jumlah: \" + buah.size());",
+        "        for (String b : buah) {",
+        "            System.out.println(\"- \" + b);",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "ArrayList berisi angka",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "import java.util.ArrayList;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        ArrayList<Integer> nilai = new ArrayList<>();",
+        "        nilai.add(80);",
+        "        nilai.add(65);",
+        "        nilai.add(90);",
+        "",
+        "        int total = 0;",
+        "        for (int n : nilai) total += n;",
+        "        System.out.println(\"Rata-rata: \" + (double) total / nilai.size());",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`remove` pada `List<Integer>`",
+      "wrong": {
+        "code": [
+          "list.remove(1);   // menghapus INDEKS 1"
+        ],
+        "note": "Untuk `List<Integer>`, argumen `int` dianggap indeks."
+      },
+      "right": {
+        "code": [
+          "list.remove(Integer.valueOf(1)); // menghapus NILAI 1"
+        ],
+        "note": "Bungkus sebagai objek `Integer` bila ingin menghapus nilai."
+      },
+      "why": "`remove(int)` dan `remove(Object)` adalah dua method berbeda."
+    }
+  ],
+  "challenge": {
+    "prompt": "Tambahkan `Sari`, `Budi`, `Dewi` ke `ArrayList`. Cetak `size()` lalu elemen indeks `1` (`3` lalu `Budi`).",
+    "hint": "Pakai `add()`, `size()`, dan `get(1)`.",
+    "language": "java",
+    "starter": [
+      "import java.util.ArrayList;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        ArrayList<String> nama = new ArrayList<>();",
+      "        // tambah tiga nama, lalu cetak size dan elemen indeks 1",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "import java.util.ArrayList;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        ArrayList<String> nama = new ArrayList<>();",
+      "        nama.add(\"Sari\");",
+      "        nama.add(\"Budi\");",
+      "        nama.add(\"Dewi\");",
+      "        System.out.println(nama.size());",
+      "        System.out.println(nama.get(1));",
+      "    }",
+      "}"
+    ],
+    "explanation": "Indeks dimulai dari 0: `get(0)` = Sari, `get(1)` = Budi."
+  },
+  "tips": [
+    "Hati-hati: pada <code>ArrayList&lt;Integer&gt;</code>, <code>remove(1)</code> menghapus elemen di <i>indeks</i> 1. Untuk menghapus nilai 1, pakai <code>remove(Integer.valueOf(1))</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Method untuk mengetahui jumlah elemen ArrayList adalah ...",
+      "options": [
+        "length()",
+        "size()",
+        "count()",
+        "length"
+      ],
+      "answerKey": "size()"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Deklarasi ArrayList yang berisi bilangan bulat yang benar adalah ...",
+      "options": [
+        "ArrayList<int> a",
+        "ArrayList<Integer> a",
+        "ArrayList a<Integer>",
+        "Array<Integer> a"
+      ],
+      "answerKey": "ArrayList<Integer> a"
+    }
+  ]
+}

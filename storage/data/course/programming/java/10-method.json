@@ -1,0 +1,206 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "method",
+  "order": 10,
+  "title": "Method",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p><b>Method</b> adalah blok kode bernama yang dapat dipanggil berulang. Method bisa menerima parameter dan mengembalikan nilai (<code>return</code>); tipe <code>void</code> berarti tidak mengembalikan apa pun. <b>Overloading</b> adalah beberapa method bernama sama dengan parameter berbeda.</p>",
+    "analogy": "Method adalah **mesin kecil** dengan satu tugas: kamu memasukkan bahan (parameter), mesin bekerja, lalu mengeluarkan hasil (return). Mesin yang sama bisa dipakai berkali-kali.",
+    "when": [
+      "Memecah program besar menjadi bagian kecil yang mudah diuji.",
+      "Menghindari menulis kode yang sama berulang kali."
+    ]
+  },
+  "anatomy": {
+    "intro": "Anatomi `static int kuadrat(int x) { return x * x; }`:",
+    "head": [
+      "Bagian",
+      "Isi",
+      "Peran"
+    ],
+    "rows": [
+      [
+        "Modifier",
+        "`static`",
+        "bisa dipanggil tanpa membuat objek"
+      ],
+      [
+        "Tipe kembalian",
+        "`int` (atau `void`)",
+        "jenis hasil; `void` berarti tanpa hasil"
+      ],
+      [
+        "Nama",
+        "`kuadrat`",
+        "dipakai saat memanggil"
+      ],
+      [
+        "Parameter",
+        "`int x`",
+        "data masukan"
+      ],
+      [
+        "Return",
+        "`return x * x;`",
+        "mengirim hasil ke pemanggil"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Method & Return",
+      "caption": "Method dengan hasil (`int`) dan tanpa hasil (`void`).",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static int kuadrat(int x) {",
+        "        return x * x;",
+        "    }",
+        "",
+        "    static void sapa(String nama) {",
+        "        System.out.println(\"Halo, \" + nama + \"!\");",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        sapa(\"COY\");",
+        "        System.out.println(kuadrat(7));",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Overloading",
+      "caption": "Nama sama, parameter berbeda.",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static int tambah(int a, int b) { return a + b; }",
+        "    static double tambah(double a, double b) { return a + b; }",
+        "    static int tambah(int a, int b, int c) { return a + b + c; }",
+        "",
+        "    public static void main(String[] args) {",
+        "        System.out.println(tambah(2, 3));",
+        "        System.out.println(tambah(2.5, 3.5));",
+        "        System.out.println(tambah(1, 2, 3));",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Rekursi",
+      "caption": "Method yang memanggil dirinya sendiri sampai mencapai kasus dasar.",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static int faktorial(int n) {",
+        "        if (n <= 1) return 1;",
+        "        return n * faktorial(n - 1);",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        System.out.println(faktorial(5));",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Method non-void tanpa `return`",
+      "wrong": {
+        "code": [
+          "static int kuadrat(int x) {",
+          "    int hasil = x * x;",
+          "}"
+        ],
+        "note": "Compile error: *missing return statement*."
+      },
+      "right": {
+        "code": [
+          "static int kuadrat(int x) {",
+          "    int hasil = x * x;",
+          "    return hasil;",
+          "}"
+        ],
+        "note": "Method bertipe selain `void` wajib mengembalikan nilai di semua jalur."
+      },
+      "why": "Compiler memeriksa bahwa setiap jalur eksekusi berakhir dengan `return`."
+    }
+  ],
+  "challenge": {
+    "prompt": "Buat method `luasPersegi(int sisi)` yang mengembalikan luasnya, lalu cetak `luasPersegi(6)` (`36`).",
+    "hint": "Method ditulis di dalam class `Main`, di luar `main`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    // tulis method luasPersegi di sini",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(luasPersegi(6));",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    static int luasPersegi(int sisi) {",
+      "        return sisi * sisi;",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(luasPersegi(6));",
+      "    }",
+      "}"
+    ],
+    "explanation": "Method bertipe `int` menerima satu parameter dan mengembalikan `sisi * sisi`. Karena dipanggil dari `main` yang `static`, method ini juga `static`."
+  },
+  "tips": [],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Tipe kembalian yang dipakai untuk method yang tidak mengembalikan nilai adalah ...",
+      "options": [
+        "null",
+        "void",
+        "empty",
+        "none"
+      ],
+      "answerKey": "void"
+    },
+    {
+      "type": "code",
+      "prompt": "Lengkapi method <code>terbesar(int a, int b)</code> yang mengembalikan bilangan yang lebih besar. Program membaca dua bilangan lalu mencetak hasil method itu.",
+      "languages": {
+        "java": {
+          "label": "Java",
+          "starter": "import java.util.Scanner;\n\npublic class Main {\n    static int terbesar(int a, int b) {\n        // kembalikan yang lebih besar\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(terbesar(a, b));\n    }\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "3 9",
+          "input": "3 9",
+          "expected": "9",
+          "pattern": "return"
+        },
+        {
+          "test": "10 -4",
+          "input": "10 -4",
+          "expected": "10",
+          "pattern": "return"
+        },
+        {
+          "test": "sama besar",
+          "input": "5 5",
+          "expected": "5",
+          "pattern": "return"
+        }
+      ]
+    }
+  ]
+}

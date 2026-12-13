@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "title": "Materi SQL",
+  "description": "Bahasa query untuk basis data relasional: SELECT, WHERE, fungsi agregasi, GROUP BY, JOIN, serta INSERT, UPDATE, dan DELETE.",
+  "modules": [
+    {
+      "slug": "select",
+      "title": "SELECT",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "01-select.json",
+      "order": 1
+    },
+    {
+      "slug": "where",
+      "title": "WHERE",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "02-where.json",
+      "order": 2
+    },
+    {
+      "slug": "agg",
+      "title": "Fungsi Agregasi",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "03-agg.json",
+      "order": 3
+    },
+    {
+      "slug": "group",
+      "title": "GROUP BY & HAVING",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "04-group.json",
+      "order": 4
+    },
+    {
+      "slug": "join",
+      "title": "JOIN",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "05-join.json",
+      "order": 5
+    },
+    {
+      "slug": "dml",
+      "title": "INSERT, UPDATE & DELETE",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "06-dml.json",
+      "order": 6
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "cpp",
+  "slug": "io",
+  "order": 1,
+  "title": "Pengantar & I/O (cin/cout)",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>C++ adalah bahasa terkompilasi yang cepat dan banyak dipakai untuk pemrograman kompetitif, game, dan sistem. Eksekusi dimulai dari fungsi <code>main()</code>. Input/output memakai <code>cin</code> dan <code>cout</code> dari header <code>&lt;iostream&gt;</code>.</p>\n<ul><li><code>#include &lt;iostream&gt;</code> memuat pustaka input/output.</li>\n<li><code>using namespace std;</code> membolehkan menulis <code>cout</code> tanpa awalan <code>std::</code>.</li>\n<li><code>endl</code> atau <code>\"\\n\"</code> pindah baris; <code>&lt;&lt;</code> menyambung beberapa keluaran.</li></ul>",
+    "analogy": "`cout` adalah **corong keluar** (layar) dan `cin` adalah **corong masuk** (keyboard). Operator `<<` dan `>>` menunjukkan arah aliran data.",
+    "when": [
+      "Program konsol dan soal kompetisi yang membaca stdin dan menulis stdout."
+    ]
+  },
+  "anatomy": {
+    "intro": "Kerangka program C++ dasar:",
+    "head": [
+      "Bagian",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`#include <iostream>`",
+        "memuat pustaka input/output"
+      ],
+      [
+        "`using namespace std;`",
+        "boleh menulis `cout` tanpa `std::`"
+      ],
+      [
+        "`int main()`",
+        "titik awal program"
+      ],
+      [
+        "`cout << x << endl;`",
+        "mencetak lalu pindah baris"
+      ],
+      [
+        "`cin >> x;`",
+        "membaca nilai ke variabel x"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Program pertama: Hello, COY!",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    cout << \"Hello, COY!\" << endl;",
+        "    cout << \"Belajar C++\" << \"\\n\";",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Variabel dasar dan const",
+      "caption": "<h3>Variabel dan Tipe Data</h3>\n<table><tr><th>Tipe</th><th>Contoh</th><th>Keterangan</th></tr>\n<tr><td><code>int</code></td><td><code>42</code></td><td>bilangan bulat (±2 miliar)</td></tr>\n<tr><td><code>long long</code></td><td><code>10000000000</code></td><td>bilangan bulat besar</td></tr>\n<tr><td><code>double</code></td><td><code>3.14</code></td><td>bilangan desimal</td></tr>\n<tr><td><code>char</code></td><td><code>'A'</code></td><td>satu karakter</td></tr>\n<tr><td><code>bool</code></td><td><code>true</code></td><td>benar / salah</td></tr>\n<tr><td><code>string</code></td><td><code>\"COY\"</code></td><td>teks (perlu <code>&lt;string&gt;</code>)</td></tr></table>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "#include <string>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int umur = 20;",
+        "    double ipk = 3.85;",
+        "    char grade = 'A';",
+        "    bool aktif = true;",
+        "    string nama = \"Sari\";",
+        "    const int MAKS = 14;",
+        "",
+        "    cout << nama << \" (\" << umur << \" tahun)\" << endl;",
+        "    cout << \"IPK \" << ipk << \", grade \" << grade << endl;",
+        "    cout << \"Aktif: \" << aktif << \", maks \" << MAKS << endl;",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Membaca angka dan operator",
+      "caption": "<h3>Input dengan cin dan getline</h3>\n<p><code>cin &gt;&gt; x</code> membaca satu nilai dan berhenti di spasi atau baris baru. Untuk satu baris penuh (dengan spasi) pakai <code>getline(cin, teks)</code>; panggil <code>cin.ignore()</code> dulu bila sebelumnya memakai <code>cin &gt;&gt;</code>.</p>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int a, b;",
+        "    cin >> a >> b;",
+        "    cout << \"Jumlah: \" << a + b << endl;",
+        "    cout << \"Hasil bagi: \" << a / b << endl;",
+        "    cout << \"Sisa: \" << a % b << endl;",
+        "    cout << \"Desimal: \" << (double) a / b << endl;",
+        "    return 0;",
+        "}"
+      ],
+      "stdin": "17\n5"
+    },
+    {
+      "id": "ex4",
+      "title": "getline untuk baris penuh",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "#include <string>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int umur;",
+        "    string alamat;",
+        "    cin >> umur;",
+        "    cin.ignore();",
+        "    getline(cin, alamat);",
+        "    cout << umur << \" tahun, tinggal di \" << alamat << endl;",
+        "    return 0;",
+        "}"
+      ],
+      "stdin": "21\nJl. Merdeka No. 5"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`cin >>` lalu `getline`",
+      "wrong": {
+        "code": [
+          "cin >> umur;",
+          "getline(cin, nama);   // kosong"
+        ],
+        "note": "Enter setelah angka tertinggal di buffer."
+      },
+      "right": {
+        "code": [
+          "cin >> umur;",
+          "cin.ignore();",
+          "getline(cin, nama);"
+        ],
+        "note": "Buang sisa Enter dengan `cin.ignore()`."
+      },
+      "why": "`>>` berhenti sebelum spasi/Enter, sedangkan `getline` membaca sampai Enter."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dengan `string nama = \"Sari\"`, cetak `Halo, Sari!`.",
+    "hint": "`cout << \"Halo, \" << nama << \"!\" << endl;`",
+    "language": "cpp",
+    "starter": [
+      "#include <iostream>",
+      "#include <string>",
+      "using namespace std;",
+      "",
+      "int main() {",
+      "    string nama = \"Sari\";",
+      "    // cetak sapaan",
+      "    return 0;",
+      "}"
+    ],
+    "solution": [
+      "#include <iostream>",
+      "#include <string>",
+      "using namespace std;",
+      "",
+      "int main() {",
+      "    string nama = \"Sari\";",
+      "    cout << \"Halo, \" << nama << \"!\" << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "explanation": "Operator `<<` bisa dirangkai untuk mencetak beberapa nilai dalam satu pernyataan."
+  },
+  "tips": [
+    "<code>7 / 2</code> pada dua <code>int</code> menghasilkan <code>3</code> (pembagian bulat). Ubah salah satu operand menjadi <code>double</code> untuk mendapat <code>3.5</code>. <code>bool</code> dicetak sebagai <code>1</code>/<code>0</code>; pakai <code>cout &lt;&lt; boolalpha</code> untuk <code>true</code>/<code>false</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Fungsi tempat program C++ mulai dijalankan adalah ...",
+      "options": [
+        "start()",
+        "main()",
+        "run()",
+        "program()"
+      ],
+      "answerKey": "main()"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Fungsi untuk membaca satu baris penuh termasuk spasi adalah ...",
+      "options": [
+        "cin >>",
+        "getline()",
+        "scanf()",
+        "readLine()"
+      ],
+      "answerKey": "getline()"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca dua bilangan bulat <code>a</code> dan <code>b</code>, lalu cetak <b>jumlah</b> dan <b>selisih</b>-nya (a - b), masing-masing di baris sendiri.",
+      "languages": {
+        "cpp": {
+          "label": "C++",
+          "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    // cetak jumlah lalu selisih\n    return 0;\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "a = 7, b = 3",
+          "input": "7 3",
+          "expected": "10\n4",
+          "pattern": "cout"
+        },
+        {
+          "test": "a = 2, b = 9",
+          "input": "2 9",
+          "expected": "11\n-7",
+          "pattern": "cout"
+        }
+      ]
+    }
+  ]
+}

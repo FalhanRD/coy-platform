@@ -1,0 +1,148 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "relations",
+  "order": 7,
+  "title": "Relasi & Sifat-Sifat Relasi",
+  "category": "Himpunan & Pemetaan",
+  "level": "Menengah",
+  "lab": "relation",
+  "concept": {
+    "summary": "Menganalisis relasi R pada himpunan A: refleksif, simetris, antisimetris, transitif, relasi ekuivalensi (kelas/partisi), dan urutan parsial (poset).",
+    "analogy": "Sifat transitif adalah aturan jembatan: 'Jika ada jalan langsung a → b dan b → c, maka wajib ada jalan pintas a → c.' Relasi ekuivalensi memotong himpunan menjadi kelompok-kelompok yang saling 'sama'.",
+    "objectives": [
+      "Menyatakan keempat sifat relasi secara formal dan mengujinya.",
+      "Mengenali relasi ekuivalensi dan kelas ekuivalensinya.",
+      "Mengenali poset serta contoh-contohnya."
+    ],
+    "blocks": [
+      {
+        "title": "Relasi ekuivalensi",
+        "text": "Refleksif + simetris + transitif. Relasi ini membagi A menjadi **kelas-kelas ekuivalensi** yang saling lepas dan gabungannya adalah A (sebuah partisi). Contoh: 'mempunyai sisa yang sama bila dibagi 3' pada bilangan bulat, 'berada di kelas yang sama' pada mahasiswa."
+      },
+      {
+        "title": "Urutan parsial (poset)",
+        "text": "Refleksif + antisimetris + transitif. Contoh: ≤ pada bilangan, ⊆ pada himpunan, dan 'a membagi b' pada bilangan bulat positif. Poset digambar sebagai diagram Hasse: loop dan garis hasil transitivitas dihilangkan, arah dibaca dari bawah ke atas."
+      },
+      {
+        "title": "Kasus tepi yang sering muncul",
+        "items": [
+          "Relasi '<' pada ℤ: tidak refleksif, antisimetris (vakum), dan transitif.",
+          "Relasi kosong pada himpunan tak kosong: simetris, antisimetris, transitif, tetapi tidak refleksif.",
+          "Relasi identitas {(a, a)}: refleksif, simetris, dan antisimetris sekaligus, juga transitif."
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Empat sifat utama (relasi R pada A)",
+        "text": "",
+        "head": [
+          "Sifat",
+          "Definisi",
+          "Cara mematahkan"
+        ],
+        "rows": [
+          [
+            "Refleksif",
+            "∀a ∈ A: (a, a) ∈ R",
+            "satu a tanpa loop"
+          ],
+          [
+            "Simetris",
+            "(a, b) ∈ R ⇒ (b, a) ∈ R",
+            "(a, b) ada tetapi (b, a) tidak"
+          ],
+          [
+            "Antisimetris",
+            "(a, b) ∈ R dan (b, a) ∈ R ⇒ a = b",
+            "dua anggota berbeda saling terhubung"
+          ],
+          [
+            "Transitif",
+            "(a, b), (b, c) ∈ R ⇒ (a, c) ∈ R",
+            "jalur a→b→c tanpa pintasan a→c"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Preset ekuivalensi di Lab",
+      "problem": "A = {1, 2, 3, 4} dengan R = {(1,1),(1,2),(2,1),(2,2),(3,3),(3,4),(4,3),(4,4)}. Sifat apa saja yang dipenuhi?",
+      "steps": [
+        "Diagonal semuanya 1: refleksif.",
+        "Setiap pasangan punya kebalikan: simetris.",
+        "Antar elemen berbeda saling terhubung (1,2): bukan antisimetris.",
+        "Tiap jalur dua langkah sudah punya pintasan: transitif."
+      ],
+      "answer": "Relasi ekuivalensi dengan dua kelas: {1, 2} dan {3, 4}."
+    },
+    {
+      "title": "Relasi 'membagi'",
+      "problem": "Pada A = {1, 2, 3, 4}, R = {(a, b) | a membagi b}. Apakah poset?",
+      "steps": [
+        "(a, a) selalu ada karena a membagi a: refleksif.",
+        "Jika a | b dan b | a maka a = b: antisimetris.",
+        "Jika a | b dan b | c maka a | c: transitif."
+      ],
+      "answer": "Ya, R adalah poset."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Antisimetris disamakan dengan asimetris",
+      "wrong": "Antisimetris berarti tidak boleh ada loop (a, a).",
+      "right": "Loop diperbolehkan pada antisimetris; yang dilarang hanya dua anggota **berbeda** saling terhubung.",
+      "why": "Asimetris melarang loop, sedangkan antisimetris tidak."
+    },
+    {
+      "title": "Menguji transitif hanya pada satu jalur",
+      "wrong": "Satu jalur a → b → c punya pintasan, jadi transitif.",
+      "right": "Periksa **semua** pasangan (a, b) dan (b, c) yang ada.",
+      "why": "Satu jalur tanpa pintasan sudah cukup untuk mematahkan transitif."
+    }
+  ],
+  "challenge": {
+    "prompt": "R = {(1,1), (2,2), (3,3), (1,2)} pada A = {1, 2, 3}. Periksa keempat sifat dan tentukan jenis relasinya.",
+    "hint": "Cek diagonal, pasangan balik, dan jalur dua langkah.",
+    "steps": [
+      "Refleksif: (1,1), (2,2), (3,3) ada, sehingga YA.",
+      "Simetris: (1,2) ada tetapi (2,1) tidak, sehingga TIDAK.",
+      "Antisimetris: tidak ada dua anggota berbeda yang saling terhubung, sehingga YA.",
+      "Transitif: (1,1),(1,2) → (1,2) ada; (1,2),(2,2) → (1,2) ada, sehingga YA."
+    ],
+    "answer": "Refleksif + antisimetris + transitif = urutan parsial (poset)."
+  },
+  "labTip": "Muat preset 'Ekuivalensi' lalu 'Poset (≤)' di Lab 4 dan bandingkan kartu sifatnya. Lalu hapus satu sel dan baca penjelasan penyebab kegagalan.",
+  "preset": {
+    "lab": "relation",
+    "relation": "poset"
+  },
+  "quiz": [
+    {
+      "q": "Relasi disebut Relasi Ekuivalensi apabila memenuhi sifat...",
+      "options": [
+        "Refleksif, Simetris, Transitif",
+        "Refleksif, Antisimetris, Transitif",
+        "Simetris saja"
+      ],
+      "answer": 0,
+      "explain": "Ekuivalensi = refleksif + simetris + transitif. Refleksif + antisimetris + transitif adalah poset."
+    },
+    {
+      "q": "Relasi ≤ pada himpunan bilangan bulat bersifat...",
+      "options": [
+        "Refleksif, antisimetris, transitif (poset)",
+        "Refleksif, simetris, transitif (ekuivalensi)",
+        "Simetris dan antisimetris saja"
+      ],
+      "answer": 0,
+      "explain": "a ≤ a; a ≤ b dan b ≤ a berarti a = b; a ≤ b dan b ≤ c berarti a ≤ c. Tetapi tidak simetris."
+    }
+  ]
+}

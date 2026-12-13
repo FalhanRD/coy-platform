@@ -1,0 +1,89 @@
+{
+  "_docs": "Katalog kursus Mode Materi COY. Tambah kursus/bahasa baru di sini lalu buat index.json + file modul di folder yang ditunjuk 'index'. Nilai semester/level hanyalah label tampilan. tracking: 'mastery' menampilkan tombol Tandai Paham + progres; 'none' menyembunyikannya.",
+  "version": 2,
+  "courses": [
+    {
+      "id": "programming",
+      "aliases": [
+        "ddp"
+      ],
+      "title": "Dasar-Dasar Pemrograman",
+      "category": "Pemrograman",
+      "semester": "Semester 1",
+      "level": "Dasar",
+      "icon": "code-xml",
+      "accent": "emerald",
+      "route": "/course/programming",
+      "type": "languages",
+      "tracking": "none",
+      "unitLabel": "modul",
+      "description": "Belajar Java, Python, C++, dan SQL: konsep dan analogi, anatomi sintaks, contoh bertab dengan output terminal, jebakan umum, dan mini challenge.",
+      "highlights": [
+        "4 bahasa",
+        "Try it Yourself",
+        "Mini Challenge"
+      ],
+      "languages": [
+        {
+          "id": "java",
+          "label": "Java",
+          "icon": "coffee",
+          "tagline": "OOP, struktur data, dan koleksi",
+          "description": "Bahasa berorientasi objek yang dipakai di Android dan backend perusahaan. Dari sintaks dasar, array, dan method, hingga OOP, exception, ArrayList, dan HashMap.",
+          "level": "Dasar",
+          "index": "course/programming/java/index.json"
+        },
+        {
+          "id": "python",
+          "label": "Python",
+          "icon": "terminal",
+          "tagline": "Sintaks ringkas dan fungsi",
+          "description": "Bahasa dengan sintaks ringkas yang ramah pemula: variabel, percabangan dan perulangan, list dan dictionary, fungsi, serta penanganan error.",
+          "level": "Dasar",
+          "index": "course/programming/python/index.json"
+        },
+        {
+          "id": "cpp",
+          "label": "C++",
+          "icon": "cpu",
+          "tagline": "Array, pointer, dan kelas",
+          "description": "Bahasa berperforma tinggi untuk sistem dan kompetisi: I/O, kontrol alur, array dan vector, pointer, hingga dasar OOP dan polimorfisme.",
+          "level": "Menengah",
+          "index": "course/programming/cpp/index.json"
+        },
+        {
+          "id": "sql",
+          "label": "SQL",
+          "icon": "database",
+          "tagline": "Query, join, dan manipulasi data",
+          "description": "Bahasa query untuk basis data relasional: SELECT, WHERE, fungsi agregasi, GROUP BY, JOIN, serta INSERT, UPDATE, dan DELETE.",
+          "level": "Dasar",
+          "index": "course/programming/sql/index.json"
+        }
+      ]
+    },
+    {
+      "id": "discrete",
+      "aliases": [
+        "diskrit"
+      ],
+      "title": "Matematika Diskrit",
+      "category": "Matematika Informatika",
+      "semester": "Semester 2",
+      "level": "Menengah",
+      "icon": "sigma",
+      "accent": "teal",
+      "route": "/course/discrete",
+      "type": "lab",
+      "tracking": "mastery",
+      "unitLabel": "topik",
+      "index": "course/discrete/index.json",
+      "description": "Logika, himpunan, relasi, fungsi, induksi, kombinatorial, dan graf, dilengkapi 6 Visual Lab interaktif.",
+      "highlights": [
+        "6 Visual Lab",
+        "Cek Pemahaman",
+        "Mini Challenge"
+      ]
+    }
+  ]
+}

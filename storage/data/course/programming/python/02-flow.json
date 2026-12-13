@@ -1,0 +1,194 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "python",
+  "slug": "flow",
+  "order": 2,
+  "title": "Percabangan & Perulangan",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Percabangan memilih jalur eksekusi berdasarkan kondisi, sedangkan perulangan mengulang blok kode. Keduanya memakai titik dua (<code>:</code>) dan indentasi.</p>\n<h3>if, elif, else</h3>\n<p>Kondisi diperiksa dari atas ke bawah; hanya blok pertama yang bernilai benar yang dijalankan.</p>",
+    "analogy": "Percabangan adalah **persimpangan dengan rambu**, sedangkan perulangan adalah **mengulang langkah yang sama** sampai syarat berhenti terpenuhi.",
+    "when": [
+      "Menentukan tindakan berdasarkan kondisi (grade, diskon).",
+      "Memproses setiap item pada daftar atau rentang angka."
+    ]
+  },
+  "anatomy": {
+    "intro": "Bentuk `range(start, stop, step)` dan struktur kontrol:",
+    "head": [
+      "Bentuk",
+      "Hasil / fungsi"
+    ],
+    "rows": [
+      [
+        "`range(5)`",
+        "0, 1, 2, 3, 4"
+      ],
+      [
+        "`range(1, 5)`",
+        "1, 2, 3, 4 (batas atas **tidak** ikut)"
+      ],
+      [
+        "`range(10, 0, -3)`",
+        "10, 7, 4, 1"
+      ],
+      [
+        "`if / elif / else`",
+        "satu cabang terpilih"
+      ],
+      [
+        "`while kondisi:`",
+        "ulangi selama kondisi benar"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Menentukan grade nilai",
+      "caption": "",
+      "language": "python",
+      "code": [
+        "nilai = int(input())",
+        "",
+        "if nilai >= 85:",
+        "    grade = \"A\"",
+        "elif nilai >= 70:",
+        "    grade = \"B\"",
+        "elif nilai >= 55:",
+        "    grade = \"C\"",
+        "else:",
+        "    grade = \"D\"",
+        "",
+        "print(\"Nilai\", nilai, \"-> grade\", grade)"
+      ],
+      "stdin": "78"
+    },
+    {
+      "id": "ex2",
+      "title": "Loop for dengan range",
+      "caption": "<h3>for dan range()</h3>\n<p><code>range(a, b)</code> menghasilkan angka dari <code>a</code> sampai <code>b - 1</code>; <code>range(n)</code> dimulai dari 0; <code>range(a, b, langkah)</code> mengatur loncatan.</p>",
+      "language": "python",
+      "code": [
+        "for i in range(1, 6):",
+        "    print(i, \"x 3 =\", i * 3)",
+        "",
+        "total = 0",
+        "for angka in range(2, 11, 2):",
+        "    total += angka",
+        "print(\"Jumlah genap 2..10 =\", total)"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "while dengan break dan continue",
+      "caption": "<h3>while, break, continue</h3>\n<p><code>while</code> mengulang selama kondisi benar. <code>break</code> menghentikan loop, <code>continue</code> melompat ke iterasi berikutnya.</p>",
+      "language": "python",
+      "code": [
+        "total = 0",
+        "while True:",
+        "    x = int(input())",
+        "    if x < 0:",
+        "        break",
+        "    if x % 2 == 1:",
+        "        continue",
+        "    total += x",
+        "print(\"Total bilangan genap:\", total)"
+      ],
+      "stdin": "4\n7\n10\n3\n-1"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Mengira `range(1, 5)` memuat 5",
+      "wrong": {
+        "code": [
+          "for i in range(1, 5):   # 1 2 3 4"
+        ],
+        "note": "Angka 5 tidak ikut karena batas atas eksklusif."
+      },
+      "right": {
+        "code": [
+          "for i in range(1, 6):   # 1 2 3 4 5"
+        ],
+        "note": "Tambahkan 1 pada batas atas."
+      },
+      "why": "Pola ini sama dengan indeks list: akhir selalu tidak termasuk."
+    }
+  ],
+  "challenge": {
+    "prompt": "Cetak jumlah semua bilangan `1` sampai `10` (`55`) memakai `for` dan `range`.",
+    "hint": "Batas atas `range` harus `11`.",
+    "language": "python",
+    "starter": [
+      "total = 0",
+      "# jumlahkan 1..10",
+      "print(total)"
+    ],
+    "solution": [
+      "total = 0",
+      "for i in range(1, 11):",
+      "    total += i",
+      "print(total)"
+    ],
+    "explanation": "`range(1, 11)` menghasilkan 1 sampai 10; jumlahnya 55."
+  },
+  "tips": [
+    "<code>while True</code> butuh <code>break</code> agar berhenti. Jika tidak, program berjalan tanpa akhir dan dihentikan oleh batas waktu eksekusi."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Berapa kali loop <code>for i in range(3, 8)</code> berjalan?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "8"
+      ],
+      "answerKey": "5"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Pernyataan yang melompati sisa iterasi saat ini dan lanjut ke iterasi berikutnya adalah ...",
+      "options": [
+        "break",
+        "continue",
+        "pass",
+        "return"
+      ],
+      "answerKey": "continue"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca bilangan bulat <code>n</code>, lalu cetak <b>jumlah semua bilangan genap</b> dari 1 sampai n.",
+      "languages": {
+        "python": {
+          "label": "Python",
+          "starter": "n = int(input())\n# hitung jumlah bilangan genap 1..n\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "n = 10",
+          "input": "10",
+          "expected": "30",
+          "pattern": "for|while|sum"
+        },
+        {
+          "test": "n = 1",
+          "input": "1",
+          "expected": "0",
+          "pattern": "for|while|sum"
+        },
+        {
+          "test": "n = 7",
+          "input": "7",
+          "expected": "12",
+          "pattern": "for|while|sum"
+        }
+      ]
+    }
+  ]
+}

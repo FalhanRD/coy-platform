@@ -1,0 +1,150 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "intro",
+  "order": 1,
+  "title": "Pengantar Java",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p><b>Java</b> adalah bahasa pemrograman berorientasi objek yang dipakai di aplikasi Android, server, hingga sistem perbankan. Kode Java dikompilasi menjadi <i>bytecode</i> yang dijalankan oleh <b>JVM</b> (Java Virtual Machine), sehingga program yang sama bisa berjalan di Windows, Linux, maupun macOS.</p><h3>Struktur program minimal</h3><ul><li>Setiap kode berada di dalam sebuah <code>class</code>.</li><li>Eksekusi dimulai dari method <code>public static void main(String[] args)</code>.</li><li>Setiap pernyataan diakhiri titik koma <code>;</code>.</li></ul>",
+    "analogy": "Menulis program Java mirip menulis **resep masakan**: file `.java` adalah teks resep, `javac` menerjemahkannya menjadi instruksi, dan **JVM** adalah juru masak yang bisa memasaknya di dapur (komputer) mana pun.",
+    "when": [
+      "Aplikasi Android, backend perusahaan, dan sistem perbankan banyak memakai Java.",
+      "Kamu butuh satu kode yang jalan di Windows, macOS, maupun Linux tanpa diubah."
+    ]
+  },
+  "anatomy": {
+    "intro": "Program Java paling sederhana terdiri dari empat bagian berikut.",
+    "head": [
+      "Bagian",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`public class Main`",
+        "Wadah kode. Nama class harus sama dengan nama file (`Main.java`)."
+      ],
+      [
+        "`public static void main(String[] args)`",
+        "Titik awal eksekusi; JVM mulai membaca dari sini."
+      ],
+      [
+        "`System.out.println(...)`",
+        "Mencetak teks lalu pindah baris."
+      ],
+      [
+        "`;` dan `{ }`",
+        "Titik koma mengakhiri perintah; kurung kurawal membuka dan menutup blok."
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Program Java pertama",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        System.out.println(\"Halo, COY!\");",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "print, println, dan printf",
+      "caption": "<h3>Mencetak Keluaran</h3>\n<table><tr><th>Perintah</th><th>Fungsi</th></tr>\n<tr><td><code>System.out.println(x)</code></td><td>cetak lalu pindah baris</td></tr>\n<tr><td><code>System.out.print(x)</code></td><td>cetak tanpa pindah baris</td></tr>\n<tr><td><code>System.out.printf(\"%d %s %.2f%n\", a, b, c)</code></td><td>cetak dengan format</td></tr></table>\n<p>Komentar ditulis dengan <code>//</code> untuk satu baris atau <code>/* ... */</code> untuk beberapa baris; komentar diabaikan oleh compiler.</p>",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        // komentar satu baris",
+        "        System.out.print(\"Halo \");",
+        "        System.out.println(\"COY\");",
+        "        System.out.printf(\"Nilai %d, rata-rata %.2f, nama %s%n\", 90, 85.456, \"Sari\");",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Huruf besar-kecil dan titik koma",
+      "wrong": {
+        "code": [
+          "system.out.println(\"Halo\")"
+        ],
+        "note": "`system` huruf kecil dan tanpa `;`: compile error."
+      },
+      "right": {
+        "code": [
+          "System.out.println(\"Halo\");"
+        ],
+        "note": "Java *case-sensitive*: `System` diawali huruf besar dan tiap perintah diakhiri `;`."
+      },
+      "why": "Compiler memperlakukan `system` dan `System` sebagai nama yang berbeda."
+    }
+  ],
+  "challenge": {
+    "prompt": "Cetak dua baris: `Halo, COY!` lalu `Saya belajar Java.`",
+    "hint": "Pakai dua kali `System.out.println`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        // tulis kode di sini",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(\"Halo, COY!\");",
+      "        System.out.println(\"Saya belajar Java.\");",
+      "    }",
+      "}"
+    ],
+    "explanation": "Setiap `println` mencetak satu baris. Teks diapit tanda kutip ganda dan tiap perintah diakhiri `;`."
+  },
+  "tips": [
+    "Java <b>case-sensitive</b>: <code>System</code> tidak sama dengan <code>system</code>. Nama file harus sama dengan nama class yang <code>public</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Method yang menjadi titik awal eksekusi program Java adalah ...",
+      "options": [
+        "start()",
+        "main()",
+        "run()",
+        "init()"
+      ],
+      "answerKey": "main()"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Perbedaan <code>print()</code> dan <code>println()</code> adalah ...",
+      "options": [
+        "print() mencetak huruf besar",
+        "println() pindah baris setelah mencetak",
+        "println() hanya untuk angka",
+        "tidak ada perbedaan"
+      ],
+      "answerKey": "println() pindah baris setelah mencetak"
+    },
+    {
+      "type": "mcq",
+      "prompt": "File <code>Halo.java</code> berisi <code>public class Main</code>. Apa masalahnya?",
+      "options": [
+        "Tidak ada masalah",
+        "Nama file harus sama dengan nama class public",
+        "Class harus bernama Halo.java",
+        "Harus memakai package"
+      ],
+      "answerKey": "Nama file harus sama dengan nama class public"
+    }
+  ]
+}
