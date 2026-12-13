@@ -1,0 +1,172 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "op",
+  "order": 4,
+  "title": "Operator",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Operator yang sering dipakai:</p><ul><li><b>Aritmatika</b>: <code>+ - * / %</code> (<code>%</code> = sisa bagi)</li><li><b>Relasional</b>: <code>== != &gt; &lt; &gt;= &lt;=</code></li><li><b>Logika</b>: <code>&amp;&amp;</code> (dan), <code>||</code> (atau), <code>!</code> (bukan)</li><li><b>Penugasan</b>: <code>= += -= *= /=</code>, serta <code>++</code> dan <code>--</code></li><li><b>Ternary</b>: <code>kondisi ? nilaiJikaTrue : nilaiJikaFalse</code></li></ul>",
+    "analogy": "Operator adalah **tombol-tombol kalkulator**: ada tombol hitung (`+ - * / %`), tombol banding (`== < >`), dan tombol logika (`&&`, `||`, `!`) untuk menggabungkan beberapa syarat.",
+    "when": [
+      "Menghitung nilai dari data.",
+      "Menyusun syarat pada `if`/`while` dengan menggabungkan beberapa kondisi."
+    ]
+  },
+  "anatomy": {
+    "intro": "Kelompok operator utama:",
+    "head": [
+      "Kelompok",
+      "Operator",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "Aritmetika",
+        "`+ - * / %`",
+        "`17 % 5` bernilai `2`"
+      ],
+      [
+        "Perbandingan",
+        "`== != < > <= >=`",
+        "`x >= 10`"
+      ],
+      [
+        "Logika",
+        "`&&` `||` `!`",
+        "`umur > 17 && punyaKtp`"
+      ],
+      [
+        "Penugasan",
+        "`= += -= *= ++ --`",
+        "`x += 3` sama dengan `x = x + 3`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Berbagai operator",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int x = 17, y = 5;",
+        "        System.out.println(x + y);",
+        "        System.out.println(x / y);",
+        "        System.out.println(x % y);",
+        "        System.out.println(x > y && y > 0);",
+        "",
+        "        int n = 10;",
+        "        n += 5;",
+        "        n++;",
+        "        System.out.println(n);",
+        "",
+        "        int terbesar = (x > y) ? x : y;",
+        "        System.out.println(terbesar);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Increment dan ternary",
+      "caption": "<h3>Increment, Decrement, dan Operator Ternary</h3>\n<ul><li><code>i++</code> menambah 1 <i>setelah</i> nilai dipakai; <code>++i</code> menambah 1 <i>sebelum</i> dipakai. <code>--</code> bekerja serupa.</li>\n<li>Operator ternary <code>kondisi ? nilaiJikaBenar : nilaiJikaSalah</code> adalah <code>if-else</code> satu baris.</li></ul>",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int i = 5;",
+        "        System.out.println(i++);",
+        "        System.out.println(i);",
+        "        System.out.println(++i);",
+        "",
+        "        int nilai = 72;",
+        "        String hasil = nilai >= 70 ? \"Lulus\" : \"Tidak lulus\";",
+        "        System.out.println(hasil);",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`=` dipakai sebagai pembanding",
+      "wrong": {
+        "code": [
+          "if (x = 5) { ... }"
+        ],
+        "note": "`=` adalah penugasan, bukan perbandingan: compile error."
+      },
+      "right": {
+        "code": [
+          "if (x == 5) { ... }"
+        ],
+        "note": "Gunakan `==` untuk membandingkan nilai primitif."
+      },
+      "why": "Satu tanda sama dengan memberi nilai; dua tanda sama dengan memeriksa kesamaan."
+    }
+  ],
+  "challenge": {
+    "prompt": "Cetak `true` jika `15` habis dibagi `3` **dan** `5`, selain itu `false`.",
+    "hint": "Gabungkan dua perbandingan `%` dengan `&&`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int n = 15;",
+      "        // cetak hasil kondisi",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int n = 15;",
+      "        System.out.println(n % 3 == 0 && n % 5 == 0);",
+      "    }",
+      "}"
+    ],
+    "explanation": "`n % 3 == 0` dan `n % 5 == 0` keduanya benar untuk 15, jadi hasil `&&` adalah `true`."
+  },
+  "tips": [
+    "Pembagian dua <code>int</code> menghasilkan <code>int</code> (<code>17 / 5 = 3</code>). Ubah salah satu operand menjadi <code>double</code> bila ingin hasil desimal."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Berapakah hasil dari <code>17 % 5</code>?",
+      "options": [
+        "3",
+        "2",
+        "3.4",
+        "12"
+      ],
+      "answerKey": "2"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Hasil dari <code>5 &gt; 3 &amp;&amp; 2 &gt; 4</code> adalah ...",
+      "options": [
+        "true",
+        "false",
+        "1",
+        "error"
+      ],
+      "answerKey": "false"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Jika <code>int i = 5;</code>, nilai yang dicetak oleh <code>System.out.println(i++);</code> adalah ...",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "error"
+      ],
+      "answerKey": "5"
+    }
+  ]
+}

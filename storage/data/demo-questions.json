@@ -1,0 +1,178 @@
+{
+  "_docs": {
+    "ringkasan": "File soal COY CBT. Boleh berupa objek { judul, soal } (seperti ini) atau array soal polos. Properti berawalan '_' diabaikan aplikasi.",
+    "durasi": "TIDAK ada di JSON. Durasi (menit) diisi di Beranda sebelum ujian dimulai.",
+    "umum": {
+      "type": "WAJIB. 'mcq' (pilihan ganda) atau 'code' (coding/essay).",
+      "prompt": "WAJIB. Teks soal. Boleh HTML sederhana (<br>, <b>, <code>). Karakter \\n diubah menjadi baris baru.",
+      "instruction": "Opsional. Petunjuk kecil di bawah soal (teks biasa).",
+      "snippet": "Opsional. Blok kode read-only: string, atau { \"lang\": \"SQL\", \"code\": \"...\" }."
+    },
+    "mcq": {
+      "options": "Array teks pilihan (minimal 2).",
+      "answerKey": "Kunci: teks opsi yang benar, ATAU indeks angka (0,1,..), ATAU huruf ('A','B',..). Kunci tidak pernah dikirim ke AI Tutor."
+    },
+    "code": {
+      "languages": "Objek { kunci: { label, starter } }. Kunci: 'java' | 'python' | 'cpp' | 'sql' (atau 'text' untuk essay). Jika lebih dari satu, siswa memilih bahasa lewat dropdown. 'starter' = kode awal. Program Java harus memakai 'public class Main'.",
+      "defaultLang": "Opsional. Kunci bahasa yang aktif pertama kali (default: bahasa pertama).",
+      "tests": "Array tes untuk tombol Periksa. Hapus/kosongkan untuk soal essay (dinilai manual).",
+      "tests[].test": "Label di kolom 'Test'.",
+      "tests[].input": "Teks yang dikirim ke STDIN program (kosongkan untuk SQL).",
+      "tests[].expected": "Output stdout yang diharapkan (kolom 'Expected'). Perbandingan mengabaikan spasi di akhir baris/akhir teks. Untuk SQL: tiap baris hasil ditulis 'kolom1 | kolom2' tanpa baris header.",
+      "tests[].pattern": "Dipakai HANYA oleh mode simulasi lokal (backend offline). Regex (string, case-insensitive) yang harus cocok dengan kode siswa tanpa komentar; string untuk semua bahasa atau objek per bahasa { python: '...', java: '...' }.",
+      "tests[].wrong": "Opsional. Teks kolom 'Got' saat gagal di mode simulasi lokal.",
+      "sqlSetup": "Khusus soal SQL: skrip CREATE TABLE/INSERT yang dijalankan di SQLite memori sebelum query siswa. Query siswa hanya boleh satu perintah SELECT."
+    },
+    "prompt_untuk_ai": "Buatkan N soal <TOPIK> tingkat <LEVEL> dalam JSON mengikuti skema _docs ini. Untuk soal code sertakan languages.starter yang membaca STDIN, 3-4 tests (input, expected) termasuk edge case, dan pattern untuk simulasi. Balas hanya JSON valid."
+  },
+  "judul": "Demo Kuis Pemrograman & Logika",
+  "soal": [
+    {
+      "type": "mcq",
+      "prompt": "Diketahui,<br>1. Toni karyawan kafe atau toni pemilik kafe.<br>2. Toni bukan karyawan kafe.<br><br>Kesimpulan yang valid dari premis-premis tersebut adalah ...",
+      "options": [
+        "Toni karyawan kafe",
+        "Toni karyawan kafe dan toni pemilik kafe",
+        "Toni bukan karyawan kafe dan toni bukan pemilik kafe",
+        "Toni pemilik kafe atau toni bukan karyawan kafe",
+        "Toni pemilik kafe"
+      ],
+      "answerKey": "Toni pemilik kafe"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Berapa kompleksitas waktu <b>binary search</b> pada array terurut berukuran n?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answerKey": "B"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca sebuah bilangan bulat <code>n</code> dari input, lalu cetak <b>n!</b> (faktorial n).",
+      "instruction": "Pilih bahasa pada dropdown. Perhatikan n yang besar: n = 15 melebihi batas int.",
+      "snippet": {
+        "lang": "Contoh",
+        "code": "Input : 5\nOutput: 120"
+      },
+      "defaultLang": "java",
+      "languages": {
+        "java": {
+          "label": "Java",
+          "starter": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        // hitung n! lalu cetak hasilnya\n    }\n}\n"
+        },
+        "python": {
+          "label": "Python",
+          "starter": "n = int(input())\n# hitung n! lalu cetak hasilnya\n"
+        },
+        "cpp": {
+          "label": "C++",
+          "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    // hitung n! lalu cetak hasilnya\n    return 0;\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "n = 0",
+          "input": "0",
+          "expected": "1",
+          "pattern": {
+            "python": "(for|while)[\\s\\S]*\\*|math\\.factorial|factorial",
+            "java": "(for|while)[\\s\\S]*\\*",
+            "cpp": "(for|while)[\\s\\S]*\\*"
+          }
+        },
+        {
+          "test": "n = 5",
+          "input": "5",
+          "expected": "120",
+          "pattern": {
+            "python": "(for|while)[\\s\\S]*\\*|math\\.factorial|factorial",
+            "java": "(for|while)[\\s\\S]*\\*",
+            "cpp": "(for|while)[\\s\\S]*\\*"
+          }
+        },
+        {
+          "test": "n = 15 (hasil > int)",
+          "input": "15",
+          "expected": "1307674368000",
+          "pattern": {
+            "python": "(for|while)[\\s\\S]*\\*|math\\.factorial|factorial",
+            "java": "long\\s+\\w+\\s*=\\s*1[\\s\\S]*(for|while)",
+            "cpp": "(long\\s+long|unsigned\\s+long|uint64_t)[\\s\\S]*(for|while)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "prompt": "Baca satu kata, lalu cetak <code>YA</code> jika kata itu <b>palindrom</b> (dibaca sama dari depan dan belakang), atau <code>TIDAK</code> jika bukan.",
+      "snippet": {
+        "lang": "Contoh",
+        "code": "Input : katak\nOutput: YA"
+      },
+      "languages": {
+        "python": {
+          "label": "Python",
+          "starter": "kata = input().strip()\n# cetak YA jika palindrom, TIDAK jika bukan\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "kasur",
+          "input": "kasur",
+          "expected": "TIDAK",
+          "pattern": "\\[\\s*::\\s*-1\\s*\\]|reversed\\s*\\(|(for|while)[\\s\\S]*(==|!=)"
+        },
+        {
+          "test": "katak",
+          "input": "katak",
+          "expected": "YA",
+          "pattern": "\\[\\s*::\\s*-1\\s*\\]|reversed\\s*\\(|(for|while)[\\s\\S]*(==|!=)"
+        },
+        {
+          "test": "a",
+          "input": "a",
+          "expected": "YA",
+          "pattern": "\\[\\s*::\\s*-1\\s*\\]|reversed\\s*\\(|(for|while)[\\s\\S]*(==|!=)"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "prompt": "Dari tabel <code>mahasiswa</code> di bawah, tampilkan <b>nama</b> dan <b>ipk</b> mahasiswa yang ipk-nya <b>di atas 3.5</b>, diurutkan dari ipk tertinggi.",
+      "instruction": "Tulis tepat satu perintah SELECT.",
+      "snippet": {
+        "lang": "SQL",
+        "code": "mahasiswa(nim, nama, ipk)\n\n1001 | Sari | 3.9\n1002 | Budi | 3.2\n1003 | Dewi | 3.7\n1004 | Andi | 3.5"
+      },
+      "languages": {
+        "sql": {
+          "label": "SQL",
+          "starter": "SELECT \nFROM mahasiswa\n"
+        }
+      },
+      "sqlSetup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari',3.9),('1002','Budi',3.2),('1003','Dewi',3.7),('1004','Andi',3.5);",
+      "tests": [
+        {
+          "test": "Hasil query",
+          "expected": "Sari | 3.9\nDewi | 3.7",
+          "pattern": "select\\s+nama\\s*,\\s*ipk\\s+from\\s+mahasiswa[\\s\\S]*where\\s+ipk\\s*>\\s*3\\.5[\\s\\S]*order\\s+by\\s+ipk\\s+desc"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "prompt": "Jelaskan perbedaan <b>stack</b> dan <b>queue</b> beserta satu contoh penggunaan masing-masing.",
+      "instruction": "Soal essay: tanpa 'tests', sehingga dinilai manual oleh dosen.",
+      "languages": {
+        "text": {
+          "label": "Teks",
+          "starter": ""
+        }
+      }
+    }
+  ]
+}

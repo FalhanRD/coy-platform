@@ -1,0 +1,18 @@
+# Rahasia lokal
+.env
+
+# Folder kerja runner (hanya .gitkeep yang di-commit)
+storage/temp/*
+!storage/temp/.gitkeep
+storage/ratelimit/*
+!storage/ratelimit/.gitkeep
+
+# Sistem & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+node_modules/
+vendor/
+*.zip

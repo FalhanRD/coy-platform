@@ -1,0 +1,165 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "predicate-logic",
+  "order": 4,
+  "title": "Logika Predikat & Kuantor (∀, ∃)",
+  "category": "Logika & Pembuktian",
+  "level": "Menengah",
+  "lab": "quantifier",
+  "concept": {
+    "summary": "Memperluas logika proposisi dengan variabel, predikat P(x), kuantor universal (∀x: untuk semua) dan kuantor eksistensial (∃x: terdapat minimal satu) pada suatu domain.",
+    "analogy": "∀ bekerja seperti loop AND di seluruh domain: cukup satu kasus gagal untuk membuatnya FALSE. ∃ bekerja seperti loop OR: cukup satu bukti (witness) untuk membuatnya TRUE. Di kode: ∀ ≈ `all(...)`, ∃ ≈ `any(...)`.",
+    "objectives": [
+      "Menerjemahkan kalimat bahasa Indonesia ke logika predikat dan sebaliknya.",
+      "Mengevaluasi ∀ dan ∃ pada domain berhingga dengan witness atau counterexample.",
+      "Menegasikan kuantor dan memahami bahwa urutan kuantor bersarang penting."
+    ],
+    "blocks": [
+      {
+        "title": "Predikat dan domain",
+        "text": "**Predikat** P(x) adalah kalimat terbuka yang menjadi proposisi bila x diganti nilai tertentu atau dikuantifikasi. **Domain** D adalah himpunan nilai yang boleh dipakai x. Kebenaran ∀x P(x) dan ∃x P(x) selalu bergantung pada domainnya."
+      },
+      {
+        "title": "Dua kuantor dasar",
+        "items": [
+          "∀x ∈ D : P(x) benar jika P(x) benar untuk **setiap** x ∈ D. Satu x yang gagal adalah **counterexample**.",
+          "∃x ∈ D : P(x) benar jika **ada** minimal satu x ∈ D dengan P(x) benar. Satu x yang memenuhi disebut **witness**."
+        ]
+      },
+      {
+        "title": "Negasi kuantor",
+        "items": [
+          "¬∀x P(x) ≡ ∃x ¬P(x)   ('tidak semua' sama dengan 'ada yang tidak')",
+          "¬∃x P(x) ≡ ∀x ¬P(x)   ('tidak ada' sama dengan 'semua tidak')"
+        ]
+      },
+      {
+        "title": "Kuantor bersarang dan urutannya",
+        "text": "∀x∃y P(x,y) berarti 'untuk setiap x ada y (y boleh berbeda untuk tiap x)'. ∃y∀x P(x,y) berarti 'ada satu y yang cocok untuk semua x'. Yang kedua jauh lebih kuat: ∃y∀x P ⇒ ∀x∃y P, tetapi tidak sebaliknya. Contoh pada bilangan bulat 1 sampai 6: ∀x∃y (y ≥ x) benar, ∃y∀x (y ≥ x) juga benar (y = 6), tetapi ∀x∃y (y > x) salah (x = 6 tidak punya y)."
+      },
+      {
+        "title": "Terjemahan: pakai → untuk ∀, pakai ∧ untuk ∃",
+        "items": [
+          "'Semua mahasiswa Informatika mengambil Matdis': ∀x (I(x) → M(x)).",
+          "'Ada mahasiswa Informatika yang mengambil Matdis': ∃x (I(x) ∧ M(x))."
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Empat bentuk kuantor dan maknanya:",
+    "blocks": [
+      {
+        "title": "Ringkasan",
+        "head": [
+          "Bentuk",
+          "Dibaca",
+          "Benar jika"
+        ],
+        "rows": [
+          [
+            "∀x P(x)",
+            "untuk setiap x",
+            "semua x pada domain memenuhi P"
+          ],
+          [
+            "∃x P(x)",
+            "ada x",
+            "minimal satu x memenuhi P"
+          ],
+          [
+            "∀x ∃y P(x, y)",
+            "untuk tiap x ada y",
+            "setiap x punya pasangan y (y boleh berbeda)"
+          ],
+          [
+            "∃y ∀x P(x, y)",
+            "ada y untuk semua x",
+            "satu y yang cocok untuk semua x"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Witness dan counterexample",
+      "problem": "Domain D = {1, 2, 3, 4, 5, 6}. Nilai kebenaran ∀x (x > 2) dan ∃x (x > 2)?",
+      "steps": [
+        "Untuk ∀: x = 1 gagal (1 > 2 salah), jadi ∀ bernilai FALSE dan x = 1 adalah counterexample.",
+        "Untuk ∃: x = 3 memenuhi (3 > 2), jadi ∃ bernilai TRUE dan x = 3 adalah witness."
+      ],
+      "answer": "∀x (x > 2) FALSE; ∃x (x > 2) TRUE."
+    },
+    {
+      "title": "Kuantor bersarang ∀x∃y (x + y = 5)",
+      "problem": "Domain D = {1, 2, 3, 4, 5, 6}.",
+      "steps": [
+        "x = 1 → y = 4, x = 2 → y = 3, x = 3 → y = 2, x = 4 → y = 1 (semua ada).",
+        "x = 5 membutuhkan y = 0 dan x = 6 membutuhkan y = -1; keduanya tidak ada di D."
+      ],
+      "answer": "FALSE. Counterexample: x = 5 dan x = 6."
+    },
+    {
+      "title": "Negasi 'Semua mahasiswa lulus'",
+      "problem": "Tuliskan ingkaran ∀x L(x).",
+      "steps": [
+        "Gunakan ¬∀x L(x) ≡ ∃x ¬L(x)."
+      ],
+      "answer": "Ada mahasiswa yang tidak lulus."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Memakai ∧ pada ∀",
+      "wrong": "∀x (I(x) ∧ M(x))  untuk 'semua mahasiswa Informatika mengambil Matdis'",
+      "right": "∀x (I(x) → M(x))",
+      "why": "Bentuk ∧ mengklaim **semua** orang adalah mahasiswa Informatika."
+    },
+    {
+      "title": "Memakai → pada ∃",
+      "wrong": "∃x (I(x) → M(x))  untuk 'ada mahasiswa Informatika yang mengambil Matdis'",
+      "right": "∃x (I(x) ∧ M(x))",
+      "why": "Implikasi menjadi benar hanya karena ada x yang bukan mahasiswa Informatika."
+    }
+  ],
+  "challenge": {
+    "prompt": "Domain D = {2, 4, 6, 8}. Tentukan nilai kebenaran ∀x (x genap), ∃x (x > 7), dan negasi dari ∀x (x > 3).",
+    "hint": "Cari witness atau counterexample.",
+    "steps": [
+      "∀x (x genap): semua anggota genap, sehingga TRUE.",
+      "∃x (x > 7): x = 8 adalah witness, sehingga TRUE.",
+      "¬∀x (x > 3) ≡ ∃x (x ≤ 3): x = 2 memenuhi, sehingga TRUE."
+    ],
+    "answer": "TRUE, TRUE, TRUE. Uji pola serupa di Lab 3."
+  },
+  "labTip": "Di Lab 3, bandingkan pola '∀x∃y (y > x)' dengan '∃y∀x (x ≤ y)'. Perhatikan kartu negasi: nilainya selalu kebalikan dari kuantor aslinya.",
+  "preset": {
+    "lab": "quantifier",
+    "pattern": "forall_exists_gt",
+    "domain": "1,2,3,4,5,6"
+  },
+  "quiz": [
+    {
+      "q": "Apa negasi dari pernyataan 'Semua mahasiswa lulus' (∀x L(x))?",
+      "options": [
+        "Ada minimal 1 mahasiswa tidak lulus (∃x ¬L(x))",
+        "Semua mahasiswa tidak lulus (∀x ¬L(x))",
+        "Tidak ada mahasiswa"
+      ],
+      "answer": 0,
+      "explain": "¬∀x L(x) ≡ ∃x ¬L(x). Cukup satu mahasiswa yang tidak lulus untuk menyangkal 'semua lulus'."
+    },
+    {
+      "q": "Terjemahan yang benar dari 'Ada mahasiswa yang lulus' (M = mahasiswa, L = lulus) adalah...",
+      "options": [
+        "∃x (M(x) ∧ L(x))",
+        "∃x (M(x) → L(x))",
+        "∀x (M(x) ∧ L(x))"
+      ],
+      "answer": 0,
+      "explain": "Untuk ∃ pakai ∧ agar benar-benar ada x yang mahasiswa dan lulus. Memakai → membuatnya benar secara trivial."
+    }
+  ]
+}

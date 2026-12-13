@@ -1,0 +1,180 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "slug": "select",
+  "order": 1,
+  "title": "SELECT",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p><b>SQL</b> (<i>Structured Query Language</i>) dipakai untuk mengelola data di basis data relasional. Perintah paling dasar adalah <code>SELECT</code>, yang mengambil kolom tertentu dari sebuah tabel.</p>\n<pre><code>SELECT kolom1, kolom2 FROM nama_tabel;</code></pre>\n<ul><li><code>SELECT *</code> mengambil semua kolom.</li>\n<li><code>AS</code> memberi nama alias pada kolom hasil.</li>\n<li><code>DISTINCT</code> membuang baris hasil yang duplikat.</li>\n<li><code>ORDER BY kolom ASC|DESC</code> mengurutkan (naik / turun).</li>\n<li><code>LIMIT n</code> membatasi jumlah baris hasil.</li></ul>",
+    "analogy": "`SELECT` adalah **kasir yang mengambil barang dari rak**: kamu menyebut kolom (barang) dan tabel (rak) yang diinginkan.",
+    "when": [
+      "Menampilkan data tertentu dari tabel.",
+      "Mengurutkan dan membatasi hasil (peringkat, top-N)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Urutan klausa dalam satu query:",
+    "head": [
+      "Klausa",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`SELECT kolom`",
+        "kolom yang ditampilkan (`*` = semua)"
+      ],
+      [
+        "`FROM tabel`",
+        "tabel sumber data"
+      ],
+      [
+        "`DISTINCT`",
+        "menghapus baris duplikat"
+      ],
+      [
+        "`ORDER BY kolom [DESC]`",
+        "mengurutkan hasil"
+      ],
+      [
+        "`LIMIT n`",
+        "mengambil n baris pertama"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Memilih kolom tertentu dan semua…",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nama, prodi",
+        "FROM mahasiswa"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    },
+    {
+      "id": "ex2",
+      "title": "Alias dan ekspresi",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nama AS nama_mahasiswa,",
+        "       ROUND(ipk * 25, 1) AS skor_100",
+        "FROM mahasiswa"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    },
+    {
+      "id": "ex3",
+      "title": "DISTINCT, ORDER BY, dan LIMIT",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT DISTINCT prodi",
+        "FROM mahasiswa",
+        "ORDER BY prodi ASC"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    },
+    {
+      "id": "ex4",
+      "title": "Tiga IPK tertinggi",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nama, ipk",
+        "FROM mahasiswa",
+        "ORDER BY ipk DESC",
+        "LIMIT 3"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`LIMIT` sebelum `ORDER BY`",
+      "wrong": {
+        "code": [
+          "SELECT nama FROM mahasiswa LIMIT 2 ORDER BY nama;"
+        ],
+        "note": "Syntax error: urutan klausa salah."
+      },
+      "right": {
+        "code": [
+          "SELECT nama FROM mahasiswa ORDER BY nama LIMIT 2;"
+        ],
+        "note": "`ORDER BY` harus mendahului `LIMIT`."
+      },
+      "why": "SQL mewajibkan urutan klausa yang tetap: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT."
+    }
+  ],
+  "challenge": {
+    "prompt": "Tampilkan kolom `nama` dari tabel `mahasiswa`, urut abjad, ambil **2** nama pertama (`Andi`, `Budi`).",
+    "hint": "`ORDER BY nama LIMIT 2`",
+    "language": "sql",
+    "starter": [
+      "-- tulis query di sini",
+      ""
+    ],
+    "solution": [
+      "SELECT nama FROM mahasiswa ORDER BY nama LIMIT 2;"
+    ],
+    "explanation": "Data diurutkan dulu secara abjad (Andi, Budi, Dewi, Rina, Sari), lalu `LIMIT 2` mengambil dua baris teratas.",
+    "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+  },
+  "tips": [
+    "Tabel <code>mahasiswa(nim, nama, prodi, ipk)</code> disiapkan otomatis untuk contoh ini. Rina sengaja belum punya IPK (<code>NULL</code>). Coba ubah query-nya lalu jalankan lagi. Urutan penulisan klausa: <code>SELECT</code> → <code>FROM</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>ORDER BY</code> → <code>LIMIT</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Perintah SQL untuk mengambil data dari tabel adalah ...",
+      "options": [
+        "GET",
+        "SELECT",
+        "FETCH",
+        "READ"
+      ],
+      "answerKey": "SELECT"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Klausa yang dipakai untuk mengurutkan hasil adalah ...",
+      "options": [
+        "SORT BY",
+        "GROUP BY",
+        "ORDER BY",
+        "ARRANGE"
+      ],
+      "answerKey": "ORDER BY"
+    },
+    {
+      "type": "code",
+      "prompt": "Dari tabel <code>mahasiswa</code> di bawah, tampilkan <b>nama</b> dan <b>prodi</b> semua mahasiswa, diurutkan berdasarkan <b>nama</b> dari A ke Z.",
+      "instruction": "Tulis tepat satu perintah SELECT.",
+      "snippet": {
+        "lang": "SQL",
+        "code": "mahasiswa(nim, nama, prodi, ipk)\n\n1001 | Sari | Informatika | 3.9\n1002 | Budi | Sistem Informasi | 3.2\n1003 | Dewi | Informatika | 3.7\n1004 | Andi | Teknik Elektro | 3.5\n1005 | Rina | Sistem Informasi | NULL"
+      },
+      "languages": {
+        "sql": {
+          "label": "SQL",
+          "starter": "SELECT \nFROM mahasiswa\n"
+        }
+      },
+      "sqlSetup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);",
+      "tests": [
+        {
+          "test": "Hasil query",
+          "input": "",
+          "expected": "Andi | Teknik Elektro\nBudi | Sistem Informasi\nDewi | Informatika\nRina | Sistem Informasi\nSari | Informatika",
+          "pattern": "select\\s+nama\\s*,\\s*prodi\\s+from\\s+mahasiswa[\\s\\S]*order\\s+by\\s+nama"
+        }
+      ]
+    }
+  ],
+  "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+}

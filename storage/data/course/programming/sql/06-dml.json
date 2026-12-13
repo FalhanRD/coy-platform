@@ -1,0 +1,154 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "slug": "dml",
+  "order": 6,
+  "title": "INSERT, UPDATE & DELETE",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p>Selain membaca data, SQL juga mengubahnya. Tiga perintah utamanya:</p>\n<table><tr><th>Perintah</th><th>Fungsi</th><th>Bentuk</th></tr>\n<tr><td><code>INSERT</code></td><td>menambah baris</td><td><code>INSERT INTO tabel (kolom...) VALUES (nilai...)</code></td></tr>\n<tr><td><code>UPDATE</code></td><td>mengubah baris</td><td><code>UPDATE tabel SET kolom = nilai WHERE kondisi</code></td></tr>\n<tr><td><code>DELETE</code></td><td>menghapus baris</td><td><code>DELETE FROM tabel WHERE kondisi</code></td></tr></table>\n<p>Di contoh interaktif ini, kamu boleh menulis beberapa perintah dipisah titik koma. <b>Perintah terakhir sebaiknya <code>SELECT</code></b> agar perubahan datanya terlihat. Basis data hanya hidup selama satu kali jalan, jadi aman untuk bereksperimen.</p>",
+    "analogy": "DML itu seperti **mengelola gudang**: `INSERT` menambah barang, `UPDATE` mengganti isi label, `DELETE` membuang barang dari rak.",
+    "when": [
+      "Aplikasi yang menyimpan dan mengubah data pengguna.",
+      "Perbaikan data massal secara terkontrol."
+    ]
+  },
+  "anatomy": {
+    "intro": "Tiga perintah DML:",
+    "head": [
+      "Perintah",
+      "Bentuk"
+    ],
+    "rows": [
+      [
+        "`INSERT`",
+        "`INSERT INTO t(k1,k2) VALUES (a,b);`"
+      ],
+      [
+        "`UPDATE`",
+        "`UPDATE t SET k = nilai WHERE syarat;`"
+      ],
+      [
+        "`DELETE`",
+        "`DELETE FROM t WHERE syarat;`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "INSERT: menambah baris",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "INSERT INTO produk (id, nama, stok, harga)",
+        "VALUES (4, 'Penggaris', 25, 5000);",
+        "",
+        "INSERT INTO produk VALUES (5, 'Spidol', 15, 8000), (6, 'Map', 40, 1500);",
+        "",
+        "SELECT * FROM produk ORDER BY id"
+      ],
+      "setup": "CREATE TABLE produk(id INTEGER PRIMARY KEY, nama TEXT, stok INTEGER, harga INTEGER); INSERT INTO produk VALUES(1,'Buku',10,25000),(2,'Pensil',50,3000),(3,'Penghapus',0,2000);"
+    },
+    {
+      "id": "ex2",
+      "title": "UPDATE: mengubah baris tertentu",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "UPDATE produk",
+        "SET stok = stok + 20, harga = 2500",
+        "WHERE nama = 'Penghapus';",
+        "",
+        "SELECT nama, stok, harga FROM produk ORDER BY id"
+      ],
+      "setup": "CREATE TABLE produk(id INTEGER PRIMARY KEY, nama TEXT, stok INTEGER, harga INTEGER); INSERT INTO produk VALUES(1,'Buku',10,25000),(2,'Pensil',50,3000),(3,'Penghapus',0,2000);"
+    },
+    {
+      "id": "ex3",
+      "title": "DELETE: menghapus baris tertentu",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "DELETE FROM produk",
+        "WHERE stok = 0;",
+        "",
+        "SELECT id, nama FROM produk ORDER BY id"
+      ],
+      "setup": "CREATE TABLE produk(id INTEGER PRIMARY KEY, nama TEXT, stok INTEGER, harga INTEGER); INSERT INTO produk VALUES(1,'Buku',10,25000),(2,'Pensil',50,3000),(3,'Penghapus',0,2000);"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`UPDATE` / `DELETE` tanpa `WHERE`",
+      "wrong": {
+        "code": [
+          "DELETE FROM produk;"
+        ],
+        "note": "Seluruh baris tabel terhapus."
+      },
+      "right": {
+        "code": [
+          "DELETE FROM produk WHERE stok = 0;"
+        ],
+        "note": "Selalu batasi dengan `WHERE`, uji dulu dengan `SELECT` yang sama."
+      },
+      "why": "Tanpa `WHERE`, perintah berlaku untuk semua baris."
+    }
+  ],
+  "challenge": {
+    "prompt": "Naikkan harga **Pensil** menjadi `3500`, lalu tampilkan `nama` dan `harga` semua produk urut `id`.",
+    "hint": "`UPDATE ... SET harga = 3500 WHERE nama = 'Pensil';` lalu `SELECT`.",
+    "language": "sql",
+    "starter": [
+      "-- tulis perintah di sini",
+      ""
+    ],
+    "solution": [
+      "UPDATE produk SET harga = 3500 WHERE nama = 'Pensil';",
+      "SELECT nama, harga FROM produk ORDER BY id;"
+    ],
+    "explanation": "`WHERE` memastikan hanya baris Pensil yang berubah; `SELECT` sesudahnya memperlihatkan hasil.",
+    "setup": "CREATE TABLE produk(id INTEGER PRIMARY KEY, nama TEXT, stok INTEGER, harga INTEGER); INSERT INTO produk VALUES(1,'Buku',10,25000),(2,'Pensil',50,3000),(3,'Penghapus',0,2000);"
+  },
+  "tips": [
+    "<b>Selalu pakai <code>WHERE</code></b> pada <code>UPDATE</code> dan <code>DELETE</code>. Tanpa <code>WHERE</code>, perintahnya berlaku untuk <b>semua baris</b> tabel. Coba hapus baris <code>WHERE</code> pada contoh di atas dan lihat akibatnya. Tabel contoh: <code>produk(id, nama, stok, harga)</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Perintah SQL untuk <b>menambah</b> baris baru ke tabel adalah ...",
+      "options": [
+        "ADD ROW",
+        "INSERT INTO",
+        "APPEND",
+        "CREATE ROW"
+      ],
+      "answerKey": "INSERT INTO"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Apa yang terjadi jika <code>DELETE FROM produk;</code> dijalankan <b>tanpa</b> WHERE?",
+      "options": [
+        "Tidak terjadi apa-apa",
+        "Hanya baris pertama dihapus",
+        "Semua baris tabel dihapus",
+        "Terjadi error"
+      ],
+      "answerKey": "Semua baris tabel dihapus"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Klausa yang menentukan kolom mana yang diubah pada <code>UPDATE</code> adalah ...",
+      "options": [
+        "VALUES",
+        "SET",
+        "CHANGE",
+        "MODIFY"
+      ],
+      "answerKey": "SET"
+    }
+  ],
+  "setup": "CREATE TABLE produk(id INTEGER PRIMARY KEY, nama TEXT, stok INTEGER, harga INTEGER); INSERT INTO produk VALUES(1,'Buku',10,25000),(2,'Pensil',50,3000),(3,'Penghapus',0,2000);"
+}

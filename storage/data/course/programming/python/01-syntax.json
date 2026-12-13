@@ -1,0 +1,185 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "python",
+  "slug": "syntax",
+  "order": 1,
+  "title": "Sintaks Dasar",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Python adalah bahasa yang ringkas dan mudah dibaca. Program ditulis baris demi baris, dan blok kode ditandai oleh <b>indentasi</b> (spasi di awal baris), bukan kurung kurawal.</p>\n<h3>Variabel dan Tipe Data</h3>\n<p>Variabel dibuat saat pertama kali diberi nilai, tanpa deklarasi tipe. Gunakan <code>type()</code> untuk melihat tipenya.</p>\n<table><tr><th>Tipe</th><th>Contoh</th><th>Keterangan</th></tr>\n<tr><td><code>int</code></td><td><code>42</code></td><td>bilangan bulat</td></tr>\n<tr><td><code>float</code></td><td><code>3.14</code></td><td>bilangan desimal</td></tr>\n<tr><td><code>str</code></td><td><code>\"COY\"</code></td><td>teks</td></tr>\n<tr><td><code>bool</code></td><td><code>True</code></td><td>benar / salah</td></tr></table>",
+    "analogy": "Python itu seperti **catatan rapi**: urutan baris dan **indentasi** adalah tata bahasanya. Tidak perlu kurung kurawal atau titik koma, tetapi spasi di awal baris punya makna.",
+    "when": [
+      "Skrip cepat, analisis data, dan otomasi.",
+      "Belajar logika pemrograman dengan sintaks yang ringkas."
+    ]
+  },
+  "anatomy": {
+    "intro": "Tipe data dasar Python:",
+    "head": [
+      "Tipe",
+      "Contoh",
+      "Keterangan"
+    ],
+    "rows": [
+      [
+        "`int`",
+        "`umur = 20`",
+        "bilangan bulat tanpa batas ukuran"
+      ],
+      [
+        "`float`",
+        "`ipk = 3.75`",
+        "bilangan desimal"
+      ],
+      [
+        "`str`",
+        "`nama = \"Sari\"`",
+        "teks (kutip tunggal atau ganda)"
+      ],
+      [
+        "`bool`",
+        "`lulus = True`",
+        "`True` / `False` (huruf awal besar)"
+      ],
+      [
+        "f-string",
+        "`f\"Halo {nama}\"`",
+        "menyisipkan variabel ke dalam teks"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Variabel dan tipe data",
+      "caption": "",
+      "language": "python",
+      "code": [
+        "nama = \"Sari\"",
+        "umur = 20",
+        "ipk = 3.85",
+        "aktif = True",
+        "",
+        "print(nama, umur, ipk, aktif)",
+        "print(type(nama))",
+        "print(type(umur))",
+        "print(type(ipk))",
+        "print(type(aktif))"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Membaca input dan f-string",
+      "caption": "<h3>Input dan Output</h3>\n<p><code>print()</code> menampilkan hasil. <code>input()</code> membaca satu baris teks dan <b>selalu</b> mengembalikan <code>str</code>, jadi ubah dengan <code>int()</code> atau <code>float()</code> bila butuh angka. <i>f-string</i> (<code>f\"...\"</code>) menyisipkan variabel ke dalam teks.</p>",
+      "language": "python",
+      "code": [
+        "nama = input()",
+        "umur = int(input())",
+        "print(f\"Halo, {nama}!\")",
+        "print(f\"Tahun depan kamu {umur + 1} tahun.\")"
+      ],
+      "stdin": "Sari\n20"
+    },
+    {
+      "id": "ex3",
+      "title": "Operator aritmetika dan perbandin…",
+      "caption": "<h3>Operator</h3>\n<table><tr><th>Operator</th><th>Arti</th><th>Contoh</th><th>Hasil</th></tr>\n<tr><td><code>+ - *</code></td><td>tambah, kurang, kali</td><td><code>7 * 3</code></td><td>21</td></tr>\n<tr><td><code>/</code></td><td>bagi (selalu float)</td><td><code>7 / 2</code></td><td>3.5</td></tr>\n<tr><td><code>//</code></td><td>bagi bulat</td><td><code>7 // 2</code></td><td>3</td></tr>\n<tr><td><code>%</code></td><td>sisa bagi</td><td><code>7 % 2</code></td><td>1</td></tr>\n<tr><td><code>**</code></td><td>pangkat</td><td><code>2 ** 10</code></td><td>1024</td></tr>\n<tr><td><code>== != &lt; &gt;</code></td><td>perbandingan</td><td><code>3 &lt; 5</code></td><td>True</td></tr>\n<tr><td><code>and or not</code></td><td>logika</td><td><code>True and False</code></td><td>False</td></tr></table>",
+      "language": "python",
+      "code": [
+        "a, b = 17, 5",
+        "print(a + b, a - b, a * b)",
+        "print(a / b)",
+        "print(a // b, a % b)",
+        "print(2 ** 8)",
+        "print(a > b and b > 0)"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Menggabung teks dan angka dengan `+`",
+      "wrong": {
+        "code": [
+          "print(\"Umur: \" + 20)"
+        ],
+        "note": "`TypeError`: tidak bisa menjumlah `str` dengan `int`."
+      },
+      "right": {
+        "code": [
+          "print(f\"Umur: {20}\")"
+        ],
+        "note": "Gunakan f-string atau `str(20)`."
+      },
+      "why": "Python tidak mengubah tipe otomatis saat `+` dipakai pada teks."
+    }
+  ],
+  "challenge": {
+    "prompt": "Persegi panjang berukuran `p = 5` dan `l = 3`. Cetak `Luas: 15` memakai f-string.",
+    "hint": "`print(f\"Luas: {p * l}\")`",
+    "language": "python",
+    "starter": [
+      "p = 5",
+      "l = 3",
+      "# cetak luas dengan f-string"
+    ],
+    "solution": [
+      "p = 5",
+      "l = 3",
+      "print(f\"Luas: {p * l}\")"
+    ],
+    "explanation": "Ekspresi di dalam `{}` pada f-string dihitung lalu disisipkan ke teks."
+  },
+  "tips": [
+    "Indentasi harus konsisten: gunakan 4 spasi per level dan jangan campur tab dengan spasi, kalau tidak Python melempar <code>IndentationError</code>. Isi kolom input di bawah editor (satu baris per nilai) untuk fungsi <code>input()</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Fungsi Python yang mengubah teks <code>\"42\"</code> menjadi bilangan bulat adalah ...",
+      "options": [
+        "str()",
+        "int()",
+        "float()",
+        "type()"
+      ],
+      "answerKey": "int()"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Hasil dari <code>7 // 2</code> di Python adalah ...",
+      "options": [
+        "3.5",
+        "3",
+        "4",
+        "1"
+      ],
+      "answerKey": "3"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca <b>nama</b> dan <b>umur</b> (dua baris input), lalu cetak satu baris: <code>Halo, &lt;nama&gt;! Tahun depan umurmu &lt;umur+1&gt;.</code>",
+      "instruction": "Perhatikan spasi dan tanda baca pada kalimat keluaran.",
+      "languages": {
+        "python": {
+          "label": "Python",
+          "starter": "nama = input()\numur = int(input())\n# cetak sapaan\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "Sari, 20",
+          "input": "Sari\n20",
+          "expected": "Halo, Sari! Tahun depan umurmu 21.",
+          "pattern": "input|print"
+        },
+        {
+          "test": "Budi, 0",
+          "input": "Budi\n0",
+          "expected": "Halo, Budi! Tahun depan umurmu 1.",
+          "pattern": "input|print"
+        }
+      ]
+    }
+  ]
+}

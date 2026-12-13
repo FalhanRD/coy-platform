@@ -1,0 +1,127 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "set-matrix",
+  "order": 6,
+  "title": "Hubungan Himpunan & Matriks Biner",
+  "category": "Himpunan & Pemetaan",
+  "level": "Menengah",
+  "lab": "relation",
+  "concept": {
+    "summary": "Merepresentasikan hubungan antar anggota dua himpunan sebagai matriks 0/1 (matriks Boolean) agar mudah dihitung komputer, termasuk komposisi, invers, dan pengecekan sifat relasi.",
+    "analogy": "Daripada menggambar puluhan panah yang ruwet, komputer menyimpan relasi sebagai grid angka: 1 berarti ada hubungan dan 0 berarti tidak. Baris = asal, kolom = tujuan.",
+    "objectives": [
+      "Membangun matriks M_R dari relasi R dan sebaliknya.",
+      "Menghitung gabungan, irisan, invers (transpos), dan komposisi dengan perkalian matriks Boolean.",
+      "Membaca sifat refleksif, simetris, antisimetris, dan transitif langsung dari matriks."
+    ],
+    "blocks": [
+      {
+        "title": "Relasi sebagai himpunan pasangan",
+        "text": "Relasi R dari A ke B adalah himpunan bagian dari A × B. Untuk |A| = m dan |B| = n, matriks M_R berukuran m × n dengan m_ij = 1 jika (aᵢ, bⱼ) ∈ R, dan 0 jika tidak."
+      },
+      {
+        "title": "Operasi pada matriks Boolean",
+        "items": [
+          "R₁ ∪ R₂: OR per elemen. R₁ ∩ R₂: AND per elemen.",
+          "R⁻¹ (invers): transpos matriks, M_{R⁻¹} = (M_R)ᵀ.",
+          "Komposisi S ∘ R: perkalian Boolean, (M_R ⊙ M_S)_ij = OR dari (m_ik AND s_kj) untuk semua k."
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Tabel dan rumus berikut adalah kerangka yang perlu dihafal dan dipahami.",
+    "blocks": [
+      {
+        "title": "Membaca sifat dari matriks (relasi pada A)",
+        "text": "",
+        "head": [
+          "Sifat",
+          "Tampak pada matriks"
+        ],
+        "rows": [
+          [
+            "Refleksif",
+            "seluruh diagonal utama bernilai 1"
+          ],
+          [
+            "Simetris",
+            "M = Mᵀ (cermin terhadap diagonal)"
+          ],
+          [
+            "Antisimetris",
+            "untuk i ≠ j, m_ij dan m_ji tidak keduanya 1"
+          ],
+          [
+            "Transitif",
+            "M ⊙ M tidak punya 1 di tempat yang 0 pada M"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Dari relasi ke matriks",
+      "problem": "A = {1, 2, 3}, R = {(1,1), (1,2), (2,3)}. Tentukan M_R dan uji transitif.",
+      "steps": [
+        "Baris 1: [1, 1, 0]; baris 2: [0, 0, 1]; baris 3: [0, 0, 0].",
+        "M ⊙ M baris 1 = baris 1 OR baris 2 = [1, 1, 1] (karena m₁₁ = 1 dan m₁₂ = 1).",
+        "Pada M ⊙ M elemen (1,3) bernilai 1, tetapi pada M elemen (1,3) bernilai 0."
+      ],
+      "answer": "R tidak transitif: ada jalur 1→2→3 tanpa pintasan (1,3). R juga tidak refleksif karena m₂₂ = 0."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Antisimetris diartikan 'bukan simetris'",
+      "wrong": "Relasi identitas tidak simetris karena antisimetris.",
+      "right": "Relasi identitas simetris **dan** antisimetris sekaligus.",
+      "why": "Antisimetris hanya melarang dua anggota **berbeda** saling terhubung."
+    },
+    {
+      "title": "Komposisi dengan perkalian matriks biasa",
+      "wrong": "M ∘ M dihitung dengan penjumlahan dan perkalian angka.",
+      "right": "Pakai perkalian Boolean: OR dari (AND) per elemen.",
+      "why": "Matriks relasi berisi 0/1 yang berarti ada/tidak ada hubungan, bukan jumlah."
+    }
+  ],
+  "challenge": {
+    "prompt": "Pada A = {1, 2, 3}, R = {(1,2), (2,3)}. Tulis M_R dan hitung M_R ⊙ M_R. Apa artinya pasangan baru yang muncul?",
+    "hint": "Baris 1 dari M ⊙ M = OR baris yang ditunjuk oleh angka 1 pada baris 1.",
+    "steps": [
+      "M_R = [[0,1,0],[0,0,1],[0,0,0]].",
+      "Baris 1 dari M ⊙ M = baris 2 dari M = [0,0,1].",
+      "Baris lain bernilai 0 semua."
+    ],
+    "answer": "M ⊙ M hanya memiliki 1 di posisi (1,3): ada jalur 1 → 2 → 3, sehingga (1,3) ∈ R∘R. Karena (1,3) ∉ R, relasi tidak transitif."
+  },
+  "labTip": "Di Lab 4, klik sel matriks 0/1 untuk membangun relasi 4 × 4 dan lihat digrafnya berubah. Panel diagnosis menunjukkan pasangan penyebab bila suatu sifat gagal.",
+  "preset": {
+    "lab": "relation",
+    "relation": "equivalence"
+  },
+  "quiz": [
+    {
+      "q": "Pada matriks relasi M berukuran n × n, sifat refleksif terlihat dari...",
+      "options": [
+        "Semua diagonal utama bernilai 1",
+        "Semua elemen bernilai 0",
+        "Baris pertama semua 1"
+      ],
+      "answer": 0,
+      "explain": "Refleksif berarti (a, a) ∈ R untuk setiap a, yaitu elemen diagonal m_ii = 1."
+    },
+    {
+      "q": "Relasi simetris memiliki matriks yang...",
+      "options": [
+        "Sama dengan transposnya (M = Mᵀ)",
+        "Semua diagonal 0",
+        "Berupa matriks segitiga atas"
+      ],
+      "answer": 0,
+      "explain": "Simetris: m_ij = m_ji untuk semua i, j, sehingga matriks identik dengan transposnya."
+    }
+  ]
+}

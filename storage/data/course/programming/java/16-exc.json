@@ -1,0 +1,167 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "exc",
+  "order": 16,
+  "title": "Exception Handling",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Exception</b> adalah kejadian tak normal saat program berjalan (misalnya pembagian dengan nol atau indeks array di luar batas). Tangani dengan <code>try</code> – <code>catch</code> – <code>finally</code> agar program tidak berhenti mendadak.</p><ul><li><code>try</code>: kode yang berpotensi gagal.</li><li><code>catch</code>: penanganan jika exception terjadi.</li><li><code>finally</code>: selalu dijalankan, ada atau tidak ada exception.</li><li><code>throw</code>: melempar exception secara manual.</li></ul>",
+    "analogy": "Exception handling seperti **jaring pengaman di sirkus**: pemain tetap bisa melanjutkan pertunjukan walau terpeleset, karena ada yang menangkap.",
+    "when": [
+      "Input pengguna bisa salah (angka diganti huruf).",
+      "Operasi yang bisa gagal: pembagian nol, indeks di luar batas."
+    ]
+  },
+  "anatomy": {
+    "intro": "Blok dan kata kunci exception:",
+    "head": [
+      "Kata kunci",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`try`",
+        "membungkus kode yang berisiko error"
+      ],
+      [
+        "`catch (Tipe e)`",
+        "menangani error bertipe tertentu"
+      ],
+      [
+        "`finally`",
+        "selalu dijalankan, ada error atau tidak"
+      ],
+      [
+        "`throw`",
+        "melempar exception secara sengaja"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "try, catch, finally",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        try {",
+        "            int[] data = {1, 2, 3};",
+        "            System.out.println(data[1]);",
+        "            System.out.println(10 / 0);",
+        "            System.out.println(data[5]);",
+        "        } catch (ArithmeticException e) {",
+        "            System.out.println(\"Error hitung: \" + e.getMessage());",
+        "        } catch (ArrayIndexOutOfBoundsException e) {",
+        "            System.out.println(\"Indeks salah\");",
+        "        } finally {",
+        "            System.out.println(\"Selesai\");",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "throw dan validasi input",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static void setUmur(int umur) {",
+        "        if (umur < 0) {",
+        "            throw new IllegalArgumentException(\"Umur tidak boleh negatif\");",
+        "        }",
+        "        System.out.println(\"Umur diset: \" + umur);",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        try {",
+        "            setUmur(20);",
+        "            setUmur(-3);",
+        "        } catch (IllegalArgumentException e) {",
+        "            System.out.println(\"Ditolak: \" + e.getMessage());",
+        "        }",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`catch` kosong",
+      "wrong": {
+        "code": [
+          "try { ... } catch (Exception e) { }"
+        ],
+        "note": "Error ditelan diam-diam sehingga sulit dilacak."
+      },
+      "right": {
+        "code": [
+          "try { ... } catch (NumberFormatException e) {",
+          "    System.out.println(\"Input tidak valid\");",
+          "}"
+        ],
+        "note": "Tangkap tipe yang spesifik dan beri tanggapan yang berguna."
+      },
+      "why": "Error yang tidak terlihat berubah menjadi bug yang misterius."
+    }
+  ],
+  "challenge": {
+    "prompt": "Ubah teks `\"abc\"` menjadi angka dengan `Integer.parseInt`. Jika gagal, cetak `Input tidak valid`.",
+    "hint": "Tangkap `NumberFormatException`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        String teks = \"abc\";",
+      "        // parse dengan try-catch",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        String teks = \"abc\";",
+      "        try {",
+      "            int n = Integer.parseInt(teks);",
+      "            System.out.println(n);",
+      "        } catch (NumberFormatException e) {",
+      "            System.out.println(\"Input tidak valid\");",
+      "        }",
+      "    }",
+      "}"
+    ],
+    "explanation": "`parseInt(\"abc\")` melempar `NumberFormatException`; blok `catch` menangkapnya sehingga program tidak berhenti."
+  },
+  "tips": [
+    "Urutkan blok <code>catch</code> dari exception yang paling spesifik ke yang paling umum. <code>catch (Exception e)</code> di paling atas akan membuat blok di bawahnya tidak pernah tercapai (compile error)."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Blok yang SELALU dijalankan, baik terjadi exception maupun tidak, adalah ...",
+      "options": [
+        "try",
+        "catch",
+        "finally",
+        "throw"
+      ],
+      "answerKey": "finally"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Kata kunci untuk melempar exception secara manual adalah ...",
+      "options": [
+        "throws",
+        "throw",
+        "raise",
+        "catch"
+      ],
+      "answerKey": "throw"
+    }
+  ]
+}

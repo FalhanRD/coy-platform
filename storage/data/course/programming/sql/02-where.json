@@ -1,0 +1,181 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "slug": "where",
+  "order": 2,
+  "title": "WHERE",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Klausa <code>WHERE</code> menyaring baris berdasarkan kondisi; hanya baris yang kondisinya benar yang ikut dalam hasil.</p>\n<table><tr><th>Operator</th><th>Fungsi</th><th>Contoh</th></tr>\n<tr><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td>perbandingan</td><td><code>ipk &gt;= 3.5</code></td></tr>\n<tr><td><code>AND</code>, <code>OR</code>, <code>NOT</code></td><td>menggabungkan kondisi</td><td><code>prodi = 'Informatika' AND ipk &gt; 3.7</code></td></tr>\n<tr><td><code>IN (...)</code></td><td>cocok dengan salah satu nilai</td><td><code>prodi IN ('Informatika', 'Teknik Elektro')</code></td></tr>\n<tr><td><code>BETWEEN a AND b</code></td><td>rentang (inklusif)</td><td><code>ipk BETWEEN 3.2 AND 3.7</code></td></tr>\n<tr><td><code>LIKE</code></td><td>pola teks: <code>%</code> = banyak karakter, <code>_</code> = satu karakter</td><td><code>nama LIKE 'S%'</code></td></tr>\n<tr><td><code>IS NULL</code>, <code>IS NOT NULL</code></td><td>nilai kosong</td><td><code>ipk IS NULL</code></td></tr></table>",
+    "analogy": "`WHERE` adalah **saringan teh**: hanya baris yang memenuhi syarat yang lolos ke hasil.",
+    "when": [
+      "Mengambil data yang memenuhi kriteria tertentu.",
+      "Mencari pola teks atau nilai kosong."
+    ]
+  },
+  "anatomy": {
+    "intro": "Operator pada `WHERE`:",
+    "head": [
+      "Operator",
+      "Contoh",
+      "Arti"
+    ],
+    "rows": [
+      [
+        "`= <> < > <= >=`",
+        "`ipk >= 3.5`",
+        "perbandingan"
+      ],
+      [
+        "`AND` / `OR` / `NOT`",
+        "`a AND b`",
+        "menggabung syarat"
+      ],
+      [
+        "`IN (...)`",
+        "`prodi IN ('A','B')`",
+        "salah satu dari daftar"
+      ],
+      [
+        "`BETWEEN a AND b`",
+        "`ipk BETWEEN 3 AND 4`",
+        "rentang inklusif"
+      ],
+      [
+        "`LIKE`",
+        "`nama LIKE 'S%'`",
+        "pola teks (`%` = sembarang)"
+      ],
+      [
+        "`IS NULL`",
+        "`ipk IS NULL`",
+        "nilai kosong"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Filter dengan perbandingan dan AND",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nama, ipk",
+        "FROM mahasiswa",
+        "WHERE ipk >= 3.5 AND prodi = 'Informatika'"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    },
+    {
+      "id": "ex2",
+      "title": "IN dan BETWEEN",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nama, prodi, ipk",
+        "FROM mahasiswa",
+        "WHERE prodi IN ('Informatika', 'Teknik Elektro')",
+        "  AND ipk BETWEEN 3.5 AND 3.8"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    },
+    {
+      "id": "ex3",
+      "title": "LIKE dan IS NULL",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nama",
+        "FROM mahasiswa",
+        "WHERE nama LIKE '%i'",
+        "   OR ipk IS NULL"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Membandingkan dengan `NULL` memakai `=`",
+      "wrong": {
+        "code": [
+          "SELECT * FROM mahasiswa WHERE ipk = NULL;"
+        ],
+        "note": "Selalu kosong: `NULL = NULL` bukan benar, melainkan *unknown*."
+      },
+      "right": {
+        "code": [
+          "SELECT * FROM mahasiswa WHERE ipk IS NULL;"
+        ],
+        "note": "Gunakan `IS NULL` atau `IS NOT NULL`."
+      },
+      "why": "`NULL` berarti nilai tidak diketahui sehingga tidak ada yang 'sama' dengannya."
+    }
+  ],
+  "challenge": {
+    "prompt": "Tampilkan `nama` dan `ipk` mahasiswa **Informatika** yang ber-IPK **≥ 3.8** (hanya `Sari 3.9`).",
+    "hint": "Gabungkan dua syarat dengan `AND`.",
+    "language": "sql",
+    "starter": [
+      "-- tulis query di sini",
+      ""
+    ],
+    "solution": [
+      "SELECT nama, ipk FROM mahasiswa WHERE prodi = 'Informatika' AND ipk >= 3.8;"
+    ],
+    "explanation": "Dari dua mahasiswa Informatika (Sari 3.9 dan Dewi 3.7), hanya Sari yang memenuhi ipk ≥ 3.8.",
+    "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+  },
+  "tips": [
+    "Nilai kosong (<code>NULL</code>) tidak bisa dibandingkan dengan <code>=</code>. <code>ipk = NULL</code> tidak pernah benar; gunakan <code>ipk IS NULL</code>. Teks di SQL memakai kutip tunggal: <code>'Sari'</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Klausa SQL yang dipakai untuk menyaring baris berdasarkan kondisi adalah ...",
+      "options": [
+        "ORDER BY",
+        "WHERE",
+        "GROUP BY",
+        "FROM"
+      ],
+      "answerKey": "WHERE"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Cara yang benar untuk mencari baris yang nilainya kosong adalah ...",
+      "options": [
+        "kolom = NULL",
+        "kolom == NULL",
+        "kolom IS NULL",
+        "kolom EMPTY"
+      ],
+      "answerKey": "kolom IS NULL"
+    },
+    {
+      "type": "code",
+      "prompt": "Tampilkan <b>nama</b> mahasiswa prodi <b>Informatika</b> yang <b>ipk-nya minimal 3.7</b>, diurutkan dari nama A ke Z.",
+      "instruction": "Tulis tepat satu perintah SELECT.",
+      "snippet": {
+        "lang": "SQL",
+        "code": "mahasiswa(nim, nama, prodi, ipk)\n\n1001 | Sari | Informatika | 3.9\n1002 | Budi | Sistem Informasi | 3.2\n1003 | Dewi | Informatika | 3.7\n1004 | Andi | Teknik Elektro | 3.5\n1005 | Rina | Sistem Informasi | NULL"
+      },
+      "languages": {
+        "sql": {
+          "label": "SQL",
+          "starter": "SELECT \nFROM mahasiswa\nWHERE \n"
+        }
+      },
+      "sqlSetup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);",
+      "tests": [
+        {
+          "test": "Hasil query",
+          "input": "",
+          "expected": "Dewi\nSari",
+          "pattern": "select\\s+nama\\s+from\\s+mahasiswa[\\s\\S]*where[\\s\\S]*informatika[\\s\\S]*ipk\\s*>=\\s*3\\.7"
+        }
+      ]
+    }
+  ],
+  "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+}

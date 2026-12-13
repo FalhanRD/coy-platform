@@ -1,0 +1,135 @@
+/* ==========================================================================
+   COY — halaman Settings (/settings) + modal crop foto profil
+   ========================================================================== */
+.st-page { max-width: 48rem; margin: 0 auto; padding: 1.5rem 0 2rem; }
+.st-back-row { margin-bottom: 1rem; }
+.st-back, .st-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 8px 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff;
+  font-size: 12.5px; font-weight: 700; color: #334155; text-decoration: none; cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.st-back svg { color: #059669; }
+.st-back:hover, .st-btn-ghost:hover { border-color: #6ee7b7; }
+.st-back:focus-visible, .st-btn:focus-visible, .st-nav-opt:focus-visible, .crop-box:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+.st-btn-ghost svg { color: #059669; }
+.st-btn-ghost:focus-within { outline: 2px solid #10b981; outline-offset: 2px; }
+.st-btn-text { border-color: transparent; background: transparent; font-weight: 600; color: #64748b; }
+.st-btn-text:hover { background: #fff1f2; color: #e11d48; }
+.st-btn-solid { background: #10b981; border-color: #10b981; color: #fff; }
+.st-btn-solid:hover { background: #059669; border-color: #059669; }
+.st-btn-muted { background: #f1f5f9; border-color: #f1f5f9; }
+.st-btn-muted:hover { background: #e2e8f0; }
+
+.st-card { padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; }
+.st-head { padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9; }
+.st-title { font-size: 21px; font-weight: 800; color: #0f172a; letter-spacing: -0.01em; }
+.st-sub { margin-top: 4px; font-size: 13px; color: #64748b; line-height: 1.55; }
+.st-section { padding: 1.25rem 0; }
+.st-section + .st-section { border-top: 1px solid #f1f5f9; }
+.st-h { margin-bottom: 12px; font-size: 14px; font-weight: 800; color: #047857; }
+.st-muted { font-size: 12px; color: #64748b; line-height: 1.5; }
+
+.st-profile-row { display: flex; align-items: center; gap: 16px; padding: 14px; background: #f8fafc; border: 1px solid #eef2f6; border-radius: 18px; }
+.st-profile-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.st-live-name { font-size: 16px; font-weight: 800; }
+.st-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.st-photo-actions .st-btn { padding: 6px 12px; }
+
+.st-field { margin-top: 16px; }
+.st-label { display: block; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; color: #334155; }
+.st-input-wrap { position: relative; display: flex; align-items: center; }
+.st-at { position: absolute; left: 14px; font-size: 14px; font-weight: 700; color: #94a3b8; pointer-events: none; }
+.st-input {
+  width: 100%; padding: 10px 14px 10px 32px;
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+  font-size: 14px; font-weight: 600; color: #0f172a;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.st-input::placeholder { color: #94a3b8; opacity: 0.75; }
+.st-input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12); }
+.st-input[aria-invalid="true"] { border-color: #f43f5e; }
+.st-hint { margin-top: 6px; font-size: 11.5px; color: #94a3b8; }
+.st-hint.is-error { color: #e11d48; }
+
+/* Tata letak navigasi (mobile) */
+.st-nav-grid { gap: 8px; margin-top: 12px; }
+.st-nav-opt {
+  display: flex; flex-direction: column; gap: 3px; padding: 8px; text-align: left;
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.st-nav-opt[aria-checked="true"] { border: 2px solid #10b981; padding: 7px; background: rgba(236, 253, 245, 0.5); }
+.st-nav-name { margin-top: 6px; font-size: 12.5px; font-weight: 800; color: #0f172a; }
+.st-nav-desc { font-size: 11px; line-height: 1.4; color: #64748b; }
+
+/* Ilustrasi wireframe mini (3 pilihan navigasi) */
+.st-wire { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; height: 76px; padding: 7px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; }
+.st-wire-flush { padding-bottom: 0; }
+.st-wire-top { display: flex; align-items: center; justify-content: space-between; }
+.st-wire-logo { width: 14px; height: 5px; border-radius: 99px; background: #10b981; }
+.st-wire-burger { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 14px; height: 12px; background: #1e293b; border-radius: 4px; }
+.st-wire-burger i { width: 7px; height: 1.5px; background: #fff; }
+.st-wire-lines { display: flex; flex-direction: column; gap: 4px; }
+.st-wire-lines i { height: 5px; width: 80%; border-radius: 99px; background: #cbd5e1; }
+.st-wire-lines i + i { width: 58%; background: #e2e8f0; }
+.st-wire-dock { display: flex; align-items: center; justify-content: space-around; height: 16px; padding: 0 4px; background: #fff; border: 1px solid #e2e8f0; border-radius: 99px; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08); }
+.st-wire-dock > i { width: 5px; height: 5px; border-radius: 99px; background: #94a3b8; }
+.st-wire-dock > b { width: 12px; height: 9px; border-radius: 99px; background: #e2e8f0; box-shadow: inset 1px 1px 2px rgba(100, 116, 139, 0.5); }
+.st-wire-orbbar { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; justify-items: center; height: 17px; margin: 0 -7px; padding: 0 4px; background: #fff; border-top: 1px solid #e2e8f0; }
+.st-wire-orbbar > i { width: 5px; height: 5px; border-radius: 99px; background: #94a3b8; }
+.st-wire-orbbar > s { width: 15px; height: 15px; margin-top: -9px; border: 2px solid #f1f5f9; border-radius: 99px; background: #10b981; text-decoration: none; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.5); }
+
+/* Switch (toggle) */
+.st-switch-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.st-hide-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.st-hide-row[hidden] { display: none; }
+.st-h-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.st-beta { padding: 2px 8px; background: #fef3c7; border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #92400e; }
+.st-switch { position: relative; flex-shrink: 0; width: 44px; height: 24px; margin-top: 2px; padding: 0; background: #cbd5e1; border: 0; border-radius: 999px; cursor: pointer; transition: background-color 0.2s ease; }
+.st-switch[aria-checked="true"] { background: #10b981; }
+.st-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 999px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); transition: transform 0.2s var(--spring); }
+.st-switch[aria-checked="true"] .st-knob { transform: translateX(20px); }
+.st-switch:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .st-switch, .st-knob { transition: none; } }
+
+.st-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 1rem; border-top: 1px solid #f1f5f9; }
+.st-actions .st-btn { padding: 10px 20px; }
+
+@media (min-width: 640px) {
+  .st-card { padding: 2rem; }
+  .st-title { font-size: 24px; }
+}
+
+/* ---------- Modal crop ---------- */
+.crop-modal { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, 0.6); }
+.crop-modal[hidden] { display: none; }
+.crop-card { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 22rem; padding: 20px; background: #fff; border-radius: 24px; box-shadow: 0 30px 60px -20px rgba(15, 23, 42, 0.5); animation: coyPop 0.22s var(--spring); }
+.crop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.crop-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+.crop-x { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; background: #f1f5f9; border: 0; border-radius: 999px; color: #475569; cursor: pointer; }
+.crop-x:hover { background: #e2e8f0; }
+.crop-box {
+  position: relative; width: 240px; height: 240px; margin: 0 auto; overflow: hidden;
+  background: #0f172a; border: 2px solid rgba(16, 185, 129, 0.7); border-radius: 24px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.crop-box.dragging { cursor: grabbing; }
+.crop-box img { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+/* Bingkai lingkaran: area di luar lingkaran digelapkan */
+.crop-shade { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 200px rgba(2, 6, 23, 0.5); pointer-events: none; }
+.crop-ring { position: absolute; inset: 0; border: 2px dashed rgba(255, 255, 255, 0.85); border-radius: 50%; pointer-events: none; }
+.crop-tip { position: absolute; left: 50%; bottom: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; transform: translateX(-50%); background: rgba(2, 6, 23, 0.72); border-radius: 999px; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, 0.92); white-space: nowrap; pointer-events: none; }
+.crop-tip svg { color: #34d399; }
+.crop-zoom { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 0 4px; }
+.crop-zoom-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #475569; }
+.crop-zoom-label svg { color: #059669; }
+.crop-zoom output { font-family: ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 700; color: #047857; }
+.crop-zoom input { grid-column: 1 / -1; width: 100%; accent-color: #10b981; cursor: pointer; }
+.crop-actions { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+.crop-actions .st-btn { flex: 1; padding: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crop-card { animation: none; }
+}
+@media (min-width: 768px) { .st-mobile-only { display: none; } }

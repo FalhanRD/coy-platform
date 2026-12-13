@@ -1,0 +1,174 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "slug": "group",
+  "order": 4,
+  "title": "GROUP BY & HAVING",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><code>GROUP BY</code> membagi baris menjadi kelompok berdasarkan nilai kolom, lalu fungsi agregat dihitung <b>per kelompok</b>. <code>HAVING</code> menyaring kelompok setelah dihitung.</p>\n<table><tr><th>Klausa</th><th>Menyaring</th><th>Dijalankan</th></tr>\n<tr><td><code>WHERE</code></td><td>baris individual</td><td>sebelum pengelompokan</td></tr>\n<tr><td><code>HAVING</code></td><td>kelompok (boleh memakai agregat)</td><td>sesudah pengelompokan</td></tr></table>",
+    "analogy": "`GROUP BY` seperti **memilah cucian per warna**, lalu `HAVING` memutuskan tumpukan mana yang layak dicuci (berdasarkan isi tumpukannya).",
+    "when": [
+      "Rekap per kategori (per prodi, per bulan).",
+      "Menyaring kelompok berdasarkan hasil agregat."
+    ]
+  },
+  "anatomy": {
+    "intro": "`WHERE` dibanding `HAVING`:",
+    "head": [
+      "",
+      "`WHERE`",
+      "`HAVING`"
+    ],
+    "rows": [
+      [
+        "Menyaring",
+        "baris",
+        "kelompok"
+      ],
+      [
+        "Dijalankan",
+        "sebelum `GROUP BY`",
+        "setelah `GROUP BY`"
+      ],
+      [
+        "Boleh memakai agregat?",
+        "tidak",
+        "ya"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Rata-rata skor per mata kuliah",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT mk,",
+        "       COUNT(*) AS peserta,",
+        "       ROUND(AVG(skor), 1) AS rata",
+        "FROM nilai",
+        "GROUP BY mk",
+        "ORDER BY mk"
+      ],
+      "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    },
+    {
+      "id": "ex2",
+      "title": "HAVING menyaring kelompok",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT nim, COUNT(*) AS jumlah_mk, SUM(skor) AS total",
+        "FROM nilai",
+        "GROUP BY nim",
+        "HAVING COUNT(*) >= 2",
+        "ORDER BY total DESC"
+      ],
+      "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    },
+    {
+      "id": "ex3",
+      "title": "Statistik per prodi",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT prodi, COUNT(*) AS jumlah, ROUND(AVG(ipk), 2) AS rata_ipk",
+        "FROM mahasiswa",
+        "GROUP BY prodi",
+        "ORDER BY jumlah DESC, prodi"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Memakai `WHERE` untuk syarat agregat",
+      "wrong": {
+        "code": [
+          "SELECT mk, COUNT(*) FROM nilai",
+          "WHERE COUNT(*) >= 4",
+          "GROUP BY mk;"
+        ],
+        "note": "Error: agregat tidak boleh di `WHERE`."
+      },
+      "right": {
+        "code": [
+          "SELECT mk, COUNT(*) FROM nilai",
+          "GROUP BY mk",
+          "HAVING COUNT(*) >= 4;"
+        ],
+        "note": "Pindahkan syarat agregat ke `HAVING`."
+      },
+      "why": "`WHERE` bekerja sebelum pengelompokan, saat agregat belum dihitung."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dari `nilai`, tampilkan mata kuliah (`mk`) yang punya **minimal 4 nilai** beserta jumlahnya (alias `jml`): hanya `Algo 4`.",
+    "hint": "`GROUP BY mk HAVING COUNT(*) >= 4`",
+    "language": "sql",
+    "starter": [
+      "-- tulis query di sini",
+      ""
+    ],
+    "solution": [
+      "SELECT mk, COUNT(*) AS jml FROM nilai GROUP BY mk HAVING COUNT(*) >= 4;"
+    ],
+    "explanation": "Algo punya 4 nilai (85, 75, 95, 60), sedangkan Basdat hanya 3 sehingga tersaring oleh `HAVING`.",
+    "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+  },
+  "tips": [
+    "Setiap kolom di <code>SELECT</code> yang bukan fungsi agregat harus ada di <code>GROUP BY</code>. Pakai <code>HAVING</code> untuk syarat yang memuat agregat (<code>HAVING COUNT(*) &gt;= 2</code>), dan <code>WHERE</code> untuk syarat biasa."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Klausa untuk menyaring <b>kelompok</b> hasil GROUP BY adalah ...",
+      "options": [
+        "WHERE",
+        "HAVING",
+        "FILTER",
+        "LIMIT"
+      ],
+      "answerKey": "HAVING"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Manakah yang dijalankan <b>lebih dulu</b>?",
+      "options": [
+        "HAVING",
+        "GROUP BY",
+        "WHERE",
+        "ORDER BY"
+      ],
+      "answerKey": "WHERE"
+    },
+    {
+      "type": "code",
+      "prompt": "Dari tabel <code>mahasiswa</code>, tampilkan <b>prodi</b> dan <b>jumlah mahasiswanya</b> (kolom kedua), diurutkan dari jumlah terbanyak; jika sama, urutkan prodi A ke Z.",
+      "instruction": "Tulis tepat satu perintah SELECT.",
+      "snippet": {
+        "lang": "SQL",
+        "code": "mahasiswa(nim, nama, prodi, ipk)\n\n1001 | Sari | Informatika | 3.9\n1002 | Budi | Sistem Informasi | 3.2\n1003 | Dewi | Informatika | 3.7\n1004 | Andi | Teknik Elektro | 3.5\n1005 | Rina | Sistem Informasi | NULL"
+      },
+      "languages": {
+        "sql": {
+          "label": "SQL",
+          "starter": "SELECT \nFROM mahasiswa\nGROUP BY \n"
+        }
+      },
+      "sqlSetup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);",
+      "tests": [
+        {
+          "test": "Hasil query",
+          "input": "",
+          "expected": "Informatika | 2\nSistem Informasi | 2\nTeknik Elektro | 1",
+          "pattern": "select\\s+prodi\\s*,\\s*count\\s*\\(\\s*\\*\\s*\\)\\s+from\\s+mahasiswa[\\s\\S]*group\\s+by\\s+prodi[\\s\\S]*order\\s+by"
+        }
+      ]
+    }
+  ],
+  "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+}

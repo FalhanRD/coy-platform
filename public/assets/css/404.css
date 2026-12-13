@@ -1,0 +1,172 @@
+/* COY Polished Precision 404 (Variant 5C Butter-Smooth) */
+.coy-404-wrap {
+  position: relative;
+  min-height: calc(100vh - 128px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.5rem;
+  overflow: hidden;
+  background-color: #F8FAFC;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+.coy-404-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 48%, #000 35%, transparent 100%);
+}
+.coy-404-content {
+  position: relative;
+  z-index: 1;
+  max-width: 490px;
+  width: 100%;
+  text-align: center;
+}
+.coy-404-emblem {
+  display: inline-flex;
+  justify-content: center;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+/* Outer Layer: Balanced 3.1s Continuous Wave */
+.coy-float-top,
+.coy-float-spine,
+.coy-float-bot,
+.coy-float-gem {
+  will-change: transform;
+}
+.coy-float-top   { animation: coyWaveTop 3.1s ease-in-out infinite; }
+.coy-float-spine { animation: coyWaveSpine 3.1s ease-in-out infinite; }
+.coy-float-bot   { animation: coyWaveBot 3.1s ease-in-out infinite; }
+.coy-float-gem   { animation: coyWaveGem 3.1s ease-in-out infinite; }
+
+@keyframes coyWaveTop {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(1.5px, -5px); }
+}
+@keyframes coyWaveSpine {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(-2px, -1.5px); }
+}
+@keyframes coyWaveBot {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(1.5px, 5px); }
+}
+@keyframes coyWaveGem {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(6px, -4.5px); }
+}
+
+/* Inner Layer: Smooth Magnetic Spring Snap on Hover */
+.coy-snap-top,
+.coy-snap-spine,
+.coy-snap-bot,
+.coy-snap-gem {
+  will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.coy-snap-top   { transform: translate(0, -8px); }
+.coy-snap-spine { transform: translate(0, 0); }
+.coy-snap-bot   { transform: translate(0, 8px); }
+.coy-snap-gem   { transform: translate(31px, -12px); }
+
+.coy-404-emblem:hover .coy-snap-top,
+.coy-404-emblem:hover .coy-snap-spine,
+.coy-404-emblem:hover .coy-snap-bot,
+.coy-404-emblem:hover .coy-snap-gem {
+  transform: translate(0, 0);
+}
+
+.coy-404-slot {
+  animation: coyPulseSlot 3.1s ease-in-out infinite;
+  transition: opacity 0.4s ease;
+}
+.coy-404-emblem:hover .coy-404-slot {
+  opacity: 0.18;
+}
+@keyframes coyPulseSlot {
+  0%, 100% { opacity: 0.88; }
+  50%      { opacity: 0.42; }
+}
+
+.coy-404-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #E2E8F0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #C51E78;
+  margin-bottom: 1.25rem;
+}
+.coy-404-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #C51E78;
+  animation: coyDotPulse 2s ease-in-out infinite;
+}
+@keyframes coyDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.42; transform: scale(0.84); }
+}
+
+.coy-404-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #0F172A;
+}
+.coy-404-desc {
+  margin: 0.75rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #475569;
+}
+.coy-404-desc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #C51E78;
+  background: rgba(197, 30, 120, 0.08);
+  border: 1px solid rgba(197, 30, 120, 0.2);
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+}
+.coy-404-actions {
+  margin-top: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.coy-404-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: #1B8674;
+  color: #FFFFFF;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.coy-404-btn-primary:hover {
+  background: #0F6358;
+  transform: translateY(-1px);
+}

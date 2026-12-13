@@ -1,0 +1,158 @@
+{
+  "schema": 2,
+  "course": "discrete",
+  "slug": "math-induction",
+  "order": 9,
+  "title": "Induksi Matematika",
+  "category": "Pembuktian & Rekurens",
+  "level": "Menengah",
+  "lab": "combinatorics",
+  "concept": {
+    "summary": "Metode pembuktian pernyataan P(n) untuk semua bilangan bulat n ≥ n₀ melalui langkah basis dan langkah induktif.",
+    "analogy": "Seperti efek domino: pastikan domino pertama jatuh (Basis), lalu buktikan bahwa jika domino ke-k jatuh, domino ke-(k+1) pasti ikut terdorong jatuh. Keduanya wajib; salah satu saja tidak cukup.",
+    "objectives": [
+      "Menuliskan bukti induksi lengkap: basis, hipotesis, langkah induktif, kesimpulan.",
+      "Membuktikan rumus jumlah, ketaksamaan, dan keterbagian.",
+      "Mengenali kesalahan umum seperti basis hilang atau memakai P(k+1) sebagai asumsi."
+    ],
+    "blocks": [
+      {
+        "title": "Prinsip induksi sederhana",
+        "text": "Untuk membuktikan ∀n ≥ n₀ P(n):",
+        "items": [
+          "**Basis**: tunjukkan P(n₀) benar.",
+          "**Hipotesis induksi**: asumsikan P(k) benar untuk suatu k ≥ n₀ sembarang.",
+          "**Langkah induktif**: dengan P(k), buktikan P(k + 1).",
+          "**Kesimpulan**: P(n) benar untuk semua n ≥ n₀."
+        ]
+      },
+      {
+        "title": "Induksi kuat",
+        "text": "Pada langkah induktif, asumsikan P(n₀), P(n₀+1), ..., P(k) semuanya benar, lalu buktikan P(k + 1). Berguna bila P(k + 1) bergantung pada beberapa kasus sebelumnya (misalnya Fibonacci atau pemfaktoran prima)."
+      },
+      {
+        "title": "Mengapa basis wajib?",
+        "text": "Perhatikan P(n): n = n + 1. Langkah induktifnya 'valid': bila k = k + 1 maka menambah 1 di kedua ruas memberi k + 1 = k + 2. Tetapi basis P(1): 1 = 2 jelas salah, dan klaimnya memang salah untuk semua n. Langkah induktif tanpa basis yang benar tidak membuktikan apa-apa."
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Kerangka bukti induksi:",
+    "blocks": [
+      {
+        "title": "Ringkasan",
+        "head": [
+          "Langkah",
+          "Isi",
+          "Yang ditulis"
+        ],
+        "rows": [
+          [
+            "Basis",
+            "P(n₀) benar",
+            "hitung ruas kiri dan kanan untuk n = n₀"
+          ],
+          [
+            "Hipotesis induksi",
+            "asumsikan P(k)",
+            "tulis rumus dengan variabel k"
+          ],
+          [
+            "Langkah induktif",
+            "buktikan P(k + 1)",
+            "pakai hipotesis, lalu aljabar sampai bentuk (k + 1)"
+          ],
+          [
+            "Kesimpulan",
+            "P(n) benar untuk semua n ≥ n₀",
+            "sebut prinsip induksi matematika"
+          ]
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Jumlah n bilangan asli pertama",
+      "problem": "Buktikan 1 + 2 + ... + n = n(n + 1)/2 untuk semua n ≥ 1.",
+      "steps": [
+        "Basis (n = 1): ruas kiri 1, ruas kanan 1 · 2 / 2 = 1. Benar.",
+        "Hipotesis: 1 + 2 + ... + k = k(k + 1)/2 untuk suatu k ≥ 1.",
+        "Langkah: 1 + ... + k + (k + 1) = k(k + 1)/2 + (k + 1) = (k + 1)(k + 2)/2, yaitu bentuk P(k + 1)."
+      ],
+      "answer": "Terbukti untuk semua n ≥ 1."
+    },
+    {
+      "title": "Ketaksamaan 2ⁿ > n",
+      "problem": "Buktikan 2ⁿ > n untuk semua bilangan bulat n ≥ 0.",
+      "steps": [
+        "Basis (n = 0): 2⁰ = 1 > 0. Benar.",
+        "Hipotesis: 2ᵏ > k, sehingga 2ᵏ ≥ k + 1 (bilangan bulat).",
+        "Langkah: 2ᵏ⁺¹ = 2 · 2ᵏ ≥ 2(k + 1) = 2k + 2 > k + 1."
+      ],
+      "answer": "Terbukti: 2ᵏ⁺¹ > k + 1."
+    },
+    {
+      "title": "Jumlah bilangan ganjil",
+      "problem": "Buktikan 1 + 3 + 5 + ... + (2n − 1) = n².",
+      "steps": [
+        "Basis (n = 1): 1 = 1².",
+        "Hipotesis: 1 + 3 + ... + (2k − 1) = k².",
+        "Langkah: k² + (2k + 1) = (k + 1)²."
+      ],
+      "answer": "Terbukti."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Memakai P(k + 1) sebagai asumsi",
+      "wrong": "Asumsikan P(k + 1), lalu tunjukkan P(k + 1).",
+      "right": "Asumsikan P(k), lalu turunkan P(k + 1).",
+      "why": "Memakai hal yang hendak dibuktikan adalah penalaran melingkar."
+    },
+    {
+      "title": "Hanya membuktikan langkah induktif",
+      "wrong": "Langkah induktif valid, jadi klaim terbukti.",
+      "right": "Basis juga wajib. Contoh: 'n = n + 1' punya langkah induktif valid tetapi basisnya salah.",
+      "why": "Tanpa domino pertama yang jatuh, rantai domino tidak bergerak."
+    }
+  ],
+  "challenge": {
+    "prompt": "Buktikan dengan induksi: 1² + 2² + ... + n² = n(n + 1)(2n + 1) / 6 untuk n ≥ 1.",
+    "hint": "Tambahkan (k + 1)² ke kedua ruas hipotesis dan faktorkan (k + 1).",
+    "steps": [
+      "Basis n = 1: ruas kiri 1; ruas kanan 1·2·3/6 = 1.",
+      "Hipotesis: 1² + ... + k² = k(k + 1)(2k + 1)/6.",
+      "Langkah: tambah (k + 1)²: k(k + 1)(2k + 1)/6 + (k + 1)² = (k + 1)[k(2k + 1) + 6(k + 1)]/6.",
+      "k(2k + 1) + 6(k + 1) = 2k² + 7k + 6 = (k + 2)(2k + 3), sehingga hasilnya (k + 1)(k + 2)(2k + 3)/6, yaitu P(k + 1)."
+    ],
+    "answer": "Terbukti untuk semua n ≥ 1 berdasarkan prinsip induksi matematika."
+  },
+  "labTip": "Di Lab 5 panel kanan, pilih 'Induksi Deret' dan tekan Langkah Berikutnya: tiga langkah pertama menunjukkan struktur bukti, sisanya memverifikasi nilainya secara numerik untuk n = 1, 2, 3, ...",
+  "preset": {
+    "lab": "combinatorics",
+    "recurrence": "inductionSum"
+  },
+  "quiz": [
+    {
+      "q": "Dua tahapan wajib dalam pembuktian induksi matematika adalah...",
+      "options": [
+        "Basis Induksi & Langkah Induktif",
+        "Kontraposisi & Kontradiksi",
+        "Permutasi & Kombinasi"
+      ],
+      "answer": 0,
+      "explain": "Basis memastikan domino pertama jatuh; langkah induktif memastikan jatuhnya satu domino mendorong berikutnya."
+    },
+    {
+      "q": "Pada langkah induktif, apa yang diasumsikan benar?",
+      "options": [
+        "P(k) untuk suatu k ≥ n₀ sembarang",
+        "P(k + 1) untuk semua k",
+        "P(n) untuk semua n"
+      ],
+      "answer": 0,
+      "explain": "Anda mengasumsikan P(k) lalu membuktikan P(k + 1). Mengasumsikan P(k + 1) berarti memakai hal yang hendak dibuktikan."
+    }
+  ]
+}

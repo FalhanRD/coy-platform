@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "python",
+  "title": "Materi Python",
+  "description": "Bahasa dengan sintaks ringkas yang ramah pemula: variabel, percabangan dan perulangan, list dan dictionary, fungsi, serta penanganan error.",
+  "modules": [
+    {
+      "slug": "syntax",
+      "title": "Sintaks Dasar",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "01-syntax.json",
+      "order": 1
+    },
+    {
+      "slug": "flow",
+      "title": "Percabangan & Perulangan",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "02-flow.json",
+      "order": 2
+    },
+    {
+      "slug": "collection",
+      "title": "List & Dictionary",
+      "level": "Dasar",
+      "group": "Dasar",
+      "file": "03-collection.json",
+      "order": 3
+    },
+    {
+      "slug": "func",
+      "title": "Fungsi",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "04-func.json",
+      "order": 4
+    },
+    {
+      "slug": "error",
+      "title": "Error Handling",
+      "level": "Menengah",
+      "group": "Menengah",
+      "file": "05-error.json",
+      "order": 5
+    }
+  ]
+}

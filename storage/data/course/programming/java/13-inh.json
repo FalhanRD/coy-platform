@@ -1,0 +1,194 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "inh",
+  "order": 13,
+  "title": "Inheritance (Pewarisan)",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Inheritance</b> memungkinkan sebuah class (<i>subclass</i>) mewarisi field dan method dari class lain (<i>superclass</i>) dengan kata kunci <code>extends</code>. Subclass dapat mengubah perilaku lewat <b>overriding</b> (<code>@Override</code>) dan memanggil constructor induk dengan <code>super(...)</code>.</p>",
+    "analogy": "Pewarisan seperti **anak yang mewarisi sifat orang tua**, lalu menambah atau mengubah sifat sendiri. Kucing *adalah-sebuah* Hewan, jadi otomatis punya nama dan bisa bersuara.",
+    "when": [
+      "Beberapa class berbagi data dan perilaku yang sama.",
+      "Hubungan 'adalah-sebuah' (is-a) jelas, misalnya Mahasiswa adalah Orang."
+    ]
+  },
+  "anatomy": {
+    "intro": "Kata kunci pewarisan:",
+    "head": [
+      "Kata kunci",
+      "Fungsi"
+    ],
+    "rows": [
+      [
+        "`extends`",
+        "membuat class turunan dari class induk"
+      ],
+      [
+        "`super(...)`",
+        "memanggil constructor class induk"
+      ],
+      [
+        "`@Override`",
+        "menandai method yang menimpa method induk"
+      ],
+      [
+        "`protected`",
+        "bisa diakses class turunan"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "extends, super, dan override",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static class Hewan {",
+        "        String nama;",
+        "        Hewan(String nama) { this.nama = nama; }",
+        "        void suara() { System.out.println(nama + \" bersuara\"); }",
+        "    }",
+        "",
+        "    static class Kucing extends Hewan {",
+        "        Kucing(String nama) { super(nama); }",
+        "",
+        "        @Override",
+        "        void suara() { System.out.println(nama + \" mengeong\"); }",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        Hewan h = new Hewan(\"Hewan\");",
+        "        Hewan k = new Kucing(\"Mimi\");",
+        "        h.suara();",
+        "        k.suara();",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Memanggil super dan memeriksa jen…",
+      "caption": "<h3>super.method() dan instanceof</h3>\n<p><code>super.namaMethod()</code> memanggil versi milik superclass dari dalam subclass. Operator <code>instanceof</code> memeriksa apakah sebuah object termasuk jenis tertentu sebelum dilakukan casting.</p>",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    static class Kendaraan {",
+        "        void info() { System.out.println(\"Kendaraan umum\"); }",
+        "    }",
+        "",
+        "    static class Mobil extends Kendaraan {",
+        "        @Override",
+        "        void info() {",
+        "            super.info();",
+        "            System.out.println(\"Khusus: roda empat\");",
+        "        }",
+        "    }",
+        "",
+        "    public static void main(String[] args) {",
+        "        Kendaraan k = new Mobil();",
+        "        k.info();",
+        "        System.out.println(k instanceof Mobil);",
+        "        System.out.println(k instanceof Kendaraan);",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Lupa memanggil constructor induk",
+      "wrong": {
+        "code": [
+          "class Kucing extends Hewan {",
+          "    Kucing(String nama) { }",
+          "}"
+        ],
+        "note": "Jika `Hewan` hanya punya constructor `Hewan(String)`, ini compile error."
+      },
+      "right": {
+        "code": [
+          "class Kucing extends Hewan {",
+          "    Kucing(String nama) { super(nama); }",
+          "}"
+        ],
+        "note": "Panggil `super(...)` di baris pertama constructor turunan."
+      },
+      "why": "Objek induk harus dibangun lebih dulu sebelum bagian turunan."
+    }
+  ],
+  "challenge": {
+    "prompt": "`Kucing` mewarisi `Hewan` dan meng-*override* `suara()`. Hasil akhir harus mencetak `Tom: meong`.",
+    "hint": "Tambahkan `@Override` dan ubah isi method `suara()`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    static class Hewan {",
+      "        String nama;",
+      "        Hewan(String nama) { this.nama = nama; }",
+      "        void suara() { System.out.println(nama + \": ...\"); }",
+      "    }",
+      "",
+      "    static class Kucing extends Hewan {",
+      "        Kucing(String nama) { super(nama); }",
+      "        // override suara()",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        new Kucing(\"Tom\").suara();",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    static class Hewan {",
+      "        String nama;",
+      "        Hewan(String nama) { this.nama = nama; }",
+      "        void suara() { System.out.println(nama + \": ...\"); }",
+      "    }",
+      "",
+      "    static class Kucing extends Hewan {",
+      "        Kucing(String nama) { super(nama); }",
+      "",
+      "        @Override",
+      "        void suara() { System.out.println(nama + \": meong\"); }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        new Kucing(\"Tom\").suara();",
+      "    }",
+      "}"
+    ],
+    "explanation": "Method `suara()` di `Kucing` menimpa versi induk, sehingga objek `Kucing` memakai perilakunya sendiri."
+  },
+  "tips": [
+    "Java hanya mendukung pewarisan <b>satu</b> superclass untuk class (gunakan <code>interface</code> untuk kemampuan tambahan)."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Kata kunci untuk membuat sebuah class mewarisi class lain adalah ...",
+      "options": [
+        "implements",
+        "extends",
+        "inherits",
+        "super"
+      ],
+      "answerKey": "extends"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Cara memanggil constructor superclass dari constructor subclass adalah ...",
+      "options": [
+        "base(...)",
+        "parent(...)",
+        "super(...)",
+        "this.super(...)"
+      ],
+      "answerKey": "super(...)"
+    }
+  ]
+}

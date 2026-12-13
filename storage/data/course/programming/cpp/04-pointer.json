@@ -1,0 +1,235 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "cpp",
+  "slug": "pointer",
+  "order": 4,
+  "title": "Pointer",
+  "level": "Menengah",
+  "concept": {
+    "summary": "<p><b>Pointer</b> adalah variabel yang menyimpan <i>alamat memori</i> variabel lain. Dua operator utama: <code>&amp;x</code> (alamat dari x) dan <code>*p</code> (isi yang ditunjuk p, disebut <i>dereference</i>).</p>\n<table><tr><th>Sintaks</th><th>Arti</th></tr>\n<tr><td><code>int *p = &amp;x;</code></td><td>p menyimpan alamat x</td></tr>\n<tr><td><code>*p = 10;</code></td><td>mengubah x lewat p</td></tr>\n<tr><td><code>int *q = nullptr;</code></td><td>pointer yang belum menunjuk apa pun</td></tr>\n<tr><td><code>p + 1</code></td><td>pindah ke elemen berikutnya (aritmetika pointer)</td></tr></table>",
+    "analogy": "Pointer adalah **alamat rumah** yang tertulis di secarik kertas: kertas itu bukan rumahnya, tetapi dari alamat itu kamu bisa mendatangi (dereference) rumah yang sebenarnya.",
+    "when": [
+      "Mengubah variabel milik fungsi lain.",
+      "Membuat data dinamis dengan `new` dan `delete`."
+    ]
+  },
+  "anatomy": {
+    "intro": "Tiga simbol pointer:",
+    "head": [
+      "Simbol",
+      "Arti",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "`&x`",
+        "alamat variabel x",
+        "`int* p = &x;`"
+      ],
+      [
+        "`*p`",
+        "nilai di alamat p (dereference)",
+        "`*p = 10;`"
+      ],
+      [
+        "`p->nama`",
+        "akses anggota lewat pointer",
+        "`mhs->umur`"
+      ],
+      [
+        "`nullptr`",
+        "pointer yang tidak menunjuk apa pun",
+        "`int* p = nullptr;`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Dasar pointer: alamat dan derefer…",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int x = 5;",
+        "    int *p = &x;",
+        "",
+        "    cout << \"x = \" << x << endl;",
+        "    cout << \"*p = \" << *p << endl;",
+        "",
+        "    *p = 42;",
+        "    cout << \"x sekarang = \" << x << endl;",
+        "    cout << \"p menunjuk x? \" << (p == &x) << endl;",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Aritmetika pointer pada array",
+      "caption": "<h3>Pointer dan Array</h3>\n<p>Nama array berperilaku seperti pointer ke elemen pertamanya, sehingga <code>a[i]</code> sama dengan <code>*(a + i)</code>.</p>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int a[4] = {10, 20, 30, 40};",
+        "    int *p = a;",
+        "    for (int i = 0; i < 4; i++) {",
+        "        cout << *(p + i) << \" \";",
+        "    }",
+        "    cout << endl;",
+        "    p += 2;",
+        "    cout << \"Setelah p += 2: \" << *p << endl;",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Tukar nilai lewat pointer dan new…",
+      "caption": "<h3>Pointer sebagai Parameter dan Memori Dinamis</h3>\n<p>Mengirim pointer ke fungsi memungkinkan fungsi mengubah variabel pemanggil. <code>new</code> membuat variabel di <i>heap</i> dan <code>delete</code> melepaskannya, setiap <code>new</code> harus punya pasangan <code>delete</code>.</p>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "void tukar(int *a, int *b) {",
+        "    int tmp = *a;",
+        "    *a = *b;",
+        "    *b = tmp;",
+        "}",
+        "",
+        "int main() {",
+        "    int p = 3, q = 8;",
+        "    tukar(&p, &q);",
+        "    cout << p << \" \" << q << endl;",
+        "",
+        "    int *dinamis = new int(99);",
+        "    cout << *dinamis << endl;",
+        "    delete dinamis;",
+        "    return 0;",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Pointer belum diinisialisasi atau sudah dihapus",
+      "wrong": {
+        "code": [
+          "int* p;",
+          "*p = 5;"
+        ],
+        "note": "*Undefined behavior*: `p` menunjuk alamat acak."
+      },
+      "right": {
+        "code": [
+          "int x = 0;",
+          "int* p = &x;",
+          "*p = 5;"
+        ],
+        "note": "Arahkan pointer ke variabel valid atau `nullptr` dan cek sebelum dipakai."
+      },
+      "why": "Dereference pointer liar dapat merusak memori program."
+    }
+  ],
+  "challenge": {
+    "prompt": "Tulis fungsi `tukar(int* a, int* b)` yang menukar dua nilai. Dengan `x = 3` dan `y = 5`, cetak `5 3`.",
+    "hint": "Simpan `*a` ke variabel sementara.",
+    "language": "cpp",
+    "starter": [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "// tulis fungsi tukar di sini",
+      "",
+      "int main() {",
+      "    int x = 3, y = 5;",
+      "    tukar(&x, &y);",
+      "    cout << x << \" \" << y << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "solution": [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "void tukar(int* a, int* b) {",
+      "    int temp = *a;",
+      "    *a = *b;",
+      "    *b = temp;",
+      "}",
+      "",
+      "int main() {",
+      "    int x = 3, y = 5;",
+      "    tukar(&x, &y);",
+      "    cout << x << \" \" << y << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "explanation": "Fungsi menerima alamat, sehingga perubahan lewat `*a` dan `*b` memengaruhi variabel asli di `main`."
+  },
+  "tips": [
+    "Jangan mengakses pointer yang <code>nullptr</code>, sudah di-<code>delete</code>, atau tidak diinisialisasi: hasilnya crash atau data acak. Di C++ modern, <code>unique_ptr</code> dan <code>vector</code> mengurus memori secara otomatis."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Operator yang mengambil <b>alamat</b> sebuah variabel adalah ...",
+      "options": [
+        "*",
+        "&",
+        "@",
+        "#"
+      ],
+      "answerKey": "&"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Jika <code>int *p = &amp;x;</code>, ekspresi <code>*p</code> bernilai ...",
+      "options": [
+        "alamat x",
+        "alamat p",
+        "nilai x",
+        "0"
+      ],
+      "answerKey": "nilai x"
+    },
+    {
+      "type": "code",
+      "prompt": "Lengkapi fungsi <code>void naikkan(int *p)</code> yang <b>menambah 10</b> pada nilai yang ditunjuk <code>p</code>. Program membaca <code>x</code>, memanggil fungsi itu, lalu mencetak x.",
+      "languages": {
+        "cpp": {
+          "label": "C++",
+          "starter": "#include <iostream>\nusing namespace std;\n\nvoid naikkan(int *p) {\n    // tambah 10 pada nilai yang ditunjuk p\n}\n\nint main() {\n    int x;\n    cin >> x;\n    naikkan(&x);\n    cout << x << endl;\n    return 0;\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "x = 5",
+          "input": "5",
+          "expected": "15",
+          "pattern": "\\*"
+        },
+        {
+          "test": "x = -10",
+          "input": "-10",
+          "expected": "0",
+          "pattern": "\\*"
+        },
+        {
+          "test": "x = 0",
+          "input": "0",
+          "expected": "10",
+          "pattern": "\\*"
+        }
+      ]
+    }
+  ]
+}

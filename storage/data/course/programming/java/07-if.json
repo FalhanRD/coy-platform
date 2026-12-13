@@ -1,0 +1,205 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "if",
+  "order": 7,
+  "title": "Percabangan: if & switch",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p><code>if / else if / else</code> memilih blok kode berdasarkan kondisi <code>boolean</code>. <code>switch</code> cocok untuk membandingkan satu nilai dengan banyak kemungkinan; jangan lupa <code>break</code> agar eksekusi tidak <i>jatuh</i> ke case berikutnya.</p>",
+    "analogy": "Percabangan seperti **persimpangan jalan** dengan rambu: program memeriksa kondisi lalu memilih satu jalur untuk diikuti.",
+    "when": [
+      "Menentukan grade, diskon, atau hak akses berdasarkan nilai.",
+      "Memvalidasi input sebelum diproses."
+    ]
+  },
+  "anatomy": {
+    "intro": "Bentuk percabangan di Java:",
+    "head": [
+      "Bentuk",
+      "Kapan dipakai"
+    ],
+    "rows": [
+      [
+        "`if`",
+        "satu syarat, boleh tanpa `else`"
+      ],
+      [
+        "`if / else if / else`",
+        "beberapa syarat berurutan; hanya satu cabang yang jalan"
+      ],
+      [
+        "`switch`",
+        "membandingkan satu nilai dengan banyak pilihan tetap"
+      ],
+      [
+        "`kondisi ? a : b`",
+        "memilih satu dari dua nilai dalam satu ekspresi"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Konversi nilai ke grade",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "import java.util.Scanner;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Scanner sc = new Scanner(System.in);",
+        "        int nilai = sc.nextInt();",
+        "        if (nilai >= 85) {",
+        "            System.out.println(\"A\");",
+        "        } else if (nilai >= 70) {",
+        "            System.out.println(\"B\");",
+        "        } else if (nilai >= 55) {",
+        "            System.out.println(\"C\");",
+        "        } else {",
+        "            System.out.println(\"D\");",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "stdin": "78"
+    },
+    {
+      "id": "ex2",
+      "title": "Pernyataan switch",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int hari = 3;",
+        "        switch (hari) {",
+        "            case 1:",
+        "                System.out.println(\"Senin\");",
+        "                break;",
+        "            case 2:",
+        "                System.out.println(\"Selasa\");",
+        "                break;",
+        "            case 3:",
+        "                System.out.println(\"Rabu\");",
+        "                break;",
+        "            default:",
+        "                System.out.println(\"Hari lain\");",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Menentukan tahun kabisat",
+      "caption": "<h3>Kondisi Majemuk dan Operator Ternary</h3>\n<p>Gabungkan beberapa syarat dengan <code>&amp;&amp;</code> (dan) serta <code>||</code> (atau). Untuk dua pilihan sederhana, operator ternary <code>kondisi ? a : b</code> lebih ringkas daripada <code>if-else</code>.</p>",
+      "language": "java",
+      "code": [
+        "import java.util.Scanner;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        Scanner sc = new Scanner(System.in);",
+        "        int tahun = sc.nextInt();",
+        "        boolean kabisat = (tahun % 4 == 0 && tahun % 100 != 0) || tahun % 400 == 0;",
+        "        System.out.println(tahun + (kabisat ? \" adalah tahun kabisat\" : \" bukan tahun kabisat\"));",
+        "    }",
+        "}"
+      ],
+      "stdin": "2024"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Titik koma setelah `if`",
+      "wrong": {
+        "code": [
+          "if (x > 5);",
+          "    System.out.println(\"besar\");"
+        ],
+        "note": "`;` menjadikan `if` kosong sehingga pesan selalu tercetak."
+      },
+      "right": {
+        "code": [
+          "if (x > 5)",
+          "    System.out.println(\"besar\");"
+        ],
+        "note": "Jangan beri `;` tepat setelah kurung kondisi."
+      },
+      "why": "Titik koma dianggap sebagai pernyataan kosong yang menjadi isi `if`."
+    },
+    {
+      "title": "`switch` tanpa `break`",
+      "wrong": {
+        "code": [
+          "case 1: System.out.println(\"Senin\");",
+          "case 2: System.out.println(\"Selasa\");"
+        ],
+        "note": "Setelah cocok, eksekusi terus jatuh ke `case` berikutnya (*fall-through*)."
+      },
+      "right": {
+        "code": [
+          "case 1: System.out.println(\"Senin\"); break;",
+          "case 2: System.out.println(\"Selasa\"); break;"
+        ],
+        "note": "Akhiri setiap `case` dengan `break`."
+      },
+      "why": "`switch` model lama tidak berhenti sendiri setelah menemukan kecocokan."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dengan `nilai = 82`, cetak grade: `A` (≥ 90), `B` (≥ 80), `C` (≥ 70), selain itu `D`.",
+    "hint": "Urutkan syarat dari yang terbesar.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int nilai = 82;",
+      "        // cetak grade",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int nilai = 82;",
+      "        if (nilai >= 90) System.out.println(\"A\");",
+      "        else if (nilai >= 80) System.out.println(\"B\");",
+      "        else if (nilai >= 70) System.out.println(\"C\");",
+      "        else System.out.println(\"D\");",
+      "    }",
+      "}"
+    ],
+    "explanation": "Syarat diperiksa dari atas ke bawah dan berhenti di cabang pertama yang benar: 82 ≥ 80 sehingga hasilnya `B`."
+  },
+  "tips": [
+    "Java 14+ memiliki <i>switch expression</i> dengan panah <code>-&gt;</code> yang tidak butuh <code>break</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Apa fungsi <code>break</code> di dalam <code>switch</code>?",
+      "options": [
+        "Mengulang switch",
+        "Menghentikan eksekusi agar tidak lanjut ke case berikutnya",
+        "Menghapus variabel",
+        "Membuat case baru"
+      ],
+      "answerKey": "Menghentikan eksekusi agar tidak lanjut ke case berikutnya"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Pernyataan <code>if (x = 5)</code> pada Java akan ...",
+      "options": [
+        "berjalan normal",
+        "menyebabkan compile error",
+        "selalu bernilai true",
+        "membandingkan x dengan 5"
+      ],
+      "answerKey": "menyebabkan compile error"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "sql",
+  "slug": "agg",
+  "order": 3,
+  "title": "Fungsi Agregasi",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Fungsi agregat meringkas banyak baris menjadi <b>satu nilai</b>.</p>\n<table><tr><th>Fungsi</th><th>Menghitung</th></tr>\n<tr><td><code>COUNT(*)</code></td><td>jumlah baris</td></tr>\n<tr><td><code>COUNT(kolom)</code></td><td>jumlah baris yang kolomnya <b>tidak NULL</b></td></tr>\n<tr><td><code>SUM(kolom)</code></td><td>total</td></tr>\n<tr><td><code>AVG(kolom)</code></td><td>rata-rata</td></tr>\n<tr><td><code>MIN(kolom)</code>, <code>MAX(kolom)</code></td><td>nilai terkecil / terbesar</td></tr></table>\n<p><code>ROUND(x, n)</code> membulatkan hasil ke n angka desimal.</p>",
+    "analogy": "Fungsi agregasi adalah **kalkulator rekap**: ratusan baris diringkas menjadi satu angka (jumlah, rata-rata, tertinggi).",
+    "when": [
+      "Membuat laporan ringkas (total penjualan, rata-rata nilai).",
+      "Mencari nilai ekstrem (terendah/tertinggi)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Fungsi agregasi:",
+    "head": [
+      "Fungsi",
+      "Menghitung",
+      "Catatan"
+    ],
+    "rows": [
+      [
+        "`COUNT(*)`",
+        "semua baris",
+        "termasuk baris dengan `NULL`"
+      ],
+      [
+        "`COUNT(kolom)`",
+        "baris yang kolomnya tidak `NULL`",
+        ""
+      ],
+      [
+        "`SUM`, `AVG`",
+        "total, rata-rata",
+        "mengabaikan `NULL`"
+      ],
+      [
+        "`MIN`, `MAX`",
+        "nilai terkecil, terbesar",
+        ""
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Ringkasan nilai seluruh mata kuli…",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT COUNT(*) AS jumlah,",
+        "       SUM(skor) AS total,",
+        "       ROUND(AVG(skor), 1) AS rata,",
+        "       MIN(skor) AS terendah,",
+        "       MAX(skor) AS tertinggi",
+        "FROM nilai"
+      ],
+      "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    },
+    {
+      "id": "ex2",
+      "title": "COUNT(*) vs COUNT(kolom)",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT COUNT(*) AS semua_baris,",
+        "       COUNT(ipk) AS yang_punya_ipk,",
+        "       ROUND(AVG(ipk), 2) AS rata_ipk",
+        "FROM mahasiswa"
+      ],
+      "setup": "CREATE TABLE mahasiswa(nim TEXT, nama TEXT, prodi TEXT, ipk REAL); INSERT INTO mahasiswa VALUES('1001','Sari','Informatika',3.9),('1002','Budi','Sistem Informasi',3.2),('1003','Dewi','Informatika',3.7),('1004','Andi','Teknik Elektro',3.5),('1005','Rina','Sistem Informasi',NULL);"
+    },
+    {
+      "id": "ex3",
+      "title": "Agregat dengan WHERE",
+      "caption": "",
+      "language": "sql",
+      "code": [
+        "SELECT COUNT(*) AS jumlah_nilai, ROUND(AVG(skor), 1) AS rata_algo",
+        "FROM nilai",
+        "WHERE mk = 'Algo'"
+      ],
+      "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Mencampur kolom biasa dengan agregat tanpa `GROUP BY`",
+      "wrong": {
+        "code": [
+          "SELECT mk, AVG(skor) FROM nilai;"
+        ],
+        "note": "Kolom `mk` tidak jelas: baris mana yang dipakai?"
+      },
+      "right": {
+        "code": [
+          "SELECT mk, AVG(skor) FROM nilai GROUP BY mk;"
+        ],
+        "note": "Kelompokkan dengan `GROUP BY`, atau hapus kolom biasa."
+      },
+      "why": "Agregat menghasilkan satu nilai per kelompok; kolom lain harus menjadi kunci kelompok."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dari tabel `nilai`, tampilkan **jumlah baris** (alias `jumlah`) dan **skor tertinggi** (alias `tertinggi`): `7` dan `95`.",
+    "hint": "`COUNT(*)` dan `MAX(skor)`.",
+    "language": "sql",
+    "starter": [
+      "-- tulis query di sini",
+      ""
+    ],
+    "solution": [
+      "SELECT COUNT(*) AS jumlah, MAX(skor) AS tertinggi FROM nilai;"
+    ],
+    "explanation": "Tabel `nilai` berisi 7 baris dan skor terbesarnya 95 (Dewi, Algo).",
+    "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+  },
+  "tips": [
+    "<code>WHERE</code> menyaring baris <b>sebelum</b> dihitung. <code>AVG</code>, <code>SUM</code>, <code>MIN</code>, dan <code>MAX</code> mengabaikan <code>NULL</code>, sehingga rata-rata IPK di atas hanya menghitung 4 mahasiswa. Dua tabel disiapkan otomatis: <code>mahasiswa(nim, nama, prodi, ipk)</code> dan <code>nilai(nim, mk, skor)</code>. Ubah query-nya dan lihat hasilnya."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Fungsi agregat yang menghitung <b>jumlah baris</b> adalah ...",
+      "options": [
+        "SUM(*)",
+        "COUNT(*)",
+        "TOTAL(*)",
+        "LEN(*)"
+      ],
+      "answerKey": "COUNT(*)"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Jika kolom <code>ipk</code> berisi 5 baris dengan 1 nilai NULL, <code>COUNT(ipk)</code> menghasilkan ...",
+      "options": [
+        "5",
+        "4",
+        "1",
+        "NULL"
+      ],
+      "answerKey": "4"
+    },
+    {
+      "type": "code",
+      "prompt": "Dari tabel <code>nilai</code>, tampilkan <b>rata-rata skor</b> mata kuliah <b>Basdat</b>, dibulatkan 1 angka desimal.",
+      "instruction": "Tulis tepat satu perintah SELECT.",
+      "snippet": {
+        "lang": "SQL",
+        "code": "nilai(nim, mk, skor)\n\n1001 | Basdat | 90\n1001 | Algo | 85\n1002 | Basdat | 70\n1002 | Algo | 75\n1003 | Basdat | 80\n1003 | Algo | 95\n1004 | Algo | 60"
+      },
+      "languages": {
+        "sql": {
+          "label": "SQL",
+          "starter": "SELECT \nFROM nilai\nWHERE \n"
+        }
+      },
+      "sqlSetup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);",
+      "tests": [
+        {
+          "test": "Hasil query",
+          "input": "",
+          "expected": "80.0",
+          "pattern": "select\\s+round\\s*\\(\\s*avg\\s*\\(\\s*skor\\s*\\)\\s*,\\s*1\\s*\\)\\s+from\\s+nilai[\\s\\S]*where[\\s\\S]*basdat"
+        }
+      ]
+    }
+  ],
+  "setup": "CREATE TABLE nilai(nim TEXT, mk TEXT, skor INTEGER); INSERT INTO nilai VALUES('1001','Basdat',90),('1001','Algo',85),('1002','Basdat',70),('1002','Algo',75),('1003','Basdat',80),('1003','Algo',95),('1004','Algo',60);"
+}

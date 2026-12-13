@@ -1,0 +1,28 @@
+Options -Indexes -MultiViews
+
+# Jangan pernah melayani dotfile (.env, .git, dll.)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Dotfile/dotfolder (.env, .git/config, ...) dan folder internal: 403
+    RewriteRule (^|/)\.(?!well-known/) - [F]
+    RewriteRule ^(src|storage)(/|$) - [F]
+
+    # File statis yang benar-benar ada di public/ dilayani apa adanya
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Selain itu (termasuk /api/* dan rute SPA) ditangani front controller
+    RewriteRule ^ index.php [L]
+</IfModule>

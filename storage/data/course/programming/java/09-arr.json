@@ -1,0 +1,187 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "arr",
+  "order": 9,
+  "title": "Array 1D & 2D",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p><b>Array</b> menyimpan sejumlah elemen bertipe sama dengan ukuran tetap. Indeks dimulai dari <code>0</code>, sehingga elemen terakhir ada pada indeks <code>panjang - 1</code>. Array 2D adalah array yang elemennya berupa array (baris dan kolom).</p>",
+    "analogy": "Array adalah **deretan loker bernomor** yang dimulai dari nomor 0. Semua loker berukuran sama (satu tipe data) dan jumlahnya tetap.",
+    "when": [
+      "Menyimpan banyak nilai sejenis (nilai 40 mahasiswa).",
+      "Matriks dan tabel dua dimensi."
+    ]
+  },
+  "anatomy": {
+    "intro": "Cara memakai array:",
+    "head": [
+      "Konsep",
+      "Sintaks",
+      "Keterangan"
+    ],
+    "rows": [
+      [
+        "Deklarasi",
+        "`int[] a = new int[5];`",
+        "5 loker, semua berisi `0`"
+      ],
+      [
+        "Isi langsung",
+        "`int[] a = {3, 5, 7};`",
+        "panjang otomatis 3"
+      ],
+      [
+        "Akses",
+        "`a[0]`",
+        "indeks mulai dari 0"
+      ],
+      [
+        "Panjang",
+        "`a.length`",
+        "tanpa tanda kurung"
+      ],
+      [
+        "2 dimensi",
+        "`int[][] m = new int[3][4];`",
+        "3 baris, 4 kolom"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Array 1 dimensi",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int[] nilai = {80, 90, 70, 85};",
+        "        int total = 0;",
+        "        for (int n : nilai) total += n;",
+        "        System.out.println(\"Rata-rata: \" + (double) total / nilai.length);",
+        "        System.out.println(\"Terakhir: \" + nilai[nilai.length - 1]);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Array 2 dimensi (matriks)",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int[][] m = {",
+        "            {1, 2, 3},",
+        "            {4, 5, 6}",
+        "        };",
+        "        for (int i = 0; i < m.length; i++) {",
+        "            for (int j = 0; j < m[i].length; j++) {",
+        "                System.out.print(m[i][j] + \" \");",
+        "            }",
+        "            System.out.println();",
+        "        }",
+        "        System.out.println(m[1][2]);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Arrays.sort dan Arrays.toString",
+      "caption": "<h3>Kelas Arrays: Mengurutkan dan Mencetak</h3>\n<p>Kelas <code>java.util.Arrays</code> menyediakan method siap pakai: <code>Arrays.toString(a)</code> (cetak isi array), <code>Arrays.sort(a)</code> (urutkan naik), dan <code>Arrays.copyOf(a, n)</code> (salin). Panjang array dibaca dari properti <code>a.length</code> (tanpa kurung).</p>",
+      "language": "java",
+      "code": [
+        "import java.util.Arrays;",
+        "",
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int[] angka = {42, 7, 19, 3, 25};",
+        "        Arrays.sort(angka);",
+        "        System.out.println(Arrays.toString(angka));",
+        "        System.out.println(\"Panjang: \" + angka.length);",
+        "",
+        "        int[] tiga = Arrays.copyOf(angka, 3);",
+        "        System.out.println(Arrays.toString(tiga));",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Mengakses indeks di luar batas",
+      "wrong": {
+        "code": [
+          "int[] a = {3, 5, 7};",
+          "System.out.println(a[a.length]);"
+        ],
+        "note": "Indeks 3 tidak ada: `ArrayIndexOutOfBoundsException`."
+      },
+      "right": {
+        "code": [
+          "System.out.println(a[a.length - 1]);"
+        ],
+        "note": "Indeks terakhir adalah `length - 1`."
+      },
+      "why": "Array dengan 3 elemen punya indeks 0, 1, 2."
+    }
+  ],
+  "challenge": {
+    "prompt": "Cetak jumlah semua elemen array `{3, 5, 7, 9}`.",
+    "hint": "Gunakan `for` dari indeks 0 sampai `a.length - 1`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int[] a = {3, 5, 7, 9};",
+      "        // jumlahkan seluruh elemen",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int[] a = {3, 5, 7, 9};",
+      "        int total = 0;",
+      "        for (int x : a) {",
+      "            total += x;",
+      "        }",
+      "        System.out.println(total);",
+      "    }",
+      "}"
+    ],
+    "explanation": "`for (int x : a)` (for-each) menelusuri semua elemen tanpa memikirkan indeks: 3 + 5 + 7 + 9 = 24."
+  },
+  "tips": [
+    "Mengakses indeks di luar batas melempar <code>ArrayIndexOutOfBoundsException</code>."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Array berisi 5 elemen. Indeks elemen terakhirnya adalah ...",
+      "options": [
+        "5",
+        "4",
+        "6",
+        "0"
+      ],
+      "answerKey": "4"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Cara yang benar untuk mengetahui panjang array <code>a</code> adalah ...",
+      "options": [
+        "a.length()",
+        "a.size()",
+        "a.length",
+        "length(a)"
+      ],
+      "answerKey": "a.length"
+    }
+  ]
+}

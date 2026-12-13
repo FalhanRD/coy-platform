@@ -1,0 +1,254 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "loop",
+  "order": 8,
+  "title": "Perulangan (Loops)",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Java punya tiga bentuk perulangan: <code>for</code> (jumlah putaran diketahui), <code>while</code> (cek kondisi dulu), dan <code>do-while</code> (jalankan sekali dulu, baru cek kondisi). <code>break</code> menghentikan loop; <code>continue</code> melompat ke putaran berikutnya.</p>",
+    "analogy": "Perulangan itu seperti **mengulang lagu di playlist**: for = putar tepat 5 kali, while = putar selama baterai masih ada, do-while = putar sekali dulu baru tanya apakah mau diulang.",
+    "when": [
+      "Memproses setiap elemen array atau daftar.",
+      "Mengulang sampai kondisi tertentu terpenuhi (menunggu input yang valid)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Bagian-bagian `for (int i = 1; i <= 5; i++)`:",
+    "head": [
+      "Bagian",
+      "Isi",
+      "Kapan dijalankan"
+    ],
+    "rows": [
+      [
+        "Inisialisasi",
+        "`int i = 1`",
+        "sekali, sebelum loop"
+      ],
+      [
+        "Kondisi",
+        "`i <= 5`",
+        "sebelum setiap putaran"
+      ],
+      [
+        "Update",
+        "`i++`",
+        "setelah setiap putaran"
+      ],
+      [
+        "Badan loop",
+        "`{ ... }`",
+        "setiap kali kondisi benar"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "For Loop",
+      "caption": "Dipakai saat jumlah putaran diketahui.",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        for (int i = 1; i <= 5; i++) {",
+        "            System.out.print(i + \" \");",
+        "        }",
+        "        System.out.println();",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "While Loop",
+      "caption": "Kondisi diperiksa **sebelum** badan loop dijalankan.",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int j = 10;",
+        "        while (j > 0) {",
+        "            j -= 3;",
+        "        }",
+        "        System.out.println(j);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex3",
+      "title": "Do-While Loop",
+      "caption": "Badan loop selalu jalan **minimal sekali**, walau kondisi salah dari awal.",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int x = 10;",
+        "        do {",
+        "            System.out.println(\"Dijalankan sekali, x = \" + x);",
+        "            x++;",
+        "        } while (x < 5);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex4",
+      "title": "Break & Continue",
+      "caption": "`continue` melewati putaran ini; `break` menghentikan seluruh loop.",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        for (int i = 1; i <= 10; i++) {",
+        "            if (i % 2 == 0) continue;",
+        "            if (i > 7) break;",
+        "            System.out.print(i + \" \");",
+        "        }",
+        "        System.out.println();",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Loop tak pernah berhenti",
+      "wrong": {
+        "code": [
+          "int i = 1;",
+          "while (i <= 5) {",
+          "    System.out.println(i);",
+          "}"
+        ],
+        "note": "Nilai `i` tidak pernah berubah sehingga kondisi selalu benar."
+      },
+      "right": {
+        "code": [
+          "int i = 1;",
+          "while (i <= 5) {",
+          "    System.out.println(i);",
+          "    i++;",
+          "}"
+        ],
+        "note": "Pastikan variabel pada kondisi berubah di setiap putaran."
+      },
+      "why": "Loop hanya berhenti saat kondisinya menjadi salah."
+    },
+    {
+      "title": "Selisih satu (off-by-one)",
+      "wrong": {
+        "code": [
+          "for (int i = 0; i <= arr.length; i++)"
+        ],
+        "note": "Putaran terakhir mengakses indeks yang tidak ada: `ArrayIndexOutOfBoundsException`."
+      },
+      "right": {
+        "code": [
+          "for (int i = 0; i < arr.length; i++)"
+        ],
+        "note": "Indeks array dimulai dari 0 sehingga indeks terakhir adalah `length - 1`."
+      },
+      "why": "Batas atas `<` versus `<=` adalah sumber bug yang paling sering."
+    }
+  ],
+  "challenge": {
+    "prompt": "Cetak **jumlah** semua bilangan dari `1` sampai `10` (`55`).",
+    "hint": "Siapkan variabel `total = 0`, tambahkan `i` di setiap putaran `for`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int total = 0;",
+      "        // jumlahkan 1..10",
+      "        System.out.println(total);",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int total = 0;",
+      "        for (int i = 1; i <= 10; i++) {",
+      "            total += i;",
+      "        }",
+      "        System.out.println(total);",
+      "    }",
+      "}"
+    ],
+    "explanation": "`total += i` menjumlahkan 1 + 2 + ... + 10 = 55. Rumus Gauss `n(n+1)/2` memberi hasil yang sama."
+  },
+  "tips": [
+    "Hati-hati <i>infinite loop</i>: pastikan variabel pada kondisi berubah di setiap putaran."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Perulangan mana yang pasti dijalankan minimal satu kali?",
+      "options": [
+        "for",
+        "while",
+        "do-while",
+        "foreach"
+      ],
+      "answerKey": "do-while"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca bilangan bulat <code>n</code>, lalu cetak angka 1 sampai n (satu angka per baris).",
+      "languages": {
+        "java": {
+          "label": "Java",
+          "starter": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        // cetak 1 sampai n\n    }\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "n = 3",
+          "input": "3",
+          "expected": "1\n2\n3",
+          "pattern": "(for|while)\\s*\\([\\s\\S]*print"
+        },
+        {
+          "test": "n = 1",
+          "input": "1",
+          "expected": "1",
+          "pattern": "(for|while)\\s*\\([\\s\\S]*print"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "prompt": "Baca bilangan bulat <code>n</code>, lalu cetak <b>jumlah semua bilangan genap</b> dari 1 sampai n.",
+      "languages": {
+        "java": {
+          "label": "Java",
+          "starter": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        // hitung jumlah bilangan genap 1..n\n    }\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "n = 10",
+          "input": "10",
+          "expected": "30",
+          "pattern": "for|while"
+        },
+        {
+          "test": "n = 1",
+          "input": "1",
+          "expected": "0",
+          "pattern": "for|while"
+        },
+        {
+          "test": "n = 7",
+          "input": "7",
+          "expected": "12",
+          "pattern": "for|while"
+        }
+      ]
+    }
+  ]
+}

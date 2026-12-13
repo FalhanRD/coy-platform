@@ -1,0 +1,180 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "java",
+  "slug": "var",
+  "order": 2,
+  "title": "Variabel & Tipe Data",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Variabel menyimpan nilai dan harus dideklarasikan dengan tipe data.</p><table><tr><th>Tipe</th><th>Isi</th><th>Contoh</th></tr><tr><td><code>int</code></td><td>bilangan bulat</td><td><code>25</code></td></tr><tr><td><code>long</code></td><td>bilangan bulat besar</td><td><code>5000000000L</code></td></tr><tr><td><code>double</code></td><td>bilangan desimal</td><td><code>3.14</code></td></tr><tr><td><code>char</code></td><td>satu karakter</td><td><code>'A'</code></td></tr><tr><td><code>boolean</code></td><td>true / false</td><td><code>true</code></td></tr><tr><td><code>String</code></td><td>teks (tipe referensi)</td><td><code>\"COY\"</code></td></tr></table>",
+    "analogy": "Variabel adalah **kotak berlabel**: label = nama variabel, ukuran/bentuk kotak = tipe data, dan isi kotak = nilainya. Kotak untuk angka bulat tidak bisa diisi teks.",
+    "when": [
+      "Menyimpan hasil hitungan sementara.",
+      "Memberi nama pada nilai agar kode mudah dibaca (`final double PI = 3.14`)."
+    ]
+  },
+  "anatomy": {
+    "intro": "Tipe data primitif yang paling sering dipakai:",
+    "head": [
+      "Tipe",
+      "Isi",
+      "Contoh"
+    ],
+    "rows": [
+      [
+        "`int`",
+        "bilangan bulat",
+        "`int umur = 20;`"
+      ],
+      [
+        "`double`",
+        "bilangan desimal",
+        "`double ipk = 3.75;`"
+      ],
+      [
+        "`boolean`",
+        "`true` atau `false`",
+        "`boolean lulus = true;`"
+      ],
+      [
+        "`char`",
+        "satu karakter (kutip tunggal)",
+        "`char grade = 'A';`"
+      ],
+      [
+        "`String`",
+        "teks (kutip ganda)",
+        "`String nama = \"Sari\";`"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "Deklarasi variabel dan konstanta",
+      "caption": "",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        int umur = 20;",
+        "        double ipk = 3.85;",
+        "        char grade = 'A';",
+        "        boolean aktif = true;",
+        "        String nama = \"Sari\";",
+        "        final int SEMESTER_MAKS = 14;",
+        "",
+        "        System.out.println(nama + \" (\" + umur + \" tahun)\");",
+        "        System.out.println(\"IPK: \" + ipk + \", grade \" + grade);",
+        "        System.out.println(\"Aktif: \" + aktif + \", maks semester \" + SEMESTER_MAKS);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "id": "ex2",
+      "title": "Casting dan pembagian bilangan bu…",
+      "caption": "<h3>Type casting</h3><p>Mengubah tipe data secara eksplisit dengan <code>(tipe)</code>. Casting dari <code>double</code> ke <code>int</code> memotong bagian desimal, bukan membulatkan.</p>",
+      "language": "java",
+      "code": [
+        "public class Main {",
+        "    public static void main(String[] args) {",
+        "        double harga = 19.99;",
+        "        int bulat = (int) harga;",
+        "        int a = 7, b = 2;",
+        "        System.out.println(bulat);",
+        "        System.out.println(a / b);",
+        "        System.out.println((double) a / b);",
+        "        long besar = 1_000_000L * 5000;",
+        "        System.out.println(besar);",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Membagi dua bilangan bulat",
+      "wrong": {
+        "code": [
+          "double rata = (7 + 4) / 2;   // hasil 5.0"
+        ],
+        "note": "Pembagian `int / int` membuang pecahan."
+      },
+      "right": {
+        "code": [
+          "double rata = (7 + 4) / 2.0; // hasil 5.5"
+        ],
+        "note": "Jadikan salah satu operand `double` agar pecahan dipertahankan."
+      },
+      "why": "Java menentukan tipe hasil dari tipe operand, bukan dari tipe variabel penampung."
+    },
+    {
+      "title": "Menyempitkan tipe tanpa casting",
+      "wrong": {
+        "code": [
+          "int x = 3.7;"
+        ],
+        "note": "Compile error: `double` tidak otomatis menjadi `int`."
+      },
+      "right": {
+        "code": [
+          "int x = (int) 3.7;  // 3"
+        ],
+        "note": "Gunakan casting eksplisit dan sadari bahwa pecahan dibuang."
+      },
+      "why": "Java menolak konversi yang berpotensi kehilangan data kecuali diminta lewat casting."
+    }
+  ],
+  "challenge": {
+    "prompt": "Dua bilangan `a = 7` dan `b = 4`. Cetak **rata-ratanya** sebagai bilangan desimal (`5.5`).",
+    "hint": "Bagi dengan `2.0`, bukan `2`.",
+    "language": "java",
+    "starter": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int a = 7, b = 4;",
+      "        // hitung dan cetak rata-rata",
+      "    }",
+      "}"
+    ],
+    "solution": [
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        int a = 7, b = 4;",
+      "        double rata = (a + b) / 2.0;",
+      "        System.out.println(rata);",
+      "    }",
+      "}"
+    ],
+    "explanation": "`(a + b) / 2.0` memaksa pembagian desimal sehingga hasilnya `5.5`. Dengan `/ 2` hasilnya `5.0` karena pembagian bilangan bulat."
+  },
+  "tips": [
+    "Hasil yang melebihi batas <code>int</code> (sekitar 2,1 miliar) akan <i>overflow</i>. Pakai <code>long</code> untuk bilangan besar, misalnya faktorial."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Tipe data yang paling tepat untuk menyimpan nilai 3.14 adalah ...",
+      "options": [
+        "int",
+        "double",
+        "char",
+        "boolean"
+      ],
+      "answerKey": "double"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Kata kunci untuk membuat variabel yang nilainya tidak boleh diubah adalah ...",
+      "options": [
+        "static",
+        "const",
+        "final",
+        "fixed"
+      ],
+      "answerKey": "final"
+    }
+  ]
+}

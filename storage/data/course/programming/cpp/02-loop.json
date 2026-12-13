@@ -1,0 +1,218 @@
+{
+  "schema": 2,
+  "course": "programming",
+  "lang": "cpp",
+  "slug": "loop",
+  "order": 2,
+  "title": "Percabangan & Looping",
+  "level": "Dasar",
+  "concept": {
+    "summary": "<p>Struktur kontrol C++ sama dengan Java/C: <code>if</code> / <code>else if</code> / <code>else</code>, <code>switch</code>, <code>for</code>, <code>while</code>, dan <code>do-while</code>. <code>break</code> menghentikan loop, <code>continue</code> melompati iterasi.</p>\n<h3>if dan for</h3>",
+    "analogy": "Percabangan adalah **rambu lalu lintas**, loop adalah **jalan memutar** yang diulang sampai tujuan tercapai.",
+    "when": [
+      "Memeriksa kondisi dan mengulang pekerjaan pada data."
+    ]
+  },
+  "anatomy": {
+    "intro": "Struktur kontrol C++:",
+    "head": [
+      "Struktur",
+      "Bentuk"
+    ],
+    "rows": [
+      [
+        "`if / else if / else`",
+        "`if (x > 0) { ... }`"
+      ],
+      [
+        "`for`",
+        "`for (int i = 0; i < n; i++)`"
+      ],
+      [
+        "`while`",
+        "`while (kondisi) { ... }`"
+      ],
+      [
+        "`switch`",
+        "`switch (x) { case 1: ...; break; }`"
+      ],
+      [
+        "`break` / `continue`",
+        "keluar loop / lanjut putaran berikutnya"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "id": "ex1",
+      "title": "FizzBuzz dengan if dan for",
+      "caption": "",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int n;",
+        "    cin >> n;",
+        "    for (int i = 1; i <= n; i++) {",
+        "        if (i % 15 == 0)      cout << \"FizzBuzz\";",
+        "        else if (i % 3 == 0)  cout << \"Fizz\";",
+        "        else if (i % 5 == 0)  cout << \"Buzz\";",
+        "        else                  cout << i;",
+        "        cout << \"\\n\";",
+        "    }",
+        "    return 0;",
+        "}"
+      ],
+      "stdin": "15"
+    },
+    {
+      "id": "ex2",
+      "title": "switch untuk nama hari",
+      "caption": "<h3>switch</h3>\n<p><code>switch</code> memilih berdasarkan nilai <code>int</code> atau <code>char</code>. Setiap <code>case</code> biasanya diakhiri <code>break</code>; tanpa <code>break</code> eksekusi berlanjut ke <code>case</code> berikutnya (<i>fall-through</i>).</p>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int hari;",
+        "    cin >> hari;",
+        "    switch (hari) {",
+        "        case 1: cout << \"Senin\" << endl; break;",
+        "        case 2: cout << \"Selasa\" << endl; break;",
+        "        case 6:",
+        "        case 7: cout << \"Akhir pekan\" << endl; break;",
+        "        default: cout << \"Hari kerja lainnya\" << endl;",
+        "    }",
+        "    return 0;",
+        "}"
+      ],
+      "stdin": "7"
+    },
+    {
+      "id": "ex3",
+      "title": "while dengan break",
+      "caption": "<h3>while dan do-while</h3>\n<p><code>while</code> memeriksa kondisi sebelum badan loop, <code>do-while</code> sesudahnya sehingga badan loop <b>pasti jalan minimal sekali</b>. Pola <code>while (cin &gt;&gt; x)</code> berjalan sampai input habis.</p>",
+      "language": "cpp",
+      "code": [
+        "#include <iostream>",
+        "using namespace std;",
+        "",
+        "int main() {",
+        "    int total = 0, x;",
+        "    while (cin >> x) {",
+        "        if (x < 0) break;",
+        "        total += x;",
+        "    }",
+        "    cout << \"Total: \" << total << endl;",
+        "    return 0;",
+        "}"
+      ],
+      "stdin": "5\n10\n20\n-1\n99"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "`=` di dalam kondisi",
+      "wrong": {
+        "code": [
+          "if (x = 5) { ... }"
+        ],
+        "note": "Menimpa `x` dengan 5 dan kondisi selalu benar, sering tanpa error."
+      },
+      "right": {
+        "code": [
+          "if (x == 5) { ... }"
+        ],
+        "note": "Gunakan `==` untuk membandingkan."
+      },
+      "why": "Penugasan juga merupakan ekspresi bernilai di C++ sehingga compiler tidak selalu menolak."
+    }
+  ],
+  "challenge": {
+    "prompt": "Cetak bilangan `1` sampai `5` dipisah spasi pada satu baris: `1 2 3 4 5`.",
+    "hint": "Cetak `i << \" \"` di setiap putaran, lalu `endl`.",
+    "language": "cpp",
+    "starter": [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "int main() {",
+      "    // loop 1..5",
+      "    return 0;",
+      "}"
+    ],
+    "solution": [
+      "#include <iostream>",
+      "using namespace std;",
+      "",
+      "int main() {",
+      "    for (int i = 1; i <= 5; i++) {",
+      "        cout << i << \" \";",
+      "    }",
+      "    cout << endl;",
+      "    return 0;",
+      "}"
+    ],
+    "explanation": "Loop `for` berjalan dari 1 sampai 5; `endl` menutup baris."
+  },
+  "tips": [
+    "Satu <code>=</code> adalah penugasan, dua <code>==</code> adalah perbandingan. Menulis <code>if (x = 5)</code> adalah bug klasik: nilai x diubah menjadi 5 dan kondisi selalu benar."
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "prompt": "Loop yang pasti menjalankan badan loop minimal satu kali adalah ...",
+      "options": [
+        "for",
+        "while",
+        "do-while",
+        "foreach"
+      ],
+      "answerKey": "do-while"
+    },
+    {
+      "type": "mcq",
+      "prompt": "Pernyataan yang melewati sisa iterasi saat ini dan lanjut ke iterasi berikutnya adalah ...",
+      "options": [
+        "break",
+        "continue",
+        "return",
+        "skip"
+      ],
+      "answerKey": "continue"
+    },
+    {
+      "type": "code",
+      "prompt": "Baca bilangan bulat <code>n</code>, lalu cetak <b>jumlah 1 + 2 + ... + n</b>.",
+      "languages": {
+        "cpp": {
+          "label": "C++",
+          "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    // hitung jumlah 1..n\n    return 0;\n}\n"
+        }
+      },
+      "tests": [
+        {
+          "test": "n = 5",
+          "input": "5",
+          "expected": "15",
+          "pattern": "for|while"
+        },
+        {
+          "test": "n = 1",
+          "input": "1",
+          "expected": "1",
+          "pattern": "for|while"
+        },
+        {
+          "test": "n = 100",
+          "input": "100",
+          "expected": "5050",
+          "pattern": "for|while"
+        }
+      ]
+    }
+  ]
+}
