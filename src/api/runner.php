@@ -53,18 +53,26 @@ $storage = COY_ROOT . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR;
 
 if (!$terminal) {
     rateLimit($storage . 'temp' . DIRECTORY_SEPARATOR . 'ratelimit', QUIZ_RATE);
-    respond(200, LocalRunner::execute($lang, $code, $inputs, $setup, $script));
+} else {
+    rateLimit($storage . 'ratelimit', TERMINAL_RATE);
+    if (strlen($setup) > 20000) sysError('Skrip setup tidak diizinkan.');
 }
 
-rateLimit($storage . 'ratelimit', TERMINAL_RATE);
-if (strlen($setup) > 20000) sysError('Skrip setup tidak diizinkan.');
-
 try {
-    $result = (new OnlineCompilerClient(env('COMPILER_API_KEY')))->execute($lang, $code, $inputs[0], $setup);
+    $client = new OnlineCompilerClient(env('COMPILER_API_KEY'));
+    if ($terminal) {
+        $result = $client->execute($lang, $code, $inputs[0], $setup);
+    } else {
+        $results = [];
+        foreach ($inputs as $in) {
+            $results[] = $client->execute($lang, $code, $in, $setup);
+        }
+        $result = $results[0] ?? [];
+    }
     $engine = 'onlinecompiler';
 } catch (OnlineCompilerUnavailable $e) {
     error_log('COY: fallback ke LocalRunner. ' . $e->getMessage());
-    $result = LocalRunner::execute($lang, $code, [$inputs[0]], $setup, $script);
+    $result = LocalRunner::execute($lang, $code, $terminal ? [$inputs[0]] : $inputs, $setup, $script);
     $result['output'] = "[Alasan Fallback: " . $e->getMessage() . "]\n" . ($result['output'] ?? '');
     $engine = 'local_fallback';
 }
