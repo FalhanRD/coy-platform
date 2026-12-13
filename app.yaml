@@ -1,0 +1,8 @@
+kind: wasmer.io/App.v0
+name: coy-platform
+scaling:
+  mode: single_concurrency
+capabilities:
+  instaboot:
+    requests:
+      - path: /
