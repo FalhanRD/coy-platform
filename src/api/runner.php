@@ -65,6 +65,7 @@ try {
 } catch (OnlineCompilerUnavailable $e) {
     error_log('COY: fallback ke LocalRunner. ' . $e->getMessage());
     $result = LocalRunner::execute($lang, $code, [$inputs[0]], $setup, $script);
+    $result['output'] = "[Alasan Fallback: " . $e->getMessage() . "]\n" . ($result['output'] ?? '');
     $engine = 'local_fallback';
 }
 respond(200, $result + ['engine' => $engine]);
