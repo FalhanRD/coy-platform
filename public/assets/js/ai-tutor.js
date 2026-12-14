@@ -724,6 +724,27 @@ const AITutor = (() => {
     renderUsage();
   }
 
+    const mobileMQ = window.matchMedia('(max-width: 768px)');
+  let lockY = null; // null = tidak terkunci
+
+  function syncScrollLock() {
+    const body = document.body;
+    const want = mobileMQ.matches && $('ai-panel').classList.contains('open');
+    if (want && lockY === null) {
+      lockY = window.scrollY;
+      body.style.setProperty('--ai-lock-y', `${lockY}px`);
+      body.style.top = `-${lockY}px`;
+      body.classList.add('ai-lock');
+    } else if (!want && lockY !== null) {
+      body.classList.remove('ai-lock');
+      body.style.top = '';
+      body.style.removeProperty('--ai-lock-y');
+      window.scrollTo({ top: lockY, behavior: 'instant' });
+      lockY = null;
+    }
+  }
+  mobileMQ.addEventListener('change', syncScrollLock);
+
   function open() {
     $('ai-panel').classList.add('open');
     $('ai-panel').setAttribute('aria-hidden', 'false');
