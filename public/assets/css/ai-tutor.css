@@ -472,3 +472,13 @@ body main { transition: margin-right 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .ai-history-input:focus { outline: 2px solid var(--ai-accent); outline-offset: 0; }
 .ai-history-item.is-renaming { border-color: var(--ai-accent); }
 .ai-price-row .btn[hidden] { display: none; }
+
+@media (max-width: 768px) {
+  body.ai-lock { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; overscroll-behavior: none; }
+  /* Tanpa ini, header sticky ikut terangkat keluar layar. */
+  body.ai-lock .coy-header { position: relative; top: var(--ai-lock-y, 0px); }
+
+  #ai-panel { bottom: auto; height: calc(100vh - 60px); height: calc(100dvh - 60px); display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none; }
+  #ai-panel .ai-view-chat { flex: 1; min-height: 0; overflow: hidden; }
+  #ai-panel .ai-log, #ai-panel .ai-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+}
