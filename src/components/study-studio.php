@@ -7,6 +7,7 @@
  */
 ?>
 <div id="studio-modal" class="studio-modal" hidden>
+    <input id="bg-photo-input" type="file" accept="iamge/" class="studio-file" tabindex="-1" aria-hidden="true">
   <div class="studio-card" role="dialog" aria-modal="true" aria-labelledby="studio-title">
 
     <div class="studio-head">
