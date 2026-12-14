@@ -1,13 +1,7 @@
 <?php
-/**
- * Modal "Study COY Studio" (Flex Card Generator): Live Canvas 1080px (kiri) + panel kontrol (kanan).
- * Seluruh isi dirender lokal oleh flexing.js (CoyFlex) ke <canvas>; tidak ada upload ke server.
- * Urutan panel kontrol: Profil → Stats → Quote → Foto Latar → Card Theme (accordion) → Aspect Ratio
- *                      → Color Mood & Font Color → Quick Presets (accordion) → tombol aksi.
- */
 ?>
 <div id="studio-modal" class="studio-modal" hidden>
-  <div class="studio-card" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+  <div class="studio-card z-5000" role="dialog" aria-modal="true" aria-labelledby="studio-title">
 
     <div class="studio-head">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -18,7 +12,6 @@
     </div>
 
     <div class="studio-body">
-      <!-- Kiri: Live Canvas -->
       <div class="studio-stage">
         <div class="w-full flex items-center justify-between text-[11px] gap-2 mb-3 w-full-screen">
           <span id="studio-dim" class="studio-chip">9:16 Story • 1080×1920</span>
@@ -28,10 +21,8 @@
         <p class="text-[11px] text-slate-400 text-center mt-3">Dirender lokal di resolusi 1080px • Tanpa upload ke server</p>
       </div>
 
-      <!-- Kanan: Panel kontrol -->
       <div class="studio-panel">
 
-        <!-- 1. Profil tersinkron dari /settings -->
         <div class="studio-profile">
           <div class="flex items-center gap-3 min-w-0">
             <span class="coy-avatar coy-avatar-md" data-profile-avatar data-avatar-initials="CO" aria-hidden="true">CO</span>
@@ -46,7 +37,6 @@
           <span id="studio-count" class="studio-chip shrink-0">Stats (5/7)</span>
         </div>
 
-        <!-- 2. Stats -->
         <div>
           <div class="flex items-center justify-between mb-2.5 gap-2">
             <span class="studio-label">Stats to Display on Card</span>
@@ -55,7 +45,6 @@
           <div id="studio-stats" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- 3. Study Quote: kontrol tampil sesuai tab aktif -->
         <div id="studio-quote-panel" class="studio-quote">
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="studio-label">Study Quote (Italic)</span>
@@ -78,7 +67,6 @@
           </div>
         </div>
 
-        <!-- 4. Custom Photo Background (ala Strava) -->
         <div class="studio-photo">
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -86,8 +74,9 @@
               <p class="text-[11px] text-slate-500 truncate">Upload foto meja belajar / catatan ala Strava</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <label class="studio-mini cursor-pointer">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Upload Foto</span>
+              <label class="studio-mini relative inline-flex items-center cursor-pointer overflow-hidden">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload Foto</span>
                 <input id="bg-photo-input" type="file" accept="image/*" class="sr-only">
               </label>
               <button type="button" id="bg-photo-remove" class="studio-mini studio-mini-danger" data-studio="remove-bg" title="Hapus foto" aria-label="Hapus foto latar" hidden><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -105,7 +94,6 @@
           </div>
         </div>
 
-        <!-- 5. Card Theme (accordion: terbuka di desktop, terlipat otomatis di mobile) -->
         <div class="studio-acc" id="acc-theme" data-acc="theme">
           <div class="studio-acc-head">
             <div class="flex items-center gap-2 min-w-0"><span class="studio-label">Card Theme</span><span id="studio-theme-badge" class="studio-pill">Glassmorph</span></div>
@@ -121,7 +109,6 @@
           </div></div>
         </div>
 
-        <!-- 6. Aspect Ratio -->
         <div>
           <span class="studio-label block mb-2">Aspect Ratio</span>
           <div id="studio-ratios" class="studio-ratios" role="radiogroup" aria-label="Rasio kartu">
@@ -130,8 +117,6 @@
             <button type="button" role="radio" aria-checked="true" data-ratio="9:16">9:16 IG Story</button>
           </div>
         </div>
-
-        <!-- 7. Color Mood & Font Color (tetap vertikal di mobile) -->
         <div class="grid gap-3.5">
           <div>
             <div class="flex items-center justify-between mb-2"><span class="studio-label">Color Mood</span><span id="studio-mood-label" class="text-xs font-bold text-emerald-600">COY Mint</span></div>
@@ -143,7 +128,6 @@
           </div>
         </div>
 
-        <!-- 8. Quick Presets (accordion; di bawah, tepat di atas tombol aksi) -->
         <div class="studio-acc" id="acc-presets" data-acc="presets">
           <div class="studio-acc-head">
             <div class="flex items-center gap-2 min-w-0"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span class="studio-label">Quick Presets</span><span id="studio-preset-badge" class="studio-pill studio-pill-green">Fresh Mint</span></div>
@@ -154,7 +138,6 @@
           </div></div>
         </div>
 
-        <!-- 9. Aksi -->
         <div class="studio-export-wrap">
           <div class="studio-export">
             <button type="button" class="studio-btn" data-studio="copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy PNG</span></button>
