@@ -7,7 +7,6 @@
  */
 ?>
 <div id="studio-modal" class="studio-modal" hidden>
-    <input id="bg-photo-input" type="file" accept="iamge/" class="studio-file" tabindex="-1" aria-hidden="true">
   <div class="studio-card" role="dialog" aria-modal="true" aria-labelledby="studio-title">
 
     <div class="studio-head">
@@ -21,7 +20,7 @@
     <div class="studio-body">
       <!-- Kiri: Live Canvas -->
       <div class="studio-stage">
-        <div class="w-full flex items-center justify-between text-[11px] gap-2 mb-3">
+        <div class="w-full flex items-center justify-between text-[11px] gap-2 mb-3 w-full-screen">
           <span id="studio-dim" class="studio-chip">9:16 Story • 1080×1920</span>
           <span class="studio-chip text-emerald-700"><span class="flx-dot" aria-hidden="true"></span>Live Canvas</span>
         </div>
