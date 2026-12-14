@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 /** COY AI proxy handler. */
 require_once __DIR__ . '/_common.php';
-
 function httpPostJson(string $url, array $headers, string $body): array {
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
