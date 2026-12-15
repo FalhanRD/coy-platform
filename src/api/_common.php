@@ -10,6 +10,7 @@ const IS_WIN = PHP_OS_FAMILY === 'Windows';
 const ALLOWED_HOSTS  = ['tarocoy.my.id', 'www.tarocoy.my.id', 'localhost', '127.0.0.1'];
 const MAX_CODE_BYTES = 15 * 1024;
 
+
 function env(string $key): string {
     static $file = null;
     $value = getenv($key);
