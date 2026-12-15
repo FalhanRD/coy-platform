@@ -10,6 +10,7 @@ if (!defined('COY_ROOT')) { http_response_code(403); exit; }
 
 const IS_WIN = PHP_OS_FAMILY === 'Windows';
 
+// this must be in .env file
 const ALLOWED_HOSTS  = ['tarocoy.my.id', 'www.tarocoy.my.id', 'localhost', '127.0.0.1'];
 const MAX_CODE_BYTES = 15 * 1024;
 
