@@ -10,6 +10,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
+@REM  if you have not Installed a xampp or laragon, just use manual php download or run with manually with: (guide below)
 echo Memeriksa compiler (opsional, untuk Try it Yourself dan soal coding)...
 where javac  >nul 2>nul || echo  - javac tidak ditemukan: Java memakai simulasi lokal
 where python >nul 2>nul || echo  - python tidak ditemukan: Python memakai simulasi lokal
