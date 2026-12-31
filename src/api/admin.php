@@ -162,6 +162,7 @@ if ($action === 'status') {
             'server_time' => gmdate('c'),
             'host' => (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'),
             'compiler_api_key' => $hasCompilerKey,
+            'wasmer_api_token' => WasmerClient::isConfigured(),
             'local_tools' => $tools,
             'storage_writable' => is_writable($storageDir),
             'temp_writable' => is_dir($tempDir) && is_writable($tempDir),

@@ -20,8 +20,13 @@ final class WasmerClient
     {
         static $file = null;
         $val = getenv($key);
-        if ($val !== false && $val !== '') return (string) $val;
-        if (isset($_ENV[$key]) && is_string($_ENV[$key]) && $_ENV[$key] !== '') return $_ENV[$key];
+        if ($val !== false && trim((string) $val) !== '') return (string) $val;
+        if (isset($_ENV[$key]) && is_string($_ENV[$key]) && trim($_ENV[$key]) !== '') return $_ENV[$key];
+        if (isset($_SERVER[$key]) && is_string($_SERVER[$key]) && trim($_SERVER[$key]) !== '') return $_SERVER[$key];
+        if (function_exists('env')) {
+            $commonVal = (string) env($key);
+            if (trim($commonVal) !== '') return $commonVal;
+        }
         if ($file === null) {
             $file = [];
             $path = COY_ROOT . '/.env';
@@ -150,6 +155,12 @@ final class WasmerClient
                 'configured' => false,
                 'range' => $range,
                 'range_label' => $metaRange['label'],
+                'debug_keys' => [
+                    'getenv' => getenv('WASMER_API_TOKEN') !== false && getenv('WASMER_API_TOKEN') !== '',
+                    'env' => !empty($_ENV['WASMER_API_TOKEN']),
+                    'server' => !empty($_SERVER['WASMER_API_TOKEN']),
+                    'alias_token' => self::env('WASMER_TOKEN') !== '',
+                ],
                 'message' => 'Tambahkan WASMER_API_TOKEN di Environment Variables Wasmer (atau .env) untuk melihat status & metrik server live.',
             ];
         }
