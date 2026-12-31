@@ -75,7 +75,7 @@
       "accent": "teal",
       "route": "/course/discrete",
       "type": "lab",
-      "tracking": "mastery",
+      "tracking": "none",
       "unitLabel": "topik",
       "index": "course/discrete/index.json",
       "description": "Logika, himpunan, relasi, fungsi, induksi, kombinatorial, dan graf, dilengkapi 6 Visual Lab interaktif.",

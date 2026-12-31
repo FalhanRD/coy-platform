@@ -10,6 +10,8 @@ storage/site-config.json
 storage/visitor-stats.json
 storage/visitor-stats.json.lock
 storage/compiler-stats.json
+storage/course-catalog-override.json
+storage/content-overrides/*
 
 # Sistem & editor
 .DS_Store
