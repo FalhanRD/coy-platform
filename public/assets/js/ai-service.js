@@ -65,15 +65,19 @@ const QuizBank = (() => {
  */
 const AIService = (() => {
   const KEY_PROVIDER = 'coy_ai_provider';
-  const PROVIDERS = ['gemini', 'openai', 'claude', 'deepseek'];
+  const PROVIDERS = ['gemini', 'openai', 'claude', 'deepseek', 'custom'];
 
   const provider = () => {
     const saved = store.get(KEY_PROVIDER);
     return PROVIDERS.includes(saved) ? saved : 'gemini';
   };
   const keyOf = id => store.get('coy_ai_key_' + id) || '';
+  const endpointOf = id => (id === 'custom' ? (store.get('coy_ai_endpoint_custom') || '').trim() : '');
   const modelOf = id => (typeof AITutor !== 'undefined' && AITutor.modelFor ? AITutor.modelFor(id) : store.get('coy_ai_model_' + id)) || '';
-  const isReady = () => !!keyOf(provider());
+  const isReady = () => {
+    const id = provider();
+    return id === 'custom' ? !!endpointOf(id) : !!keyOf(id);
+  };
 
   const BASE_SYSTEM =
     'Anda AI Tutor di platform belajar COY (Clone of Yarsuy). Jawab dalam Bahasa Indonesia yang ringkas, ramah, dan akurat. ' +
@@ -92,7 +96,9 @@ const AIService = (() => {
     const id = provider();
     const model = modelOf(id);
     const messages = [...history, { role: 'user', text: prompt }];
-    const response = await COY.postApi('ai', { provider: id, model, key: keyOf(id), system, messages });
+    const body = { provider: id, model, key: keyOf(id), system, messages };
+    if (id === 'custom') body.endpoint = endpointOf(id);
+    const response = await COY.postApi('ai', body);
     if (response.status !== 'ok') throw new Error(response.message || 'Layanan AI tidak tersedia');
     const u = response.usage;
     const reported = !!u && Number.isFinite(u.input) && Number.isFinite(u.output);

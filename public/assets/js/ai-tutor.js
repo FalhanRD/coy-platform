@@ -1,16 +1,18 @@
 const AITutor = (() => {
   const META = {
-    gemini:   { label: 'Google Gemini',    short: 'Gemini',   keyUrl: 'https://aistudio.google.com/apikey' },
-    openai:   { label: 'OpenAI',           short: 'OpenAI',   keyUrl: 'https://platform.openai.com/api-keys' },
-    claude:   { label: 'Anthropic Claude', short: 'Claude',   keyUrl: 'https://platform.claude.com/settings/keys' },
-    deepseek: { label: 'DeepSeek',         short: 'DeepSeek', keyUrl: 'https://platform.deepseek.com/api_keys' }
+    gemini:   { label: 'Google Gemini',    short: 'Gemini',     keyUrl: 'https://aistudio.google.com/apikey' },
+    openai:   { label: 'OpenAI',           short: 'OpenAI',     keyUrl: 'https://platform.openai.com/api-keys' },
+    claude:   { label: 'Anthropic Claude', short: 'Claude',     keyUrl: 'https://platform.claude.com/settings/keys' },
+    deepseek: { label: 'DeepSeek',         short: 'DeepSeek',   keyUrl: 'https://platform.deepseek.com/api_keys' },
+    custom:   { label: 'Custom API (Bebas LLM)', short: 'Custom API', keyUrl: '' }
   };
 
   const ICON_PATHS = {
     gemini: '<path fill="#4285F4" d="M12 2c.7 5.8 4.2 9.3 10 10-5.8.7-9.3 4.2-10 10-.7-5.8-4.2-9.3-10-10 5.8-.7 9.3-4.2 10-10z"/>',
     openai: '<g fill="none" stroke="#10A37F" stroke-width="1.7"><ellipse cx="12" cy="12" rx="9" ry="4.1"/><ellipse cx="12" cy="12" rx="9" ry="4.1" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4.1" transform="rotate(120 12 12)"/></g>',
     claude: '<g stroke="#D97757" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></g>',
-    deepseek: '<circle cx="12" cy="12" r="10" fill="#4D6BFE"/><path fill="#fff" d="M6 13.2c1.4-3.2 4.2-4.6 7.2-3.9 1.2.3 2.1.2 3.1-.4-.1 1.4-.8 2.5-1.9 3.1 1.5.1 2.3.8 2.6 1.9-1.7-.7-3-.5-4.6.3-2.3 1.2-4.3.9-6.4-1z"/>'
+    deepseek: '<circle cx="12" cy="12" r="10" fill="#4D6BFE"/><path fill="#fff" d="M6 13.2c1.4-3.2 4.2-4.6 7.2-3.9 1.2.3 2.1.2 3.1-.4-.1 1.4-.8 2.5-1.9 3.1 1.5.1 2.3.8 2.6 1.9-1.7-.7-3-.5-4.6.3-2.3 1.2-4.3.9-6.4-1z"/>',
+    custom: '<g fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>'
   };
 
   const iconSvg = (provider, size = 20) =>
@@ -63,6 +65,11 @@ const AITutor = (() => {
       { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', badges: ['Pro'],
         desc: 'Penalaran dan coding tingkat lanjut.',
         price: { in: 1.32, out: 3.96 } }
+    ],
+    custom: [
+      { id: 'default', name: 'Default Model', badges: ['Default'],
+        desc: 'Model bawaan dari endpoint API custom kamu. Ketik nama model manual (mis. openai/gpt-4o-mini atau llama-3.3-70b-versatile).',
+        price: { in: 0, out: 0 } }
     ]
   };
 
@@ -74,8 +81,8 @@ const AITutor = (() => {
     'claude-3-5-sonnet-20241022': 'claude-sonnet-5-5'
   };
 
-  const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:\-]{0,99}$/;
-  const KEYS = { provider: 'coy_ai_provider', theme: 'coy_ai_theme', sessions: 'coy_ai_sessions', usage: 'coy_ai_usage', prices: 'coy_ai_prices', kurs: 'coy_ai_kurs' };
+  const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:\/\-]{0,149}$/;
+  const KEYS = { provider: 'coy_ai_provider', theme: 'coy_ai_theme', sessions: 'coy_ai_sessions', usage: 'coy_ai_usage', prices: 'coy_ai_prices', kurs: 'coy_ai_kurs', endpointCustom: 'coy_ai_endpoint_custom' };
   const MAX_SESSIONS = 30;
   const SESSIONS_BUDGET = 1500000; // batas total karakter riwayat chat di localStorage
   const GREETING = 'Halo! Saya AI Tutor COY. Saya membaca materi atau soal yang sedang Anda buka. Untuk soal ujian saya hanya memberi petunjuk, bukan jawaban.';
@@ -102,10 +109,11 @@ const AITutor = (() => {
   };
 
   const keyOf = provider => store.get('coy_ai_key_' + provider) || '';
+  const endpointOf = () => (store.get(KEYS.endpointCustom) || '').trim();
   const catalog = (provider, id) => MODELS[provider].find(model => model.id === id);
   const defaultModel = provider => MODELS[provider].find(model => model.badges.includes('Default')).id;
   const modelOf = provider => store.get('coy_ai_model_' + provider) || defaultModel(provider);
-  const isReady = () => !!keyOf(state.provider);
+  const isReady = () => state.provider === 'custom' ? !!endpointOf() : !!keyOf(state.provider);
 
   function migrateRetiredModels() {
     Object.keys(META).forEach(provider => {
@@ -530,17 +538,36 @@ const AITutor = (() => {
 
   function renderSettings() {
     const provider = state.provider;
-    $('ai-provider-tabs').innerHTML = Object.keys(META).map(id => `
-      <button type="button" class="ai-ptab ${id === provider ? 'on' : ''}" role="tab" aria-selected="${id === provider}" data-provider="${id}">
-        ${iconSvg(id, 18)}<span>${esc(META[id].short)}</span>${keyOf(id) ? '<i class="has-key" title="API key tersimpan"></i>' : ''}
-      </button>`).join('');
+    const isCustom = provider === 'custom';
+    $('ai-provider-tabs').innerHTML = Object.keys(META).map(id => {
+      const hasConfig = id === 'custom' ? !!endpointOf() : !!keyOf(id);
+      return `<button type="button" class="ai-ptab ${id === 'custom' ? 'is-wide' : ''} ${id === provider ? 'on' : ''}" role="tab" aria-selected="${id === provider}" data-provider="${id}">
+        ${iconSvg(id, 18)}<span>${esc(META[id].short)}</span>${hasConfig ? '<i class="has-key" title="Konfigurasi tersimpan"></i>' : ''}
+      </button>`;
+    }).join('');
+    const epBox = $('ai-endpoint-box');
+    if (epBox) epBox.hidden = !isCustom;
+    if ($('ai-endpoint')) $('ai-endpoint').value = endpointOf();
     renderModels();
     $('ai-key').value = keyOf(provider);
     $('ai-key').type = 'password';
-    $('ai-key-link').setAttribute('href', META[provider].keyUrl);
-    $('ai-key-state').textContent = keyOf(provider)
-      ? `API key ${META[provider].label} tersimpan di browser ini.`
-      : `Belum ada API key untuk ${META[provider].label}.`;
+    $('ai-key').placeholder = isCustom ? 'API key (opsional jika endpoint tidak butuh auth)' : 'Tempel API key milik Anda';
+    const keyLink = $('ai-key-link');
+    if (META[provider].keyUrl) {
+      keyLink.setAttribute('href', META[provider].keyUrl);
+      keyLink.hidden = false;
+    } else {
+      keyLink.hidden = true;
+    }
+    if (isCustom) {
+      $('ai-key-state').textContent = endpointOf()
+        ? `Custom API aktif: ${endpointOf()}${keyOf(provider) ? ' (dengan API key)' : ' (tanpa API key)'}`
+        : 'Isi Endpoint URL lalu klik Simpan Key untuk mengaktifkan Custom API.';
+    } else {
+      $('ai-key-state').textContent = keyOf(provider)
+        ? `API key ${META[provider].label} tersimpan di browser ini.`
+        : `Belum ada API key untuk ${META[provider].label}.`;
+    }
     document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-checked', String(button.dataset.themeChoice === state.theme)));
     icons();
   }
@@ -574,6 +601,10 @@ const AITutor = (() => {
   }
 
   function saveKey() {
+    if (state.provider === 'custom' && $('ai-endpoint')) {
+      const ep = $('ai-endpoint').value.trim();
+      if (ep) store.set(KEYS.endpointCustom, ep); else store.remove(KEYS.endpointCustom);
+    }
     const key = $('ai-key').value.trim();
     if (key) store.set('coy_ai_key_' + state.provider, key); else store.remove('coy_ai_key_' + state.provider);
     renderSettings();
@@ -582,6 +613,7 @@ const AITutor = (() => {
   }
 
   function deleteKey() {
+    if (state.provider === 'custom') store.remove(KEYS.endpointCustom);
     store.remove('coy_ai_key_' + state.provider);
     renderSettings();
     renderStatus();
