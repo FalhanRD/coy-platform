@@ -433,14 +433,34 @@ $asset = 'coy_asset';
         <div class="adm-glass adm-card-pad">
           <div class="adm-card-top">
             <div>
-              <h3>Status Server Wasmer (GraphQL)</h3>
-              <p class="adm-muted">Data deployment live dari <code>registry.wasmer.io/graphql</code> memakai <code>WASMER_API_TOKEN</code>.</p>
+              <h3>Status Server &amp; Resource Wasmer (GraphQL)</h3>
+              <p class="adm-muted">Metrik CPU, Memory, Network, dan Requests asli dari <code>registry.wasmer.io/graphql</code>.</p>
             </div>
-            <button type="button" id="adm-wasmer-refresh" class="adm-btn adm-btn-ghost adm-btn-sm">
-              <i data-lucide="refresh-cw"></i><span>Cek Wasmer</span>
-            </button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select id="adm-wasmer-range" class="adm-select-sm" aria-label="Rentang waktu metrik Wasmer">
+                <option value="24h">Last 24 hours</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+              </select>
+              <button type="button" id="adm-wasmer-refresh" class="adm-btn adm-btn-ghost adm-btn-sm">
+                <i data-lucide="refresh-cw"></i><span>Cek Wasmer</span>
+              </button>
+            </div>
           </div>
           <div id="adm-wasmer-box" class="adm-muted">Klik <strong>Cek Wasmer</strong> atau buka tab ini setelah <code>WASMER_API_TOKEN</code> diatur di Environment Variables.</div>
+        </div>
+
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Status OnlineCompiler.io</h3>
+              <p class="adm-muted">Status kesehatan sandbox &amp; kuota dari <code>api.onlinecompiler.io</code> (gratis, tanpa memotong kuota).</p>
+            </div>
+            <button type="button" id="adm-compiler-refresh" class="adm-btn adm-btn-ghost adm-btn-sm">
+              <i data-lucide="refresh-cw"></i><span>Cek Compiler</span>
+            </button>
+          </div>
+          <div id="adm-compiler-box" class="adm-muted">Memuat status OnlineCompiler.io…</div>
         </div>
 
         <div class="adm-glass adm-card-pad">

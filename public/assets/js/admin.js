@@ -74,9 +74,25 @@
     $('adm-dashboard').hidden = false;
   }
 
-  function switchTab(tab) {
+  const TAB_KEY = 'coy_admin_active_tab';
+
+  function resolveInitialTab() {
+    const hashTab = String(location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    if (hashTab && TAB_META[hashTab]) return hashTab;
+    try {
+      const saved = localStorage.getItem(TAB_KEY) || '';
+      if (saved && TAB_META[saved]) return saved;
+    } catch {}
+    return 'overview';
+  }
+
+  function switchTab(tab, updateUrl = true) {
     if (!TAB_META[tab]) tab = 'overview';
     state.activeTab = tab;
+    try { localStorage.setItem(TAB_KEY, tab); } catch {}
+    if (updateUrl && location.hash !== '#' + tab) {
+      history.replaceState(null, '', '#' + tab);
+    }
     $('adm-page-title').textContent = TAB_META[tab].title;
     $('adm-page-sub').textContent = TAB_META[tab].sub;
     document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -85,17 +101,24 @@
     document.querySelectorAll('[data-panel]').forEach(panel => {
       panel.hidden = panel.dataset.panel !== tab;
     });
-    if (tab === 'diagnostics') loadWasmer();
+    // Sembunyikan filter rentang waktu pengunjung pada tab yang tidak memakainya
+    const pillRow = document.querySelector('.adm-pills-row');
+    if (pillRow) {
+      pillRow.style.display = (tab === 'overview' || tab === 'analytics') ? '' : 'none';
+    }
+    if (tab === 'diagnostics') { loadWasmer(); loadCompiler(); }
     closeSidebar();
     icons();
   }
 
   function openSidebar() {
     $('adm-sidebar')?.classList.add('is-open');
+    document.body.classList.add('adm-menu-open');
     if ($('adm-sidebar-backdrop')) $('adm-sidebar-backdrop').hidden = false;
   }
   function closeSidebar() {
     $('adm-sidebar')?.classList.remove('is-open');
+    document.body.classList.remove('adm-menu-open');
     if ($('adm-sidebar-backdrop')) $('adm-sidebar-backdrop').hidden = true;
   }
 
@@ -108,9 +131,71 @@
 
   function fmtBytes(bytes) {
     if (!bytes) return '0 B';
-    const u = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.min(u.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-    return (bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0) + ' ' + u[i];
+    const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.min(u.length - 1, Math.floor(Math.log(Math.max(1, bytes)) / Math.log(1024)));
+    return (bytes / Math.pow(1024, i)).toFixed(i ? (bytes >= 1024 * 1024 * 100 ? 1 : 2) : 0) + ' ' + u[i];
+  }
+
+  function fmtCpu(ms) {
+    const n = Number(ms || 0);
+    if (n < 1000) return `${Math.round(n)} ms`;
+    const sec = n / 1000;
+    if (sec < 60) return `${sec.toFixed(sec >= 10 ? 1 : 2)} s`;
+    const min = sec / 60;
+    if (min < 60) return `${min.toFixed(1)} min`;
+    return `${(min / 60).toFixed(2)} jam`;
+  }
+
+  function fmtMemGbh(gbh) {
+    const n = Number(gbh || 0);
+    if (n <= 0) return '0 GB·h';
+    if (n < 0.01) return `${(n * 1024).toFixed(2)} MB·h`;
+    return `${n.toFixed(n >= 10 ? 1 : 3)} GB·h`;
+  }
+
+  function renderWasmerSeriesChart(series) {
+    if (!Array.isArray(series) || series.length < 2) {
+      return '';
+    }
+    const W = 760;
+    const H = 135;
+    const padL = 34;
+    const padR = 14;
+    const padT = 16;
+    const padB = 24;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+    const baseY = padT + chartH;
+    const reqs = series.map(p => Number(p.requests || 0));
+    const maxV = Math.max(4, ...reqs);
+    const pts = series.map((p, i) => ({
+      x: padL + (i / (series.length - 1)) * chartW,
+      y: padT + chartH - (Number(p.requests || 0) / maxV) * chartH,
+      label: p.at,
+      v: Number(p.requests || 0),
+    }));
+    const lineD = buildSmoothPath(pts);
+    const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z`;
+    const firstLbl = pts[0].label ? new Date(pts[0].label).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    const lastLbl = pts[pts.length - 1].label ? new Date(pts[pts.length - 1].label).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    return `<div class="adm-wm-chart">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Grafik requests Wasmer">
+        <defs>
+          <linearGradient id="admWmGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+        <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="rgba(255,255,255,0.08)"/>
+        <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#8e8599" font-size="10">${maxV}</text>
+        <text x="${padL - 8}" y="${baseY + 3}" text-anchor="end" fill="#8e8599" font-size="10">0</text>
+        <path d="${areaD}" fill="url(#admWmGrad)"/>
+        <path d="${lineD}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="${padL}" y="${H - 6}" fill="#8e8599" font-size="10">${esc(firstLbl)}</text>
+        <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#8e8599" font-size="10">${esc(lastLbl)}</text>
+      </svg>
+    </div>`;
   }
 
   function renderAnnouncementPreview() {
@@ -442,9 +527,16 @@
   async function loadWasmer() {
     const box = $('adm-wasmer-box');
     if (!box) return;
+    const range = $('adm-wasmer-range')?.value || '24h';
     box.innerHTML = '<span class="adm-muted">Menghubungi Wasmer GraphQL API…</span>';
     try {
-      const data = await api('wasmer');
+      const res = await fetch('/api/admin?action=wasmer&range=' + encodeURIComponent(range), {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await res.json().catch(() => ({ status: 'error', message: 'Respons server tidak valid.' }));
+      if (res.status === 401) { showLogin(); throw new Error(data.message || 'Sesi berakhir.'); }
+      if (!res.ok || data.status === 'error') throw new Error(data.message || 'Gagal mengambil data Wasmer.');
       const w = data.wasmer || {};
       if (!w.configured) {
         box.innerHTML = `<p class="adm-muted">${esc(w.message || 'WASMER_API_TOKEN belum diisi.')}</p>
@@ -455,17 +547,90 @@
         box.innerHTML = `<p class="adm-error" style="margin:0">${esc(w.message || 'Gagal mengambil data Wasmer.')}</p>`;
         return;
       }
+
+      const m = w.metrics || {};
+      const rq = m.requests || {};
+      const wl = m.workloads || {};
+      const inB = Number(wl.ingress_bytes || 0);
+      const outB = Number(wl.egress_bytes || 0);
+      const totalNet = inB + outB;
+
+      const metricCards = `<div class="adm-wasmer-metrics">
+        <div class="adm-wm-card">
+          <span>Total Requests</span>
+          <strong>${Number(rq.total || 0).toLocaleString('id-ID')}</strong>
+          <small>${Number(rq.unique_users || 0).toLocaleString('id-ID')} unique · ${Number(rq.cached_pct || 0).toFixed(1)}% cached</small>
+        </div>
+        <div class="adm-wm-card">
+          <span>CPU Time</span>
+          <strong>${esc(fmtCpu(wl.real_cpu_ms || 0))}</strong>
+          <small>Wall time: ${esc(fmtCpu(wl.wall_cpu_ms || 0))}</small>
+        </div>
+        <div class="adm-wm-card">
+          <span>Provisioned Memory</span>
+          <strong>${esc(fmtMemGbh(wl.memory_gbh || 0))}</strong>
+          <small>${Number(wl.count || 0).toLocaleString('id-ID')} workloads</small>
+        </div>
+        <div class="adm-wm-card">
+          <span>Network Transfer</span>
+          <strong>${esc(fmtBytes(totalNet))}</strong>
+          <small>In: ${esc(fmtBytes(inB))} · Out: ${esc(fmtBytes(outB))}</small>
+        </div>
+      </div>`;
+
+      const chartHtml = renderWasmerSeriesChart(m.series || []);
       const versions = Array.isArray(w.versions) ? w.versions : [];
       const vList = versions.length
         ? `<div class="adm-top-list" style="margin-top:12px">${versions.map(v => `<span class="adm-page-chip">v${esc(v.version || '?')} <b>${esc(fmtDate(v.created_at))}</b></span>`).join('')}</div>`
         : '';
       const safeUrl = safeHttpUrl(w.url);
-      box.innerHTML = `<dl class="adm-diag">
+      box.innerHTML = `${metricCards}${chartHtml}<dl class="adm-diag">
         <div class="adm-diag-item"><dt>App</dt><dd class="adm-diag-ok">${esc(w.owner)}/${esc(w.name)}</dd></div>
         <div class="adm-diag-item"><dt>Versi Aktif</dt><dd>v${esc(w.active_version || '—')}</dd></div>
-        <div class="adm-diag-item"><dt>Update Terakhir</dt><dd>${esc(fmtDate(w.updated_at))}</dd></div>
+        <div class="adm-diag-item"><dt>HTTP Status (${esc(w.range_label || range)})</dt><dd>2xx: ${Number(rq.http_2xx || 0)} · 4xx: ${Number(rq.http_4xx || 0)} · 5xx: ${Number(rq.http_5xx || 0)}</dd></div>
         <div class="adm-diag-item"><dt>URL Live</dt><dd>${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color:var(--accent-strong);text-decoration:none">${esc(safeUrl)}</a>` : '—'}</dd></div>
       </dl>${vList}`;
+    } catch (err) {
+      box.innerHTML = `<p class="adm-error" style="margin:0">${esc(err.message)}</p>`;
+    }
+  }
+
+  async function loadCompiler() {
+    const box = $('adm-compiler-box');
+    if (!box) return;
+    box.innerHTML = '<span class="adm-muted">Mengecek api.onlinecompiler.io…</span>';
+    try {
+      const data = await api('compiler');
+      const c = data.compiler || {};
+      const h = c.health || null;
+      const u = c.usage || null;
+      if (!h) {
+        box.innerHTML = `<p class="adm-error" style="margin:0">OnlineCompiler tidak dapat dijangkau: ${esc(c.health_error || 'unknown')}</p>`;
+        return;
+      }
+      const ch = h.checks || {};
+      const okCls = v => v === 'ok' ? 'adm-diag-ok' : 'adm-diag-bad';
+      let usageHtml = '';
+      if (u && typeof u.submissions !== 'undefined' && typeof u.monthly_limit !== 'undefined') {
+        const used = Number(u.submissions || 0);
+        const limit = Number(u.monthly_limit || 1);
+        const pct = Math.min(100, Math.round((used / limit) * 100));
+        usageHtml = `<div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+            <span>Kuota bulan ini</span>
+            <strong>${used.toLocaleString('id-ID')} / ${limit.toLocaleString('id-ID')} (${pct}%)</strong>
+          </div>
+          <div class="adm-dev-bar" style="margin:0"><span class="adm-dev-seg adm-c-mob" style="width:${pct}%"></span></div>
+        </div>`;
+      } else {
+        usageHtml = `<p class="adm-muted" style="margin-top:10px">Untuk grafik detail runs/bahasa &amp; riwayat penuh, buka <a href="https://api.onlinecompiler.io" target="_blank" rel="noopener" style="color:var(--accent-strong);text-decoration:none">dashboard api.onlinecompiler.io ↗</a>.</p>`;
+      }
+      box.innerHTML = `<dl class="adm-diag">
+        <div class="adm-diag-item"><dt>Status Global</dt><dd class="${okCls(h.status)}">${esc(String(h.status || '').toUpperCase())}</dd></div>
+        <div class="adm-diag-item"><dt>Latency Sandbox</dt><dd>${esc(h.run_seconds != null ? h.run_seconds + ' s' : '—')}</dd></div>
+        <div class="adm-diag-item"><dt>Database / Queue / Sandbox</dt><dd class="${okCls(ch.sandbox)}">${esc(ch.database || '—')} · ${esc(ch.queue || '—')} · ${esc(ch.sandbox || '—')}</dd></div>
+        <div class="adm-diag-item"><dt>COMPILER_API_KEY</dt><dd class="${c.key_configured ? 'adm-diag-ok' : 'adm-diag-bad'}">${c.key_configured ? 'Terpasang' : 'Belum diisi'}</dd></div>
+      </dl>${usageHtml}`;
     } catch (err) {
       box.innerHTML = `<p class="adm-error" style="margin:0">${esc(err.message)}</p>`;
     }
@@ -562,6 +727,7 @@
         });
         $('adm-password').value = '';
         showDashboard();
+        switchTab(resolveInitialTab(), false);
         await loadStatus();
         toast('Berhasil masuk ke COY Control.', 'success');
       } catch (err) {
@@ -630,6 +796,8 @@
     document.querySelectorAll('[data-save-config]').forEach(btn => btn.addEventListener('click', saveAllConfig));
 
     $('adm-wasmer-refresh')?.addEventListener('click', loadWasmer);
+    $('adm-wasmer-range')?.addEventListener('change', loadWasmer);
+    $('adm-compiler-refresh')?.addEventListener('click', loadCompiler);
 
     $('adm-refresh')?.addEventListener('click', async () => {
       try {
@@ -687,6 +855,14 @@
   bindEvents();
   icons();
   if (body.dataset.configured === '1' && body.dataset.loggedIn === '1') {
+    const initialTab = resolveInitialTab();
+    switchTab(initialTab, false);
     loadStatus().catch(err => toast(err.message, 'error'));
   }
+  window.addEventListener('hashchange', () => {
+    const hashTab = String(location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    if (hashTab && TAB_META[hashTab] && hashTab !== state.activeTab) {
+      switchTab(hashTab, false);
+    }
+  });
 })();

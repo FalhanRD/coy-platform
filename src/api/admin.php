@@ -117,7 +117,7 @@ function adminCountCourses(): array
 }
 
 $method = apiBoot(['GET', 'POST'], false);
-$allowedActions = ['login', 'logout', 'status', 'toggle_site', 'save', 'clear_ratelimit', 'clear_temp', 'clear_analytics', 'wasmer'];
+$allowedActions = ['login', 'logout', 'status', 'toggle_site', 'save', 'clear_ratelimit', 'clear_temp', 'clear_analytics', 'wasmer', 'compiler'];
 $action = strtolower(trim((string) ($_GET['action'] ?? ($method === 'GET' ? 'status' : ''))));
 if (!in_array($action, $allowedActions, true)) {
     respond(404, ['status' => 'error', 'message' => 'Aksi admin tidak dikenal.']);
@@ -275,7 +275,70 @@ if ($action === 'clear_analytics') {
 
 if ($action === 'wasmer') {
     requireAdminAuth();
-    respond(200, ['status' => 'ok', 'wasmer' => WasmerClient::fetchStatus()]);
+    $range = strtolower(trim((string) ($_GET['range'] ?? '24h')));
+    if (!in_array($range, ['24h', '7d', '30d'], true)) {
+        $range = '24h';
+    }
+    respond(200, ['status' => 'ok', 'wasmer' => WasmerClient::fetchStatus($range)]);
+}
+
+if ($action === 'compiler') {
+    requireAdminAuth();
+    $httpGetJson = static function (string $url, array $headers = []): array {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_CONNECTTIMEOUT => 4,
+            ]);
+            $raw = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $err = curl_error($ch);
+            curl_close($ch);
+            if ($raw === false) return ['ok' => false, 'code' => 0, 'error' => $err ?: 'Koneksi gagal'];
+            $data = json_decode((string) $raw, true);
+            return ['ok' => $code >= 200 && $code < 300 && is_array($data), 'code' => $code, 'data' => is_array($data) ? $data : null];
+        }
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'header' => implode("\r\n", $headers),
+                'timeout' => 8,
+                'ignore_errors' => true,
+            ],
+        ]);
+        $raw = @file_get_contents($url, false, $ctx);
+        if ($raw === false) return ['ok' => false, 'code' => 0, 'error' => 'Koneksi gagal'];
+        preg_match('#HTTP/\S+\s+(\d+)#', $http_response_header[0] ?? '', $m);
+        $code = (int) ($m[1] ?? 0);
+        $data = json_decode((string) $raw, true);
+        return ['ok' => $code >= 200 && $code < 300 && is_array($data), 'code' => $code, 'data' => is_array($data) ? $data : null];
+    };
+
+    $healthRes = $httpGetJson('https://api.onlinecompiler.io/api/health/', ['Accept: application/json']);
+    $apiKey = trim(SiteConfig::envValue('COMPILER_API_KEY'));
+    $usage = null;
+    if ($apiKey !== '') {
+        $uRes = $httpGetJson('https://api.onlinecompiler.io/api/usage/', [
+            'Accept: application/json',
+            'Authorization: ' . $apiKey,
+        ]);
+        if ($uRes['ok'] && is_array($uRes['data'])) {
+            $usage = $uRes['data'];
+        }
+    }
+
+    respond(200, [
+        'status' => 'ok',
+        'compiler' => [
+            'key_configured' => $apiKey !== '',
+            'health' => $healthRes['ok'] ? $healthRes['data'] : null,
+            'health_error' => $healthRes['ok'] ? '' : ($healthRes['error'] ?? ('HTTP ' . $healthRes['code'])),
+            'usage' => $usage,
+        ],
+    ]);
 }
 
 respond(404, ['status' => 'error', 'message' => 'Aksi admin tidak dikenal.']);
