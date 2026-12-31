@@ -684,9 +684,9 @@
       const w = data.wasmer || {};
       if (!w.configured) {
         const dk = w.debug_keys || {};
-        box.innerHTML = `<p class="adm-muted">${esc(w.message || 'WASMER_API_TOKEN belum diisi.')}</p>
-          <p class="adm-muted" style="margin-top:8px">Env var yang dipakai: <code>WASMER_API_TOKEN</code> (wajib; alias <code>WASMER_TOKEN</code>), <code>WASMER_APP_OWNER</code> &amp; <code>WASMER_APP_NAME</code> (opsional).</p>
-          <p class="adm-muted" style="margin-top:6px">Cek runtime: getenv=<code>${dk.getenv ? 'ada' : 'kosong'}</code> · _ENV=<code>${dk.env ? 'ada' : 'kosong'}</code> · _SERVER=<code>${dk.server ? 'ada' : 'kosong'}</code> · alias=<code>${dk.alias_token ? 'ada' : 'kosong'}</code></p>`;
+        box.innerHTML = `<p class="adm-muted">${esc(w.message || 'COY_WASMER_TOKEN belum diisi.')}</p>
+          <p class="adm-muted" style="margin-top:8px">Env var yang disarankan (bebas reserved prefix): <code>COY_WASMER_TOKEN</code> + <code>COY_WASMER_OWNER</code> (mis. <code>zcouriousel28</code>).</p>
+          <p class="adm-muted" style="margin-top:6px">Cek runtime: COY_WASMER_TOKEN=<code>${dk.coy_token ? 'ada' : 'kosong'}</code> · WASMER_API_TOKEN(getenv/env/server)=<code>${dk.getenv ? '1' : '0'}/${dk.env ? '1' : '0'}/${dk.server ? '1' : '0'}</code></p>`;
         return;
       }
       if (!w.ok) {
