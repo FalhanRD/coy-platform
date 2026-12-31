@@ -7,9 +7,12 @@ declare(strict_types=1);
  */
 if (!defined('COY_ROOT')) { http_response_code(403); exit; }
 
+require_once __DIR__ . '/KvStore.php';
+
 final class SiteConfig
 {
     public const FILE = COY_ROOT . '/storage/site-config.json';
+    private const KV_KEY = 'coy:site_config';
 
     public static function defaults(): array
     {
@@ -73,6 +76,12 @@ final class SiteConfig
     public static function load(): array
     {
         $defaults = self::defaults();
+        if (KvStore::isRemote()) {
+            $remote = KvStore::getJson(self::KV_KEY);
+            if (is_array($remote)) {
+                return self::normalize($remote);
+            }
+        }
         if (!is_file(self::FILE)) {
             return $defaults;
         }
@@ -128,6 +137,13 @@ final class SiteConfig
         $clean['updated_at'] = gmdate('c');
         $clean['updated_by'] = $updatedBy;
 
+        if (KvStore::isRemote()) {
+            if (KvStore::setJson(self::KV_KEY, $clean)) {
+                return $clean;
+            }
+            throw new RuntimeException('Gagal menyimpan ke Upstash Redis: ' . (KvStore::lastError() ?: 'cek URL/Token.'));
+        }
+
         $dir = dirname(self::FILE);
         if (!is_dir($dir)) {
             @mkdir($dir, 0775, true);
@@ -137,7 +153,9 @@ final class SiteConfig
         $tmp = self::FILE . '.tmp.' . bin2hex(random_bytes(4));
         if (@file_put_contents($tmp, $json, LOCK_EX) === false || !@rename($tmp, self::FILE)) {
             @unlink($tmp);
-            throw new RuntimeException('Gagal menyimpan storage/site-config.json. Pastikan folder storage/ bisa ditulis.');
+            if (@file_put_contents(self::FILE, $json) === false) {
+                throw new RuntimeException('Gagal menyimpan storage/site-config.json. Pastikan folder storage/ bisa ditulis atau aktifkan Upstash Redis.');
+            }
         }
         return $clean;
     }

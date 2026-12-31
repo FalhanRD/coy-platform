@@ -1,6 +1,6 @@
 <?php
 /**
- * Panel Kontrol Admin COY (/admin) — standalone agar tetap bisa diakses saat situs dimatikan (maintenance).
+ * Panel Kontrol Admin COY (/admin) — Dark Bento Dashboard dengan sidebar multi-tab.
  * Variabel: $adminConfigured, $adminLoggedIn
  */
 $asset = 'coy_asset';
@@ -13,7 +13,7 @@ $asset = 'coy_asset';
 <title>Control Panel — COY Admin</title>
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0d0c11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -21,320 +21,463 @@ $asset = 'coy_asset';
 </head>
 <body class="adm-body" data-configured="<?= $adminConfigured ? '1' : '0' ?>" data-logged-in="<?= $adminLoggedIn ? '1' : '0' ?>">
 
-  <!-- Top Bar -->
-  <header class="adm-topbar">
-    <div class="adm-topbar-inner">
+  <!-- Ambient Glow Backdrop -->
+  <div class="adm-ambient" aria-hidden="true"></div>
+
+  <!-- 1. Setup Guide (jika COY_ADMIN_PASSWORD belum diisi) -->
+  <section id="adm-setup" class="adm-auth-wrap" <?= $adminConfigured ? 'hidden' : '' ?>>
+    <div class="adm-glass adm-auth-card">
+      <div class="adm-auth-ico adm-ico-warn"><i data-lucide="shield-alert"></i></div>
+      <h1>Password Admin Belum Diatur</h1>
+      <p class="adm-muted">Untuk keamanan, panel kontrol tidak memakai password default. Tambahkan environment variable berikut lalu muat ulang halaman ini:</p>
+      <pre class="adm-code">COY_ADMIN_PASSWORD=password_kuat_kamu</pre>
+      <ul class="adm-setup-list">
+        <li><strong>Di lokal:</strong> taruh di file <code>.env</code> pada root proyek.</li>
+        <li><strong>Di Wasmer:</strong> buka dashboard app &rarr; <em>Settings / Environment Variables</em> &rarr; tambahkan <code>COY_ADMIN_PASSWORD</code>.</li>
+        <li><strong>Opsional (hard-off):</strong> set <code>SITE_MAINTENANCE=1</code> di Wasmer jika ingin mematikan situs lintas redeploy.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. Login Form -->
+  <section id="adm-login-view" class="adm-auth-wrap" <?= (!$adminConfigured || $adminLoggedIn) ? 'hidden' : '' ?>>
+    <div class="adm-glass adm-auth-card">
+      <div class="adm-login-brand">
+        <img src="/assets/img/favicon.svg" width="38" height="38" alt="COY">
+        <span>COY Control</span>
+      </div>
+      <h1>Masuk ke Dashboard</h1>
+      <p class="adm-muted">Masukkan <code>COY_ADMIN_PASSWORD</code> untuk mengelola status situs, analitik, dan fitur.</p>
+      <form id="adm-login-form" class="adm-form" autocomplete="off">
+        <label class="adm-label" for="adm-password">Password Admin</label>
+        <div class="adm-pass-wrap">
+          <input id="adm-password" type="password" class="adm-input" placeholder="••••••••••••" required autofocus>
+          <button type="button" id="adm-pass-toggle" class="adm-icon-btn" aria-label="Tampilkan password"><i data-lucide="eye"></i></button>
+        </div>
+        <p id="adm-login-err" class="adm-error" hidden></p>
+        <button type="submit" id="adm-login-btn" class="adm-btn adm-btn-accent adm-btn-full">
+          <i data-lucide="log-in"></i><span>Masuk</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. Dashboard Shell (Sidebar + Content) -->
+  <div id="adm-dashboard" class="adm-shell" <?= $adminLoggedIn ? '' : 'hidden' ?>>
+
+    <!-- Left Sidebar -->
+    <aside class="adm-sidebar" id="adm-sidebar">
       <a href="/admin" class="adm-brand">
-        <img src="/assets/img/favicon.svg" width="32" height="32" alt="COY">
+        <img src="/assets/img/favicon.svg" width="30" height="30" alt="COY">
         <div>
-          <strong>COY Control Panel</strong>
-          <span>Manajemen situs &amp; status live</span>
+          <strong>COY Control</strong>
+          <span>Admin Console</span>
         </div>
       </a>
-      <div class="adm-topbar-actions">
-        <a href="/home" target="_blank" rel="noopener" class="adm-btn adm-btn-ghost">
+
+      <nav class="adm-nav" aria-label="Menu Admin">
+        <button type="button" class="adm-nav-item is-active" data-tab="overview">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="analytics">
+          <i data-lucide="bar-chart-3"></i><span>Analytics</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="features">
+          <i data-lucide="sliders-horizontal"></i><span>Kontrol Fitur</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="maintenance">
+          <i data-lucide="construction"></i><span>Maintenance</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="announcement">
+          <i data-lucide="megaphone"></i><span>Pengumuman</span>
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="diagnostics">
+          <i data-lucide="activity"></i><span>Diagnostik</span>
+        </button>
+      </nav>
+
+      <div class="adm-sidebar-foot">
+        <a href="/home" target="_blank" rel="noopener" class="adm-nav-item">
           <i data-lucide="external-link"></i><span>Buka Situs</span>
         </a>
-        <button type="button" id="adm-logout" class="adm-btn adm-btn-danger-soft" hidden>
+        <button type="button" id="adm-logout" class="adm-nav-item adm-nav-danger">
           <i data-lucide="log-out"></i><span>Keluar</span>
         </button>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <main class="adm-main">
+    <!-- Main Area -->
+    <div class="adm-workspace">
 
-    <!-- 1. Setup Guide (jika COY_ADMIN_PASSWORD belum diisi) -->
-    <section id="adm-setup" class="adm-auth-wrap" <?= $adminConfigured ? 'hidden' : '' ?>>
-      <div class="adm-card adm-auth-card">
-        <div class="adm-auth-ico adm-ico-warn"><i data-lucide="shield-alert"></i></div>
-        <h1>Password Admin Belum Diatur</h1>
-        <p class="adm-muted">Untuk keamanan, panel kontrol tidak memakai password default. Tambahkan environment variable berikut lalu muat ulang halaman ini:</p>
-        <pre class="adm-code">COY_ADMIN_PASSWORD=password_kuat_kamu</pre>
-        <ul class="adm-setup-list">
-          <li><strong>Di lokal:</strong> taruh di file <code>.env</code> pada root proyek.</li>
-          <li><strong>Di Wasmer:</strong> buka dashboard app &rarr; <em>Settings / Environment Variables</em> &rarr; tambahkan <code>COY_ADMIN_PASSWORD</code>.</li>
-          <li><strong>Opsional (hard-off):</strong> set <code>SITE_MAINTENANCE=1</code> di Wasmer jika ingin mematikan situs secara permanen lintas redeploy.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 2. Login Form -->
-    <section id="adm-login-view" class="adm-auth-wrap" <?= (!$adminConfigured || $adminLoggedIn) ? 'hidden' : '' ?>>
-      <div class="adm-card adm-auth-card">
-        <div class="adm-auth-ico"><i data-lucide="lock-keyhole"></i></div>
-        <h1>Masuk ke Control Panel</h1>
-        <p class="adm-muted">Masukkan <code>COY_ADMIN_PASSWORD</code> untuk mengatur status ON/OFF situs, fitur, dan banner pengumuman.</p>
-        <form id="adm-login-form" class="adm-form" autocomplete="off">
-          <label class="adm-label" for="adm-password">Password Admin</label>
-          <div class="adm-pass-wrap">
-            <input id="adm-password" type="password" class="adm-input" placeholder="••••••••••••" required autofocus>
-            <button type="button" id="adm-pass-toggle" class="adm-icon-btn" aria-label="Tampilkan password"><i data-lucide="eye"></i></button>
-          </div>
-          <p id="adm-login-err" class="adm-error" hidden></p>
-          <button type="submit" id="adm-login-btn" class="adm-btn adm-btn-primary adm-btn-full">
-            <i data-lucide="log-in"></i><span>Masuk</span>
+      <!-- Top Header -->
+      <header class="adm-head">
+        <div class="adm-head-left">
+          <button type="button" id="adm-menu-btn" class="adm-icon-btn adm-mobile-menu" aria-label="Buka menu">
+            <i data-lucide="menu"></i>
           </button>
-        </form>
-      </div>
-    </section>
+          <div>
+            <h1 id="adm-page-title">Welcome, Admin</h1>
+            <p id="adm-page-sub" class="adm-muted">Ringkasan performa situs &amp; kontrol platform COY.</p>
+          </div>
+        </div>
+        <div class="adm-head-right">
+          <button type="button" id="adm-refresh" class="adm-icon-btn" title="Muat ulang data" aria-label="Muat ulang data">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+          <div class="adm-status-chip" id="adm-status-pill">
+            <span class="adm-status-dot"></span>
+            <span id="adm-status-label">Memuat…</span>
+          </div>
+          <div class="adm-user-chip">
+            <span class="adm-user-avatar">A</span>
+            <div>
+              <strong>Admin</strong>
+              <small id="adm-updated-at">—</small>
+            </div>
+          </div>
+        </div>
+      </header>
 
-    <!-- 3. Dashboard Utama -->
-    <section id="adm-dashboard" class="adm-dash" <?= $adminLoggedIn ? '' : 'hidden' ?>>
-
-      <!-- Alert jika SITE_MAINTENANCE=1 aktif di env -->
+      <!-- Env Override Alert -->
       <div id="adm-env-alert" class="adm-alert" hidden>
         <i data-lucide="alert-triangle"></i>
         <div>
           <strong>Override Environment Aktif (<code>SITE_MAINTENANCE=1</code>)</strong>
-          <p>Situs dipaksa OFFLINE dari environment variable server. Untuk menyalakan kembali sepenuhnya, ubah atau hapus <code>SITE_MAINTENANCE</code> di Wasmer / <code>.env</code>.</p>
+          <p>Situs dipaksa OFFLINE dari environment variable server. Hapus atau ubah <code>SITE_MAINTENANCE</code> di Wasmer untuk menyalakan kembali.</p>
         </div>
       </div>
 
-      <!-- Hero: Saklar ON/OFF Situs -->
-      <div id="adm-power-card" class="adm-card adm-power">
-        <div class="adm-power-left">
-          <div class="adm-status-pill" id="adm-status-pill">
-            <span class="adm-status-dot"></span>
-            <span id="adm-status-label">Memuat…</span>
-          </div>
-          <h2 id="adm-power-title">Status Situs COY</h2>
-          <p id="adm-power-desc" class="adm-muted">Kontrol apakah pengunjung bisa mengakses platform secara normal atau melihat halaman pemeliharaan (HTTP 503).</p>
-          <div class="adm-power-meta">
-            <span><i data-lucide="clock"></i> Terakhir diubah: <strong id="adm-updated-at">—</strong></span>
-          </div>
+      <!-- Filter Pills Row -->
+      <div class="adm-pills-row">
+        <div class="adm-pill-group" role="tablist" aria-label="Rentang waktu statistik">
+          <button type="button" class="adm-pill is-active" role="tab" aria-selected="true" data-an-range="today">Hari Ini</button>
+          <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="week">7 Hari</button>
+          <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="all">Semua</button>
         </div>
-        <div class="adm-power-right">
-          <button type="button" id="adm-power-btn" class="adm-power-btn" disabled>
-            <i data-lucide="power"></i>
-            <span id="adm-power-btn-label">Memuat…</span>
-          </button>
+        <button type="button" id="adm-save-btn-top" class="adm-btn adm-btn-accent adm-btn-sm">
+          <i data-lucide="save"></i><span>Simpan Pengaturan</span>
+        </button>
+      </div>
+
+      <!-- ===== TAB: OVERVIEW (Bento Grid ala referensi) ===== -->
+      <div class="adm-tab-panel" data-panel="overview">
+        <div class="adm-bento-top">
+
+          <!-- Kolom 1: Total Kunjungan + Site Power Card -->
+          <div class="adm-bento-col">
+            <div class="adm-glass adm-stat-hero">
+              <div class="adm-card-top">
+                <span class="adm-card-label">Total Kunjungan</span>
+                <span class="adm-mini-pill" id="adm-ov-range-pill">Hari Ini</span>
+              </div>
+              <div class="adm-big-num" id="adm-ov-views">0</div>
+              <div class="adm-sub-meta">
+                <span><i data-lucide="users"></i> <b id="adm-ov-uniques">0</b> unik</span>
+                <span class="adm-dot-sep">·</span>
+                <span id="adm-ov-storage-tag">Lokal</span>
+              </div>
+            </div>
+
+            <div class="adm-glass adm-spotlight" id="adm-power-card">
+              <span class="adm-spot-eyebrow" id="adm-spot-eyebrow">Kontrol Server</span>
+              <h3 id="adm-power-title">Situs Sedang Aktif</h3>
+              <p id="adm-power-desc" class="adm-muted">Pengunjung dapat mengakses platform secara normal.</p>
+              <button type="button" id="adm-power-btn" class="adm-btn adm-btn-glow adm-btn-full" disabled>
+                <i data-lucide="power"></i>
+                <span id="adm-power-btn-label">Memuat…</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kolom 2: Watchlist-style Halaman Terpopuler -->
+          <div class="adm-glass adm-watchlist">
+            <div class="adm-card-top">
+              <h3>Halaman Terpopuler</h3>
+              <span class="adm-mini-pill" id="adm-dev-ratio-pill">0% Mobile</span>
+            </div>
+            <div class="adm-watch-list" id="adm-ov-pages">
+              <p class="adm-muted">Belum ada data kunjungan.</p>
+            </div>
+          </div>
+
+          <!-- Kolom 3: 2x2 Quick Feature Grid (ala My Portfolio) -->
+          <div class="adm-glass adm-modules">
+            <div class="adm-card-top">
+              <h3>Modul Aktif</h3>
+              <button type="button" class="adm-mini-btn" data-jump-tab="features">See all</button>
+            </div>
+            <div class="adm-mod-grid" id="adm-ov-modules">
+              <button type="button" class="adm-mod-card" data-quick-feature="ai_tutor">
+                <span class="adm-mod-top"><i data-lucide="sparkles"></i><b class="adm-mod-state">ON</b></span>
+                <strong>AI Tutor</strong>
+                <small>/api/ai</small>
+              </button>
+              <button type="button" class="adm-mod-card" data-quick-feature="runner">
+                <span class="adm-mod-top"><i data-lucide="terminal"></i><b class="adm-mod-state">ON</b></span>
+                <strong>Code Runner</strong>
+                <small>/api/run</small>
+              </button>
+              <button type="button" class="adm-mod-card" data-quick-feature="quiz_mode">
+                <span class="adm-mod-top"><i data-lucide="clipboard-check"></i><b class="adm-mod-state">ON</b></span>
+                <strong>Mode Kuis</strong>
+                <small>/quiz</small>
+              </button>
+              <button type="button" class="adm-mod-card" data-quick-feature="course_mode">
+                <span class="adm-mod-top"><i data-lucide="book-open"></i><b class="adm-mod-state">ON</b></span>
+                <strong>Mode Materi</strong>
+                <small>/course</small>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Full-Width Bottom Performance Chart (SVG Smooth Area Curve) -->
+        <div class="adm-glass adm-chart-card">
+          <div class="adm-card-top adm-chart-header">
+            <div>
+              <h3>Aktivitas Pengunjung Per Jam (00–23 WIB)</h3>
+              <span id="adm-peak-badge" class="adm-peak-pill">Belum ada data</span>
+            </div>
+            <div class="adm-chart-legend-inline">
+              <span><i class="adm-dot adm-c-desk"></i>Desktop <b id="adm-ov-desk-pct">0%</b></span>
+              <span><i class="adm-dot adm-c-mob"></i>Mobile <b id="adm-ov-mob-pct">0%</b></span>
+              <span><i class="adm-dot adm-c-tab"></i>Tablet <b id="adm-ov-tab-pct">0%</b></span>
+            </div>
+          </div>
+          <div class="adm-svg-wrap" id="adm-area-chart"></div>
         </div>
       </div>
 
-      <!-- Statistik Pengunjung & Grafik Per Jam -->
-      <div class="adm-card adm-analytics">
-        <div class="adm-card-head adm-analytics-head">
-          <div>
-            <h3>Statistik Pengunjung</h3>
-            <p class="adm-muted">Distribusi perangkat (Mobile vs Desktop) dan jam aktif pengunjung dalam zona waktu <strong id="adm-an-tz">WIB (UTC+7)</strong>.</p>
-          </div>
-          <div class="adm-range-tabs" role="tablist" aria-label="Rentang waktu statistik">
-            <button type="button" class="adm-range-btn is-active" role="tab" aria-selected="true" data-an-range="today">Hari Ini</button>
-            <button type="button" class="adm-range-btn" role="tab" aria-selected="false" data-an-range="week">7 Hari</button>
-            <button type="button" class="adm-range-btn" role="tab" aria-selected="false" data-an-range="all">Semua</button>
-          </div>
-        </div>
-
+      <!-- ===== TAB: ANALYTICS ===== -->
+      <div class="adm-tab-panel" data-panel="analytics" hidden>
         <div class="adm-kpi-grid">
-          <div class="adm-kpi">
+          <div class="adm-glass adm-kpi">
             <span class="adm-kpi-label"><i data-lucide="eye"></i> Kunjungan</span>
             <strong id="adm-kpi-views">0</strong>
             <small id="adm-kpi-views-sub">Hari ini</small>
           </div>
-          <div class="adm-kpi">
+          <div class="adm-glass adm-kpi">
             <span class="adm-kpi-label"><i data-lucide="users"></i> Pengunjung Unik</span>
             <strong id="adm-kpi-uniques">0</strong>
             <small id="adm-kpi-uniques-sub">Estimasi harian</small>
           </div>
-          <div class="adm-kpi">
+          <div class="adm-glass adm-kpi">
             <span class="adm-kpi-label"><i data-lucide="smartphone"></i> Mobile</span>
             <strong id="adm-kpi-mobile">0%</strong>
             <small id="adm-kpi-mobile-sub">0 kunjungan</small>
           </div>
-          <div class="adm-kpi">
+          <div class="adm-glass adm-kpi">
             <span class="adm-kpi-label"><i data-lucide="monitor"></i> Desktop</span>
             <strong id="adm-kpi-desktop">0%</strong>
             <small id="adm-kpi-desktop-sub">0 kunjungan</small>
           </div>
         </div>
 
-        <!-- Proporsi Perangkat -->
-        <div class="adm-dev-wrap">
-          <div class="adm-dev-bar" aria-label="Proporsi perangkat pengunjung">
-            <span id="adm-dev-desktop-bar" class="adm-dev-seg adm-dev-desktop" style="width:0%"></span>
-            <span id="adm-dev-mobile-bar" class="adm-dev-seg adm-dev-mobile" style="width:0%"></span>
-            <span id="adm-dev-tablet-bar" class="adm-dev-seg adm-dev-tablet" style="width:0%"></span>
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <h3>Proporsi Perangkat</h3>
+            <span class="adm-mini-pill" id="adm-an-tz">WIB (UTC+7)</span>
+          </div>
+          <div class="adm-dev-bar">
+            <span id="adm-dev-desktop-bar" class="adm-dev-seg adm-c-desk" style="width:0%"></span>
+            <span id="adm-dev-mobile-bar" class="adm-dev-seg adm-c-mob" style="width:0%"></span>
+            <span id="adm-dev-tablet-bar" class="adm-dev-seg adm-c-tab" style="width:0%"></span>
           </div>
           <div class="adm-dev-legend">
-            <span><i class="adm-dot adm-dev-desktop"></i>Desktop: <strong id="adm-leg-desktop">0</strong></span>
-            <span><i class="adm-dot adm-dev-mobile"></i>Mobile: <strong id="adm-leg-mobile">0</strong></span>
-            <span><i class="adm-dot adm-dev-tablet"></i>Tablet: <strong id="adm-leg-tablet">0</strong></span>
+            <span><i class="adm-dot adm-c-desk"></i>Desktop: <strong id="adm-leg-desktop">0</strong></span>
+            <span><i class="adm-dot adm-c-mob"></i>Mobile: <strong id="adm-leg-mobile">0</strong></span>
+            <span><i class="adm-dot adm-c-tab"></i>Tablet: <strong id="adm-leg-tablet">0</strong></span>
           </div>
         </div>
 
-        <!-- Grafik Aktivitas Per Jam -->
-        <div class="adm-chart-box">
-          <div class="adm-chart-top">
-            <div>
-              <strong>Aktivitas Pengunjung Per Jam (00–23 WIB)</strong>
-              <span id="adm-peak-badge" class="adm-peak-badge">Belum ada data</span>
-            </div>
-            <button type="button" id="adm-clear-analytics" class="adm-btn adm-btn-ghost adm-btn-xs">
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <h3>Distribusi Kunjungan Per Jam</h3>
+            <button type="button" id="adm-clear-analytics" class="adm-btn adm-btn-ghost adm-btn-sm">
               <i data-lucide="rotate-ccw"></i><span>Reset Statistik</span>
             </button>
           </div>
-          <div id="adm-hourly-chart" class="adm-hourly-chart" role="img" aria-label="Grafik jumlah kunjungan per jam"></div>
+          <div id="adm-hourly-chart" class="adm-hourly-chart" role="img" aria-label="Grafik batang kunjungan per jam"></div>
         </div>
 
-        <!-- Halaman Populer -->
-        <div class="adm-top-pages">
-          <span class="adm-top-label">Halaman Terpopuler:</span>
+        <div class="adm-glass adm-card-pad">
+          <h3 style="margin-bottom:12px">Halaman Terpopuler</h3>
           <div id="adm-top-pages-list" class="adm-top-list">
             <span class="adm-muted">Belum ada data kunjungan.</span>
           </div>
         </div>
       </div>
 
-      <!-- Grid Utama -->
-      <div class="adm-grid">
-
-        <!-- Kolom Kiri -->
-        <div class="adm-col">
-
-          <!-- Feature Toggles -->
-          <div class="adm-card">
-            <div class="adm-card-head">
-              <div>
-                <h3>Kontrol Fitur</h3>
-                <p class="adm-muted">Aktifkan atau matikan modul tertentu tanpa mematikan seluruh situs.</p>
-              </div>
-              <i data-lucide="sliders-horizontal" class="adm-head-ico"></i>
+      <!-- ===== TAB: KONTROL FITUR ===== -->
+      <div class="adm-tab-panel" data-panel="features" hidden>
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Kontrol Fitur Platform</h3>
+              <p class="adm-muted">Aktifkan atau matikan modul tertentu tanpa mematikan seluruh situs.</p>
             </div>
-            <div class="adm-toggle-list">
-              <div class="adm-toggle-row">
-                <div>
-                  <strong>AI Tutor</strong>
-                  <span>Tombol panel AI Tutor &amp; endpoint <code>/api/ai</code>.</span>
-                </div>
-                <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="ai_tutor"><span class="adm-knob"></span></button>
+            <i data-lucide="sliders-horizontal" class="adm-head-ico"></i>
+          </div>
+          <div class="adm-toggle-list">
+            <div class="adm-toggle-row">
+              <div>
+                <strong>AI Tutor</strong>
+                <span>Tombol panel AI Tutor &amp; endpoint <code>/api/ai</code>.</span>
               </div>
-              <div class="adm-toggle-row">
-                <div>
-                  <strong>Code Runner</strong>
-                  <span>Eksekusi kode Java, Python, C++, SQL di <code>/api/run</code>.</span>
-                </div>
-                <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="runner"><span class="adm-knob"></span></button>
+              <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="ai_tutor"><span class="adm-knob"></span></button>
+            </div>
+            <div class="adm-toggle-row">
+              <div>
+                <strong>Code Runner</strong>
+                <span>Eksekusi kode Java, Python, C++, SQL di <code>/api/run</code>.</span>
               </div>
-              <div class="adm-toggle-row">
-                <div>
-                  <strong>Mode Kuis CBT</strong>
-                  <span>Halaman <code>/mode-kuis</code> dan ujian <code>/quiz</code>.</span>
-                </div>
-                <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="quiz_mode"><span class="adm-knob"></span></button>
+              <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="runner"><span class="adm-knob"></span></button>
+            </div>
+            <div class="adm-toggle-row">
+              <div>
+                <strong>Mode Kuis CBT</strong>
+                <span>Halaman <code>/mode-kuis</code> dan ujian <code>/quiz</code>.</span>
               </div>
-              <div class="adm-toggle-row">
-                <div>
-                  <strong>Mode Materi</strong>
-                  <span>Halaman <code>/course</code>, Programming, dan Matematika Diskrit.</span>
-                </div>
-                <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="course_mode"><span class="adm-knob"></span></button>
+              <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="quiz_mode"><span class="adm-knob"></span></button>
+            </div>
+            <div class="adm-toggle-row">
+              <div>
+                <strong>Mode Materi</strong>
+                <span>Halaman <code>/course</code>, Programming, dan Matematika Diskrit.</span>
               </div>
-              <div class="adm-toggle-row">
-                <div>
-                  <strong>Flexing &amp; Study Activity</strong>
-                  <span>Heatmap, Recent Activity, dan Study COY Studio.</span>
-                </div>
-                <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="flexing"><span class="adm-knob"></span></button>
+              <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="course_mode"><span class="adm-knob"></span></button>
+            </div>
+            <div class="adm-toggle-row">
+              <div>
+                <strong>Flexing &amp; Study Activity</strong>
+                <span>Heatmap, Recent Activity, dan Study COY Studio.</span>
               </div>
+              <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="flexing"><span class="adm-knob"></span></button>
             </div>
           </div>
-
-          <!-- Pengumuman Global -->
-          <div class="adm-card">
-            <div class="adm-card-head">
-              <div>
-                <h3>Banner Pengumuman</h3>
-                <p class="adm-muted">Tampilkan pesan singkat di bagian atas halaman bagi semua pengunjung.</p>
-              </div>
-              <button type="button" id="adm-ann-enabled" class="adm-switch" role="switch" aria-checked="false" aria-label="Aktifkan banner pengumuman"><span class="adm-knob"></span></button>
-            </div>
-            <div class="adm-field">
-              <label class="adm-label" for="adm-ann-type">Gaya Banner</label>
-              <select id="adm-ann-type" class="adm-input">
-                <option value="info">Info (Biru)</option>
-                <option value="warning">Peringatan (Kuning)</option>
-                <option value="success">Sukses (Hijau)</option>
-              </select>
-            </div>
-            <div class="adm-field">
-              <label class="adm-label" for="adm-ann-msg">Isi Pesan</label>
-              <textarea id="adm-ann-msg" class="adm-input adm-textarea" rows="2" maxlength="260" placeholder="Contoh: Maintenance terjadwal malam ini pukul 23.00 WIB."></textarea>
-            </div>
-            <div id="adm-ann-preview" class="adm-ann-preview" data-type="info" hidden></div>
+          <div class="adm-panel-foot">
+            <button type="button" class="adm-btn adm-btn-accent" data-save-config>
+              <i data-lucide="save"></i><span>Simpan Perubahan</span>
+            </button>
           </div>
-
-        </div>
-
-        <!-- Kolom Kanan -->
-        <div class="adm-col">
-
-          <!-- Pesan Maintenance -->
-          <div class="adm-card">
-            <div class="adm-card-head">
-              <div>
-                <h3>Halaman Pemeliharaan</h3>
-                <p class="adm-muted">Pesan yang tampil ke pengunjung ketika situs dalam mode OFFLINE.</p>
-              </div>
-              <i data-lucide="construction" class="adm-head-ico"></i>
-            </div>
-            <div class="adm-field">
-              <label class="adm-label" for="adm-m-title">Judul</label>
-              <input id="adm-m-title" type="text" class="adm-input" maxlength="100" placeholder="Sedang Pemeliharaan">
-            </div>
-            <div class="adm-field">
-              <label class="adm-label" for="adm-m-msg">Pesan</label>
-              <textarea id="adm-m-msg" class="adm-input adm-textarea" rows="3" maxlength="500" placeholder="COY sedang istirahat sebentar untuk pembaruan..."></textarea>
-            </div>
-            <div class="adm-field">
-              <label class="adm-label" for="adm-m-eta">Estimasi Kembali (opsional)</label>
-              <input id="adm-m-eta" type="text" class="adm-input" maxlength="80" placeholder="Mis. Pukul 20.00 WIB">
-            </div>
-          </div>
-
-          <!-- Diagnostik Sistem -->
-          <div class="adm-card">
-            <div class="adm-card-head">
-              <div>
-                <h3>Diagnostik &amp; Aksi Cepat</h3>
-                <p class="adm-muted">Ringkasan kondisi server saat ini.</p>
-              </div>
-              <button type="button" id="adm-refresh" class="adm-icon-btn" title="Muat ulang status" aria-label="Muat ulang status"><i data-lucide="refresh-cw"></i></button>
-            </div>
-            <dl id="adm-diag" class="adm-diag"></dl>
-            <div class="adm-quick-actions">
-              <button type="button" id="adm-clear-ratelimit" class="adm-btn adm-btn-ghost">
-                <i data-lucide="shield-check"></i><span>Bersihkan Rate Limit</span>
-              </button>
-              <button type="button" id="adm-clear-temp" class="adm-btn adm-btn-ghost">
-                <i data-lucide="trash-2"></i><span>Bersihkan Temp</span>
-              </button>
-            </div>
-          </div>
-
         </div>
       </div>
 
-      <!-- Sticky Save Bar -->
-      <div class="adm-savebar">
-        <span class="adm-savebar-note"><i data-lucide="info"></i> Pada Wasmer, perubahan tersimpan di instance aktif. Gunakan <code>SITE_MAINTENANCE=1</code> untuk kunci permanen lintas redeploy.</span>
-        <button type="button" id="adm-save-btn" class="adm-btn adm-btn-primary">
-          <i data-lucide="save"></i><span>Simpan Perubahan</span>
-        </button>
+      <!-- ===== TAB: MAINTENANCE ===== -->
+      <div class="adm-tab-panel" data-panel="maintenance" hidden>
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Halaman Pemeliharaan (HTTP 503)</h3>
+              <p class="adm-muted">Pesan yang tampil kepada pengunjung ketika situs dimatikan secara manual.</p>
+            </div>
+            <button type="button" id="adm-power-btn-alt" class="adm-btn adm-btn-danger-soft">
+              <i data-lucide="power"></i><span id="adm-power-btn-alt-label">Matikan Situs</span>
+            </button>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-m-title">Judul</label>
+            <input id="adm-m-title" type="text" class="adm-input" maxlength="100" placeholder="Sedang Pemeliharaan">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-m-msg">Pesan</label>
+            <textarea id="adm-m-msg" class="adm-input adm-textarea" rows="3" maxlength="500" placeholder="COY sedang istirahat sebentar untuk pembaruan..."></textarea>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-m-eta">Estimasi Kembali (opsional)</label>
+            <input id="adm-m-eta" type="text" class="adm-input" maxlength="80" placeholder="Mis. Pukul 20.00 WIB">
+          </div>
+          <div class="adm-panel-foot">
+            <span class="adm-muted">Gunakan <code>SITE_MAINTENANCE=1</code> di Wasmer jika ingin kunci permanen lintas redeploy.</span>
+            <button type="button" class="adm-btn adm-btn-accent" data-save-config>
+              <i data-lucide="save"></i><span>Simpan Perubahan</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-    </section>
-  </main>
+      <!-- ===== TAB: PENGUMUMAN ===== -->
+      <div class="adm-tab-panel" data-panel="announcement" hidden>
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Banner Pengumuman Global</h3>
+              <p class="adm-muted">Tampilkan pesan singkat di bagian atas halaman bagi semua pengunjung.</p>
+            </div>
+            <button type="button" id="adm-ann-enabled" class="adm-switch" role="switch" aria-checked="false" aria-label="Aktifkan banner pengumuman"><span class="adm-knob"></span></button>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-ann-type">Gaya Banner</label>
+            <select id="adm-ann-type" class="adm-input">
+              <option value="info">Info (Biru)</option>
+              <option value="warning">Peringatan (Kuning)</option>
+              <option value="success">Sukses (Hijau)</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="adm-ann-msg">Isi Pesan</label>
+            <textarea id="adm-ann-msg" class="adm-input adm-textarea" rows="3" maxlength="260" placeholder="Contoh: Maintenance terjadwal malam ini pukul 23.00 WIB."></textarea>
+          </div>
+          <div id="adm-ann-preview" class="adm-ann-preview" data-type="info" hidden></div>
+          <div class="adm-panel-foot">
+            <button type="button" class="adm-btn adm-btn-accent" data-save-config>
+              <i data-lucide="save"></i><span>Simpan Banner</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TAB: DIAGNOSTIK ===== -->
+      <div class="adm-tab-panel" data-panel="diagnostics" hidden>
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Status Server Wasmer (GraphQL)</h3>
+              <p class="adm-muted">Data deployment live dari <code>registry.wasmer.io/graphql</code> memakai <code>WASMER_API_TOKEN</code>.</p>
+            </div>
+            <button type="button" id="adm-wasmer-refresh" class="adm-btn adm-btn-ghost adm-btn-sm">
+              <i data-lucide="refresh-cw"></i><span>Cek Wasmer</span>
+            </button>
+          </div>
+          <div id="adm-wasmer-box" class="adm-muted">Klik <strong>Cek Wasmer</strong> atau buka tab ini setelah <code>WASMER_API_TOKEN</code> diatur di Environment Variables.</div>
+        </div>
+
+        <div class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Diagnostik Server</h3>
+              <p class="adm-muted">Ringkasan runtime PHP, storage persisten, dan ketersediaan compiler.</p>
+            </div>
+            <i data-lucide="server" class="adm-head-ico"></i>
+          </div>
+          <dl id="adm-diag" class="adm-diag"></dl>
+          <div class="adm-quick-actions">
+            <button type="button" id="adm-clear-ratelimit" class="adm-btn adm-btn-ghost">
+              <i data-lucide="shield-check"></i><span>Bersihkan Rate Limit</span>
+            </button>
+            <button type="button" id="adm-clear-temp" class="adm-btn adm-btn-ghost">
+              <i data-lucide="trash-2"></i><span>Bersihkan Temp</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Sidebar mobile overlay -->
+  <div id="adm-sidebar-backdrop" class="adm-sidebar-backdrop" hidden></div>
 
   <!-- Modal Konfirmasi Matikan Situs -->
   <div id="adm-confirm" class="adm-modal" hidden>
-    <div class="adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="adm-confirm-title">
+    <div class="adm-glass adm-modal-card" role="dialog" aria-modal="true" aria-labelledby="adm-confirm-title">
       <div class="adm-auth-ico adm-ico-danger"><i data-lucide="power-off"></i></div>
       <h3 id="adm-confirm-title">Matikan Situs Sekarang?</h3>
-      <p class="adm-muted">Pengunjung publik akan langsung melihat halaman pemeliharaan (HTTP 503). Halaman <code>/admin</code> tetap bisa diakses agar kamu bisa menyalakannya kembali.</p>
+      <p class="adm-muted">Pengunjung publik akan langsung melihat halaman pemeliharaan (HTTP 503). Halaman <code>/admin</code> tetap dapat diakses.</p>
       <div class="adm-modal-actions">
         <button type="button" class="adm-btn adm-btn-ghost" data-confirm="cancel">Batal</button>
-        <button type="button" class="adm-btn adm-btn-danger" data-confirm="ok">Ya, Matikan Situs</button>
+        <button type="button" class="adm-btn adm-btn-danger" data-confirm="ok">Ya, Matikan</button>
       </div>
     </div>
   </div>
