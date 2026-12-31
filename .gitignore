@@ -7,6 +7,8 @@ storage/temp/*
 storage/ratelimit/*
 !storage/ratelimit/.gitkeep
 storage/site-config.json
+storage/visitor-stats.json
+storage/visitor-stats.json.lock
 
 # Sistem & editor
 .DS_Store

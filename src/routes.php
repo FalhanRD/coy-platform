@@ -8,6 +8,7 @@ declare(strict_types=1);
 if (!defined('COY_ROOT')) { http_response_code(403); exit; }
 
 require_once COY_ROOT . '/src/services/SiteConfig.php';
+require_once COY_ROOT . '/src/services/VisitorTracker.php';
 
 const COY_API_FILES = ['run' => 'runner.php', 'health' => 'runner.php', 'ai' => 'ai.php', 'content' => 'content.php', 'admin' => 'admin.php'];
 const COY_PAGE_TITLES = [
@@ -178,6 +179,11 @@ function coy_dispatch(): void {
         } elseif ($sub !== '') {
             coy_not_found($path);
         }
+    }
+
+    // Catat kunjungan halaman publik (non-API, non-admin, bukan halaman 404)
+    if ($page !== '404') {
+        VisitorTracker::record($page);
     }
 
     coy_render_shell($page, [

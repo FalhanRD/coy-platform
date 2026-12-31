@@ -14,6 +14,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
+require_once COY_ROOT . '/src/services/VisitorTracker.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 
 function adminSessionStart(): void
@@ -177,6 +178,7 @@ if ($action === 'status') {
         'config' => $cfg,
         'effective_online' => !$envOff && (bool) ($cfg['site_enabled'] ?? true),
         'env_maintenance' => $envOff,
+        'visitor_stats' => VisitorTracker::summary(),
         'diagnostics' => [
             'php_version' => PHP_VERSION,
             'os' => PHP_OS_FAMILY,
@@ -258,6 +260,13 @@ if ($action === 'clear_temp') {
     requireAdminAuth();
     $removed = adminClearDir(COY_ROOT . '/storage/temp');
     respond(200, ['status' => 'ok', 'removed' => $removed, 'message' => "Berhasil membersihkan $removed item temp."]);
+}
+
+if ($action === 'clear_analytics') {
+    if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST.']);
+    requireAdminAuth();
+    VisitorTracker::reset();
+    respond(200, ['status' => 'ok', 'message' => 'Statistik pengunjung berhasil direset.']);
 }
 
 respond(404, ['status' => 'error', 'message' => 'Aksi admin tidak dikenal.']);

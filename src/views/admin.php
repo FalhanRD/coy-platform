@@ -112,6 +112,80 @@ $asset = 'coy_asset';
         </div>
       </div>
 
+      <!-- Statistik Pengunjung & Grafik Per Jam -->
+      <div class="adm-card adm-analytics">
+        <div class="adm-card-head adm-analytics-head">
+          <div>
+            <h3>Statistik Pengunjung</h3>
+            <p class="adm-muted">Distribusi perangkat (Mobile vs Desktop) dan jam aktif pengunjung dalam zona waktu <strong id="adm-an-tz">WIB (UTC+7)</strong>.</p>
+          </div>
+          <div class="adm-range-tabs" role="tablist" aria-label="Rentang waktu statistik">
+            <button type="button" class="adm-range-btn is-active" role="tab" aria-selected="true" data-an-range="today">Hari Ini</button>
+            <button type="button" class="adm-range-btn" role="tab" aria-selected="false" data-an-range="week">7 Hari</button>
+            <button type="button" class="adm-range-btn" role="tab" aria-selected="false" data-an-range="all">Semua</button>
+          </div>
+        </div>
+
+        <div class="adm-kpi-grid">
+          <div class="adm-kpi">
+            <span class="adm-kpi-label"><i data-lucide="eye"></i> Kunjungan</span>
+            <strong id="adm-kpi-views">0</strong>
+            <small id="adm-kpi-views-sub">Hari ini</small>
+          </div>
+          <div class="adm-kpi">
+            <span class="adm-kpi-label"><i data-lucide="users"></i> Pengunjung Unik</span>
+            <strong id="adm-kpi-uniques">0</strong>
+            <small id="adm-kpi-uniques-sub">Estimasi harian</small>
+          </div>
+          <div class="adm-kpi">
+            <span class="adm-kpi-label"><i data-lucide="smartphone"></i> Mobile</span>
+            <strong id="adm-kpi-mobile">0%</strong>
+            <small id="adm-kpi-mobile-sub">0 kunjungan</small>
+          </div>
+          <div class="adm-kpi">
+            <span class="adm-kpi-label"><i data-lucide="monitor"></i> Desktop</span>
+            <strong id="adm-kpi-desktop">0%</strong>
+            <small id="adm-kpi-desktop-sub">0 kunjungan</small>
+          </div>
+        </div>
+
+        <!-- Proporsi Perangkat -->
+        <div class="adm-dev-wrap">
+          <div class="adm-dev-bar" aria-label="Proporsi perangkat pengunjung">
+            <span id="adm-dev-desktop-bar" class="adm-dev-seg adm-dev-desktop" style="width:0%"></span>
+            <span id="adm-dev-mobile-bar" class="adm-dev-seg adm-dev-mobile" style="width:0%"></span>
+            <span id="adm-dev-tablet-bar" class="adm-dev-seg adm-dev-tablet" style="width:0%"></span>
+          </div>
+          <div class="adm-dev-legend">
+            <span><i class="adm-dot adm-dev-desktop"></i>Desktop: <strong id="adm-leg-desktop">0</strong></span>
+            <span><i class="adm-dot adm-dev-mobile"></i>Mobile: <strong id="adm-leg-mobile">0</strong></span>
+            <span><i class="adm-dot adm-dev-tablet"></i>Tablet: <strong id="adm-leg-tablet">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Grafik Aktivitas Per Jam -->
+        <div class="adm-chart-box">
+          <div class="adm-chart-top">
+            <div>
+              <strong>Aktivitas Pengunjung Per Jam (00–23 WIB)</strong>
+              <span id="adm-peak-badge" class="adm-peak-badge">Belum ada data</span>
+            </div>
+            <button type="button" id="adm-clear-analytics" class="adm-btn adm-btn-ghost adm-btn-xs">
+              <i data-lucide="rotate-ccw"></i><span>Reset Statistik</span>
+            </button>
+          </div>
+          <div id="adm-hourly-chart" class="adm-hourly-chart" role="img" aria-label="Grafik jumlah kunjungan per jam"></div>
+        </div>
+
+        <!-- Halaman Populer -->
+        <div class="adm-top-pages">
+          <span class="adm-top-label">Halaman Terpopuler:</span>
+          <div id="adm-top-pages-list" class="adm-top-list">
+            <span class="adm-muted">Belum ada data kunjungan.</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Grid Utama -->
       <div class="adm-grid">
 
