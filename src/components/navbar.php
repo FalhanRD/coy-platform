@@ -128,6 +128,14 @@
     <h3 class="ai-h">Provider AI</h3>
     <div id="ai-provider-tabs" class="ai-ptabs" role="tablist" aria-label="Provider AI"></div>
 
+    <div id="ai-endpoint-box" hidden>
+      <h3 class="ai-h">Endpoint URL (Custom API)</h3>
+      <div class="ai-key-row">
+        <input id="ai-endpoint" type="url" placeholder="https://api.example.com/v1 atau .../chat/completions" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="ai-note">Mendukung API OpenAI-compatible (OpenRouter, Groq, Together, Mistral, proxy sendiri, dll.). Jika diakhiri <code>/v1</code> atau <code>/v1/api/</code>, otomatis diarahkan ke <code>/chat/completions</code>.</p>
+    </div>
+
     <h3 class="ai-h">Model</h3>
     <div class="ai-model-box">
       <button type="button" id="ai-model-toggle" class="ai-model-toggle" aria-expanded="false" aria-controls="ai-model-list" title="Pilih model AI"></button>

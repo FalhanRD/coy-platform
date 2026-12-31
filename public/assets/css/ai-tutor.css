@@ -248,6 +248,7 @@ body main { transition: margin-right 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.ai-ptab.is-wide { grid-column: 1 / -1; }
 .ai-ptab:hover { background: var(--ai-card-hover); }
 .ai-ptab:active { transform: scale(0.97); }
 .ai-ptab.on { border-color: var(--ai-accent); background: var(--ai-accent-soft); box-shadow: 0 0 0 1px var(--ai-accent) inset; }
