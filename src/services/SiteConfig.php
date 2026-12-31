@@ -67,6 +67,56 @@ final class SiteConfig
         return trim(self::envValue('COY_TOKEN'));
     }
 
+    public const COOKIE_NAME = 'COY_ADMIN_AUTH';
+    private const SESSION_TTL = 86400; // 24 jam
+
+    public static function isHttps(): bool
+    {
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+    }
+
+    public static function issueAuthCookie(): void
+    {
+        $pw = self::adminPassword();
+        if ($pw === '') return;
+        $exp = (string) (time() + self::SESSION_TTL);
+        $sig = hash_hmac('sha256', $exp, $pw . '|coy-admin-v1');
+        $val = $exp . '.' . $sig;
+        setcookie(self::COOKIE_NAME, $val, [
+            'expires' => time() + self::SESSION_TTL,
+            'path' => '/',
+            'httponly' => true,
+            'secure' => self::isHttps(),
+            'samesite' => 'Lax',
+        ]);
+        $_COOKIE[self::COOKIE_NAME] = $val;
+    }
+
+    public static function clearAuthCookie(): void
+    {
+        setcookie(self::COOKIE_NAME, '', [
+            'expires' => time() - 3600,
+            'path' => '/',
+            'httponly' => true,
+            'secure' => self::isHttps(),
+            'samesite' => 'Lax',
+        ]);
+        unset($_COOKIE[self::COOKIE_NAME]);
+    }
+
+    public static function verifyAuthCookie(): bool
+    {
+        $pw = self::adminPassword();
+        if ($pw === '') return false;
+        $raw = (string) ($_COOKIE[self::COOKIE_NAME] ?? '');
+        if ($raw === '' || !str_contains($raw, '.')) return false;
+        [$exp, $sig] = explode('.', $raw, 2);
+        if (!ctype_digit($exp) || (int) $exp < time()) return false;
+        $expected = hash_hmac('sha256', $exp, $pw . '|coy-admin-v1');
+        return hash_equals($expected, $sig);
+    }
+
     public static function envMaintenanceOverride(): bool
     {
         $raw = strtolower(trim(self::envValue('SITE_MAINTENANCE')));

@@ -109,21 +109,7 @@ function coy_dispatch(): void {
         header('X-Content-Type-Options: nosniff');
         header('X-Robots-Tag: noindex, nofollow');
         $adminConfigured = SiteConfig::adminPassword() !== '';
-        $adminLoggedIn = false;
-        if ($adminConfigured) {
-            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-            session_name('COY_ADMIN_SESS');
-            session_set_cookie_params([
-                'lifetime' => 0,
-                'path' => '/',
-                'httponly' => true,
-                'secure' => $isHttps,
-                'samesite' => 'Lax',
-            ]);
-            @session_start();
-            $adminLoggedIn = !empty($_SESSION['coy_admin_auth']);
-        }
+        $adminLoggedIn = $adminConfigured && SiteConfig::verifyAuthCookie();
         include COY_ROOT . '/src/views/admin.php';
         return;
     }
