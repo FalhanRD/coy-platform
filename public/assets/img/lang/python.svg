@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Python authentic interlocking blue & yellow snakes -->
+  <!-- Top-left Blue Snake -->
+  <path d="M31.7 8C20.2 8 20.9 13 20.9 13v5.3h11v1.7H16.5S9 19.2 9 30.9c0 11.7 6.5 11.3 6.5 11.3h3.9v-5.5s-.2-6.5 6.4-6.5h11s6.2.1 6.2-6V14.1S43.9 8 31.7 8Z" fill="#3776AB"/>
+  <circle cx="25.8" cy="14.2" r="2.1" fill="#FFFFFF"/>
+  <!-- Bottom-right Yellow Snake -->
+  <path d="M32.3 56c11.5 0 10.8-5 10.8-5v-5.3h-11V44h15.4S55 44.8 55 33.1c0-11.7-6.5-11.3-6.5-11.3h-3.9v5.5s.2 6.5-6.4 6.5h-11s-6.2-.1-6.2 6v10.1S20.1 56 32.3 56Z" fill="#FFD43B"/>
+  <circle cx="38.2" cy="49.8" r="2.1" fill="#FFFFFF"/>
+</svg>

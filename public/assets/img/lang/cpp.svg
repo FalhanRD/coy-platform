@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- C++ ISO authentic faceted blue hexagon with C++ mark -->
+  <path d="M32 5.5 55 18.8v26.4L32 58.5 9 45.2V18.8L32 5.5Z" fill="#00599C"/>
+  <path d="M32 5.5 55 18.8v26.4L32 32V5.5Z" fill="#004482" opacity="0.55"/>
+  <path d="M32 32 55 45.2 32 58.5 9 45.2 32 32Z" fill="#004482"/>
+  <path d="M32 5.5 9 18.8v26.4L32 32V5.5Z" fill="#659AD2" opacity="0.45"/>
+  <!-- Bold C ring -->
+  <path d="M39.5 23.2A13 13 0 1 0 39.5 40.8" stroke="#FFFFFF" stroke-width="6.2" stroke-linecap="round"/>
+  <!-- First + -->
+  <path d="M40.5 32h7M44 28.5v7" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Second + -->
+  <path d="M49.5 32h7M53 28.5v7" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

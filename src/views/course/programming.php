@@ -49,6 +49,9 @@ $prog = $courses['programming'] ?? ['title' => 'Dasar-Dasar Pemrograman', 'langu
     <div id="prog-grid" class="lang-grid" data-view="grid">
 <?php foreach (($prog['languages'] ?? []) as $lang): ?>
 <?php
+    $langId = preg_replace('/[^a-z0-9\-]/', '', strtolower((string) ($lang['id'] ?? '')));
+    $langSvgFile = COY_ROOT . '/public/assets/img/lang/' . $langId . '.svg';
+    $hasLangSvg = $langId !== '' && is_file($langSvgFile);
     $counts = $lang['levelCounts'] ?? [];
     $breakdown = [];
     foreach ($counts as $lv => $n) { $breakdown[] = $n . ' ' . $lv; }
@@ -56,7 +59,13 @@ $prog = $courses['programming'] ?? ['title' => 'Dasar-Dasar Pemrograman', 'langu
       <a class="lang-card in-right" href="/course/programming/<?= $h($lang['id']) ?>" data-lang="<?= $h($lang['id']) ?>"
          data-level="<?= $h($lang['level'] ?? 'Dasar') ?>"
          data-search="<?= $h(strtolower(($lang['label'] ?? '') . ' ' . ($lang['tagline'] ?? '') . ' ' . ($lang['description'] ?? ''))) ?>">
-        <span class="lang-ico"><i data-lucide="<?= $h($lang['icon'] ?? 'code') ?>" class="w-6 h-6"></i></span>
+        <span class="lang-ico<?= $hasLangSvg ? ' lang-ico-brand' : '' ?>">
+          <?php if ($hasLangSvg): ?>
+          <img class="lang-svg" src="<?= $h('/assets/img/lang/' . $langId . '.svg?v=' . filemtime($langSvgFile)) ?>" alt="<?= $h($lang['label']) ?>" width="30" height="30">
+          <?php else: ?>
+          <i data-lucide="<?= $h($lang['icon'] ?? 'code') ?>" class="w-6 h-6"></i>
+          <?php endif; ?>
+        </span>
         <span class="lang-main">
           <span class="lang-name"><?= $h($lang['label']) ?></span>
           <span class="lang-tag"><?= $h($lang['tagline'] ?? '') ?></span>
