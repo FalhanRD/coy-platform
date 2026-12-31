@@ -15,6 +15,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
 require_once COY_ROOT . '/src/services/VisitorTracker.php';
+require_once COY_ROOT . '/src/services/WasmerClient.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 
 function adminSessionStart(): void
@@ -126,7 +127,20 @@ function adminCountCourses(): array
 }
 
 $method = apiBoot(['GET', 'POST'], false);
+$allowedActions = ['login', 'logout', 'status', 'toggle_site', 'save', 'clear_ratelimit', 'clear_temp', 'clear_analytics', 'wasmer'];
 $action = strtolower(trim((string) ($_GET['action'] ?? ($method === 'GET' ? 'status' : ''))));
+if (!in_array($action, $allowedActions, true)) {
+    respond(404, ['status' => 'error', 'message' => 'Aksi admin tidak dikenal.']);
+}
+
+// Proteksi CSRF tambahan pada request mutasi: jika Origin dikirim, harus cocok dengan Host.
+if ($method === 'POST' && !empty($_SERVER['HTTP_ORIGIN'])) {
+    $originHost = strtolower((string) parse_url((string) $_SERVER['HTTP_ORIGIN'], PHP_URL_HOST));
+    $serverHost = strtolower((string) parse_url('http://' . (string) ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+    if ($originHost === '' || ($serverHost !== '' && $originHost !== $serverHost)) {
+        respond(403, ['status' => 'error', 'message' => 'Origin permintaan tidak diizinkan.']);
+    }
+}
 
 if ($action === 'login') {
     if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST untuk login.']);
@@ -267,6 +281,11 @@ if ($action === 'clear_analytics') {
     requireAdminAuth();
     VisitorTracker::reset();
     respond(200, ['status' => 'ok', 'message' => 'Statistik pengunjung berhasil direset.']);
+}
+
+if ($action === 'wasmer') {
+    requireAdminAuth();
+    respond(200, ['status' => 'ok', 'wasmer' => WasmerClient::fetchStatus()]);
 }
 
 respond(404, ['status' => 'error', 'message' => 'Aksi admin tidak dikenal.']);
