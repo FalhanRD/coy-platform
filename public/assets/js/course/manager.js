@@ -176,11 +176,16 @@ window.CourseManager = (() => {
     </article>`;
   };
 
+  const BRAND_LANG_SVGS = new Set(['java', 'python', 'cpp', 'sql']);
   const langCardHtml = l => {
     const breakdown = Object.entries(l.levelCounts || {}).map(([level, n]) => `${n} ${level}`).join(' · ');
     const level = l.level || 'Dasar';
+    const lid = String(l.id || '').toLowerCase();
+    const ico = BRAND_LANG_SVGS.has(lid)
+      ? `<span class="lang-ico lang-ico-brand"><img class="lang-svg" src="/assets/img/lang/${esc(lid)}.svg" alt="${esc(l.label)}" width="30" height="30"></span>`
+      : `<span class="lang-ico"><i data-lucide="${esc(l.icon || 'code')}" class="w-6 h-6"></i></span>`;
     return `<a class="lang-card in-right" href="/course/programming/${esc(l.id)}" data-lang="${esc(l.id)}" data-level="${esc(level)}" data-search="${esc(`${l.label || ''} ${l.tagline || ''} ${l.description || ''}`.toLowerCase())}">
-      <span class="lang-ico"><i data-lucide="${esc(l.icon || 'code')}" class="w-6 h-6"></i></span>
+      ${ico}
       <span class="lang-main"><span class="lang-name">${esc(l.label)}</span><span class="lang-tag">${esc(l.tagline || '')}</span><span class="lang-desc">${esc(l.description || '')}</span></span>
       <span class="lang-meta"><span class="lang-count">${Number(l.units) || 0} modul</span><span class="lang-level lang-level-${esc(level.toLowerCase())}">${esc(level)}</span><span class="lang-break">${esc(breakdown)}</span></span>
       <span class="lang-go">Mulai Belajar<i data-lucide="chevron-right" class="w-4 h-4"></i></span>
