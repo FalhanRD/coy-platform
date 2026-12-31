@@ -14,6 +14,54 @@ final class VisitorTracker
     private const MAX_DAYS = 30;
     private const MAX_SEEN_PER_DAY = 2000;
     private const TIMEZONE = 'Asia/Jakarta';
+    private static string $lastError = '';
+    private static ?string $activeFile = null;
+
+    public static function storageFile(): string
+    {
+        if (self::$activeFile !== null) {
+            return self::$activeFile;
+        }
+        $tmpDir = rtrim(sys_get_temp_dir(), '/\\');
+        $fallback = $tmpDir !== '' ? ($tmpDir . DIRECTORY_SEPARATOR . 'coy-visitor-stats.json') : self::FILE;
+        // Jika file utama ada, gunakan itu; jika tidak ada tapi fallback ada, gunakan fallback.
+        if (is_file(self::FILE)) {
+            self::$activeFile = self::FILE;
+            return self::FILE;
+        }
+        if ($fallback !== self::FILE && is_file($fallback)) {
+            self::$activeFile = $fallback;
+            return $fallback;
+        }
+        // Jangan bergantung pada is_writable() karena pada Windows/WASI sering mengembalikan false keliru.
+        self::$activeFile = self::FILE;
+        return self::FILE;
+    }
+
+    private static function candidateFiles(): array
+    {
+        $list = [self::FILE];
+        $tmpDir = rtrim(sys_get_temp_dir(), '/\\');
+        if ($tmpDir !== '') {
+            $fb = $tmpDir . DIRECTORY_SEPARATOR . 'coy-visitor-stats.json';
+            if ($fb !== self::FILE) $list[] = $fb;
+        }
+        return $list;
+    }
+
+    public static function storageStatus(): array
+    {
+        $file = self::storageFile();
+        $exists = is_file($file);
+        return [
+            'file' => basename($file),
+            'location' => ($file === self::FILE) ? 'storage/' : 'temp/',
+            'writable' => $exists || self::$lastError === '',
+            'exists' => $exists,
+            'size' => $exists ? (int) @filesize($file) : 0,
+            'last_error' => self::$lastError,
+        ];
+    }
 
     public static function emptyHourly(): array
     {
@@ -63,10 +111,11 @@ final class VisitorTracker
 
     public static function load(): array
     {
-        if (!is_file(self::FILE)) {
+        $file = self::storageFile();
+        if (!is_file($file)) {
             return self::defaults();
         }
-        $raw = @file_get_contents(self::FILE);
+        $raw = @file_get_contents($file);
         $data = is_string($raw) ? json_decode($raw, true) : null;
         if (!is_array($data)) {
             return self::defaults();
@@ -98,18 +147,19 @@ final class VisitorTracker
         $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
         if (self::isBot($ua)) return;
 
-        $dir = dirname(self::FILE);
+        $file = self::storageFile();
+        $dir = dirname($file);
         if (!is_dir($dir)) {
             @mkdir($dir, 0775, true);
         }
-        if (!is_writable($dir)) return;
 
-        $lockFile = self::FILE . '.lock';
+        // Pada beberapa runtime (mis. Wasmer/WASI), flock() bisa tidak didukung.
+        // Jika flock gagal/tidak tersedia, lanjutkan penulisan tanpa membatalkan tracking.
+        $lockFile = $file . '.lock';
         $fh = @fopen($lockFile, 'c+');
-        if (!$fh) return;
-        if (!@flock($fh, LOCK_EX | LOCK_NB)) {
-            fclose($fh);
-            return;
+        $locked = false;
+        if ($fh) {
+            $locked = @flock($fh, LOCK_EX | LOCK_NB);
         }
 
         try {
@@ -178,18 +228,42 @@ final class VisitorTracker
 
             $data['updated_at'] = $now->format('c');
 
-            $tmp = self::FILE . '.tmp.' . bin2hex(random_bytes(4));
             $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            if ($json !== false && @file_put_contents($tmp, $json, LOCK_EX) !== false) {
-                @rename($tmp, self::FILE);
-            } else {
-                @unlink($tmp);
+            if ($json !== false) {
+                $saved = false;
+                foreach (self::candidateFiles() as $target) {
+                    $tDir = dirname($target);
+                    if (!is_dir($tDir)) {
+                        @mkdir($tDir, 0775, true);
+                    }
+                    $tmp = $target . '.tmp.' . bin2hex(random_bytes(4));
+                    $written = @file_put_contents($tmp, $json);
+                    if ($written !== false && @rename($tmp, $target)) {
+                        self::$activeFile = $target;
+                        self::$lastError = '';
+                        $saved = true;
+                        break;
+                    }
+                    @unlink($tmp);
+                    if (@file_put_contents($target, $json) !== false) {
+                        self::$activeFile = $target;
+                        self::$lastError = '';
+                        $saved = true;
+                        break;
+                    }
+                }
+                if (!$saved) {
+                    self::$lastError = 'Gagal menulis file tracking (storage dan temp).';
+                }
             }
         } catch (Throwable $e) {
+            self::$lastError = $e->getMessage();
             error_log('COY VisitorTracker: ' . $e->getMessage());
         } finally {
-            @flock($fh, LOCK_UN);
-            @fclose($fh);
+            if ($fh) {
+                if ($locked) @flock($fh, LOCK_UN);
+                @fclose($fh);
+            }
         }
     }
 
@@ -271,15 +345,21 @@ final class VisitorTracker
                 'all' => self::peakHour($data['hourly']),
             ],
             'top_pages' => $topPages,
+            'storage' => self::storageStatus(),
             'updated_at' => $data['updated_at'],
         ];
     }
 
     public static function reset(): bool
     {
-        if (is_file(self::FILE)) {
-            return @unlink(self::FILE);
+        $file = self::storageFile();
+        $ok = true;
+        if (is_file($file)) {
+            $ok = @unlink($file);
         }
-        return true;
+        if ($file !== self::FILE && is_file(self::FILE)) {
+            @unlink(self::FILE);
+        }
+        return $ok;
     }
 }
