@@ -600,6 +600,7 @@
     const items = [
       { k: 'PHP Runtime', v: d.php_version + ' (' + d.os + ')', cls: '' },
       { k: 'Compiler API Key', v: d.compiler_api_key ? 'Terpasang' : 'Belum diisi', cls: d.compiler_api_key ? 'adm-diag-ok' : 'adm-diag-bad' },
+      { k: 'Wasmer API Token', v: d.wasmer_api_token ? 'Terpasang' : 'Belum terbaca', cls: d.wasmer_api_token ? 'adm-diag-ok' : 'adm-diag-bad' },
       { k: 'Runner Lokal', v: toolList, cls: '' },
       { k: 'Konten', v: `${d.content?.courses ?? 0} kursus · ${d.content?.languages ?? 0} bahasa · ${d.content?.modules ?? 0} modul`, cls: '' },
       { k: 'Folder Storage', v: d.storage_writable ? 'Writable' : 'Read-only', cls: d.storage_writable ? 'adm-diag-ok' : 'adm-diag-bad' },
@@ -682,8 +683,10 @@
       if (!res.ok || data.status === 'error') throw new Error(data.message || 'Gagal mengambil data Wasmer.');
       const w = data.wasmer || {};
       if (!w.configured) {
+        const dk = w.debug_keys || {};
         box.innerHTML = `<p class="adm-muted">${esc(w.message || 'WASMER_API_TOKEN belum diisi.')}</p>
-          <p class="adm-muted" style="margin-top:8px">Env var yang dipakai: <code>WASMER_API_TOKEN</code> (wajib; alias <code>WASMER_TOKEN</code>), <code>WASMER_APP_OWNER</code> &amp; <code>WASMER_APP_NAME</code> (opsional).</p>`;
+          <p class="adm-muted" style="margin-top:8px">Env var yang dipakai: <code>WASMER_API_TOKEN</code> (wajib; alias <code>WASMER_TOKEN</code>), <code>WASMER_APP_OWNER</code> &amp; <code>WASMER_APP_NAME</code> (opsional).</p>
+          <p class="adm-muted" style="margin-top:6px">Cek runtime: getenv=<code>${dk.getenv ? 'ada' : 'kosong'}</code> · _ENV=<code>${dk.env ? 'ada' : 'kosong'}</code> · _SERVER=<code>${dk.server ? 'ada' : 'kosong'}</code> · alias=<code>${dk.alias_token ? 'ada' : 'kosong'}</code></p>`;
         return;
       }
       if (!w.ok) {
