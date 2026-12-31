@@ -114,7 +114,7 @@
 
 .term.err pre { color: #ff8a8a; }
 
-.cm-host, .try-cm { position: relative; }
+.cm-host, .try-cm, .ex-cm { position: relative; }
 
 .cm-fs-btn {
   position: absolute;
@@ -140,9 +140,9 @@
 
 .cm-fs-btn:hover, .cm-fs-btn:focus-visible { opacity: 1; background: #44475a; }
 
-.cm-host.fs, .try-cm.fs { overflow: visible; }
+.cm-host.fs, .try-cm.fs, .ex-cm.fs { overflow: visible; }
 
-.cm-host.fs .cm-fs-btn, .try-cm.fs .cm-fs-btn { position: fixed; right: 22px; bottom: 18px; z-index: 10001; }
+.cm-host.fs .cm-fs-btn, .try-cm.fs .cm-fs-btn, .ex-cm.fs .cm-fs-btn { position: fixed; right: 22px; bottom: 18px; z-index: 10001; }
 
 .CodeMirror-fullscreen { z-index: 10000 !important; font-size: 15px; }
 
@@ -171,7 +171,7 @@
 
 .cm-find[hidden] { display: none; }
 
-.cm-host.fs .cm-find, .try-cm.fs .cm-find { position: fixed; top: 12px; right: 26px; z-index: 10002; }
+.cm-host.fs .cm-find, .try-cm.fs .cm-find, .ex-cm.fs .cm-find { position: fixed; top: 12px; right: 26px; z-index: 10002; }
 
 .cm-find-toggle {
   flex: 0 0 18px;
