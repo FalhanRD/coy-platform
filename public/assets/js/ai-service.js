@@ -79,24 +79,45 @@ const AIService = (() => {
     return id === 'custom' ? !!endpointOf(id) : !!keyOf(id);
   };
 
-  const BASE_SYSTEM =
-    'Anda AI Tutor di platform belajar COY (Clone of Yarsuy). Jawab dalam Bahasa Indonesia yang ringkas, ramah, dan akurat. ' +
-    Markdown.RULES;
+  /** Ambil username dari profil Settings (localStorage 'coy_profile'); bila belum diatur, otomatis pakai "pruy". */
+  function profileHandle() {
+    try {
+      const p = JSON.parse(localStorage.getItem('coy_profile') || '{}');
+      const raw = String((p && p.username) || '').trim().replace(/^@+/, '');
+      if (raw && raw.toLowerCase() !== 'coy_guest') return raw;
+    } catch { /* abaikan */ }
+    return 'pruy';
+  }
+
+  const buildBaseSystem = () => {
+    const name = profileHandle();
+    return (
+      `Anda AI Tutor di platform belajar COY (Clone of Yarsuy). Jawab dalam Bahasa Indonesia yang ringkas, ramah, dan akurat. ` +
+      `Nama/panggilan pengguna adalah "${name}". Bila menyapa pengguna, gunakan "Halo ${name}" (jangan menyebut jurusan tertentu seperti "rekan-rekan Teknik Informatika"). ` +
+      Markdown.RULES
+    );
+  };
 
   /** System prompt AI Tutor: mentor natural + aturan ujian + format Markdown/Unicode + skema JSON Kuis CBT (on-demand). */
-  const TUTOR_SYSTEM =
-    'Anda AI Tutor di platform belajar COY (Clone of Yarsuy). Jawab dalam Bahasa Indonesia yang ringkas dan ramah, seperti mentor yang berdialog secara natural. ' +
-    'Gunakan KONTEKS yang diberikan. Untuk soal ujian yang sedang berlangsung: JANGAN memberi jawaban final atau kunci; beri petunjuk bertahap dan pertanyaan pemandu. ' +
-    'Untuk error compiler: jelaskan arti pesan, baris yang bermasalah, dan cara memperbaikinya. Untuk materi: jelaskan dengan contoh singkat. ' +
-    'Bila pesan memuat bagian KUTIPAN YANG DIBALAS, pertanyaan siswa merujuk pada kutipan itu: jawab langsung terkait kutipan tersebut. ' +
-    Markdown.RULES + ' ' + QuizBank.SCHEMA_PROMPT;
+  const buildTutorSystem = () => {
+    const name = profileHandle();
+    return (
+      `Anda AI Tutor di platform belajar COY (Clone of Yarsuy). Jawab dalam Bahasa Indonesia yang ringkas dan ramah, seperti mentor yang berdialog secara natural. ` +
+      `Nama/panggilan pengguna adalah "${name}". Bila menyapa pengguna, sapa langsung dengan "Halo ${name}" (jangan menyebut jurusan tertentu seperti "rekan-rekan Teknik Informatika"). ` +
+      'Gunakan KONTEKS yang diberikan. Untuk soal ujian yang sedang berlangsung: JANGAN memberi jawaban final atau kunci; beri petunjuk bertahap dan pertanyaan pemandu. ' +
+      'Untuk error compiler: jelaskan arti pesan, baris yang bermasalah, dan cara memperbaikinya. Untuk materi: jelaskan dengan contoh singkat. ' +
+      'Bila pesan memuat bagian KUTIPAN YANG DIBALAS, pertanyaan siswa merujuk pada kutipan itu: jawab langsung terkait kutipan tersebut. ' +
+      Markdown.RULES + ' ' + QuizBank.SCHEMA_PROMPT
+    );
+  };
 
   /** Panggil LLM dan kembalikan { text, usage:{in,out,est}, provider, model }. Melempar Error bila backend/penyedia gagal. */
-  async function callDetailed({ system = BASE_SYSTEM, prompt, history = [] }) {
+  async function callDetailed({ system, prompt, history = [] }) {
+    const sys = system ?? buildBaseSystem();
     const id = provider();
     const model = modelOf(id);
     const messages = [...history, { role: 'user', text: prompt }];
-    const body = { provider: id, model, key: keyOf(id), system, messages };
+    const body = { provider: id, model, key: keyOf(id), system: sys, messages };
     if (id === 'custom') body.endpoint = endpointOf(id);
     const response = await COY.postApi('ai', body);
     if (response.status !== 'ok') throw new Error(response.message || 'Layanan AI tidak tersedia');
@@ -104,17 +125,23 @@ const AIService = (() => {
     const reported = !!u && Number.isFinite(u.input) && Number.isFinite(u.output);
     const usage = reported
       ? { in: u.input, out: u.output, est: false }
-      : { in: Math.ceil((system.length + messages.reduce((n, m) => n + m.text.length, 0)) / 4), out: Math.ceil(String(response.text).length / 4), est: true };
-    document.dispatchEvent(new CustomEvent('coy:ai-usage', { detail: { provider: id, model, usage: response.usage, system, messages, reply: response.text } }));
+      : { in: Math.ceil((sys.length + messages.reduce((n, m) => n + m.text.length, 0)) / 4), out: Math.ceil(String(response.text).length / 4), est: true };
+    document.dispatchEvent(new CustomEvent('coy:ai-usage', { detail: { provider: id, model, usage: response.usage, system: sys, messages, reply: response.text } }));
     return { text: response.text, usage, provider: id, model };
   }
 
   const call = async options => (await callDetailed(options)).text;
 
-  const REVIEW_SYSTEM =
-    'Anda pengajar yang membahas soal kuis untuk mahasiswa Teknik Informatika. Beri pembahasan singkat (maksimal sekitar 180 kata): ' +
-    '1) jawaban yang benar beserta alasannya, 2) mengapa jawaban siswa benar/salah/kosong, 3) satu tips agar tidak salah lagi. ' +
-    'Ini sesi review setelah ujian selesai, jadi boleh menyebut jawaban yang benar. ' + Markdown.RULES;
+  const buildReviewSystem = () => {
+    const name = profileHandle();
+    return (
+      `Anda pengajar yang membahas soal kuis di platform belajar COY. Awali sapaan singkat dengan "Halo ${name}!" ` +
+      `(JANGAN menyebut jurusan tertentu seperti "rekan-rekan Teknik Informatika"). ` +
+      'Beri pembahasan singkat (maksimal sekitar 180 kata): ' +
+      '1) jawaban yang benar beserta alasannya, 2) mengapa jawaban pengguna benar/salah/kosong, 3) satu tips agar tidak salah lagi. ' +
+      'Ini sesi review setelah ujian selesai, jadi boleh menyebut jawaban yang benar. ' + Markdown.RULES
+    );
+  };
 
   /** Pembahasan satu soal untuk Quiz Review. */
   function explainQuestion(item) {
@@ -129,8 +156,17 @@ const AIService = (() => {
       lines.push('KODE SISWA:\n' + (item.userAnswer || '(kosong)'));
       if (item.rows && item.rows.length) lines.push('HASIL TES: ' + item.rows.map(r => `${r.test} → expected "${r.expected}", got "${r.got}" (${r.ok ? 'lulus' : 'gagal'})`).join('; '));
     }
-    return call({ system: REVIEW_SYSTEM, prompt: lines.join('\n') });
+    return call({ system: buildReviewSystem(), prompt: lines.join('\n') });
   }
 
-  return { call, callDetailed, explainQuestion, isReady, provider, BASE_SYSTEM, TUTOR_SYSTEM };
+  return {
+    call,
+    callDetailed,
+    explainQuestion,
+    isReady,
+    provider,
+    profileHandle,
+    get BASE_SYSTEM() { return buildBaseSystem(); },
+    get TUTOR_SYSTEM() { return buildTutorSystem(); }
+  };
 })();
