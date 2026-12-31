@@ -109,6 +109,9 @@
     if (pillRow) {
       pillRow.style.display = (tab === 'overview' || tab === 'analytics') ? '' : 'none';
     }
+    if (tab === 'overview' && state.visitorStats) {
+      requestAnimationFrame(() => renderAnalytics());
+    }
     if (tab === 'diagnostics') {
       loadWasmer();
       loadCompiler();
@@ -169,16 +172,16 @@
     return `${n.toFixed(n >= 10 ? 1 : 3)} GB·h`;
   }
 
-  function renderWasmerSeriesChart(series, activeTab = 'requests') {
+  function renderWasmerSeriesChart(series, activeTab = 'requests', containerWidth = 1000) {
     if (!Array.isArray(series) || series.length < 2) {
       return '';
     }
-    const W = 820;
-    const H = 200;
-    const padL = 48;
-    const padR = 16;
+    const W = Math.max(480, Math.round(containerWidth || 1000));
+    const H = 225;
+    const padL = 56;
+    const padR = 20;
     const padT = 18;
-    const padB = 26;
+    const padB = 28;
     const chartW = W - padL - padR;
     const chartH = H - padT - padB;
     const baseY = padT + chartH;
@@ -234,7 +237,7 @@
       const x = padL + (i / (series.length - 1)) * chartW;
       const h = (v / maxBar) * chartH;
       const bw = Math.max(4, Math.min(18, (chartW / series.length) * 0.55));
-      return `<rect x="${(x - bw / 2).toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${barSeries.color}"/>`;
+      return `<rect class="adm-anim-bar" x="${(x - bw / 2).toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${barSeries.color}"/>`;
     }).join('') : '';
 
     const curveMarkup = curves.map(c => {
@@ -244,8 +247,8 @@
       }));
       const lineD = buildSmoothPath(pts);
       const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z`;
-      return `<path d="${areaD}" fill="url(#${c.grad})"/>
-              <path d="${lineD}" fill="none" stroke="${c.color}" stroke-width="2.1" stroke-linecap="round"/>`;
+      return `<path class="adm-anim-area" d="${areaD}" fill="url(#${c.grad})"/>
+              <path class="adm-anim-line" pathLength="1" d="${lineD}" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-linecap="round"/>`;
     }).join('');
 
     const labelStep = Math.max(1, Math.floor(series.length / 8));
@@ -268,7 +271,7 @@
         <div class="adm-wm-legend">${legendHtml}</div>
       </div>
       <div class="adm-wm-chart">
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(title)}">
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">
           <defs>
             ${curves.map(c => `<linearGradient id="${c.grad}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${c.color}" stop-opacity="0.24"/>
@@ -368,11 +371,11 @@
   function renderAreaChart(hourly, hourlyDev, peak) {
     const host = $('adm-area-chart');
     if (!host) return;
-    const W = 820;
-    const H = 220;
+    const W = Math.max(480, Math.round(host.clientWidth || 1000));
+    const H = Math.max(185, Math.round(host.clientHeight || 240));
     const padL = 34;
-    const padR = 16;
-    const padT = 32;
+    const padR = 18;
+    const padT = 26;
     const padB = 28;
     const chartW = W - padL - padR;
     const chartH = H - padT - padB;
@@ -411,8 +414,8 @@
         `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${s.color}" stroke="#14111a" stroke-width="1.5"/>`
       ).join('');
       return `
-        <path d="${areaD}" fill="url(#${s.grad})"/>
-        <path d="${lineD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="adm-anim-area" d="${areaD}" fill="url(#${s.grad})"/>
+        <path class="adm-anim-line" pathLength="1" d="${lineD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round"/>
         ${dots}`;
     }).join('');
 
@@ -436,7 +439,7 @@
 
     host.innerHTML = `
       <div id="adm-chart-tip" class="adm-chart-tip" hidden></div>
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="3 kurva kunjungan per jam berdasarkan perangkat">
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="3 kurva kunjungan per jam berdasarkan perangkat">
         <defs>
           <linearGradient id="admGradDesk" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
@@ -646,16 +649,18 @@
       </button>
     </div>`;
 
-    const chartHtml = renderWasmerSeriesChart(m.series || [], active);
+    const boxW = Math.max(480, (box.clientWidth || 1000) - 32);
+    const chartHtml = renderWasmerSeriesChart(m.series || [], active, boxW);
+    const fmtVer = v => { const s = String(v || '—').trim(); return s.startsWith('v') ? s : 'v' + s; };
     const versions = Array.isArray(w.versions) ? w.versions : [];
     const vList = versions.length
-      ? `<div class="adm-top-list" style="margin-top:12px">${versions.map(v => `<span class="adm-page-chip">v${esc(v.version || '?')} <b>${esc(fmtDate(v.created_at))}</b></span>`).join('')}</div>`
+      ? `<div class="adm-top-list" style="margin-top:12px">${versions.map(v => `<span class="adm-page-chip">${esc(fmtVer(v.version || '?'))} <b>${esc(fmtDate(v.created_at))}</b></span>`).join('')}</div>`
       : '';
     const safeUrl = safeHttpUrl(w.url);
     const syncTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     box.innerHTML = `${metricCards}${chartHtml}<dl class="adm-diag">
       <div class="adm-diag-item"><dt>App</dt><dd class="adm-diag-ok">${esc(w.owner)}/${esc(w.name)}</dd></div>
-      <div class="adm-diag-item"><dt>Versi Aktif</dt><dd>v${esc(w.active_version || '—')}</dd></div>
+      <div class="adm-diag-item"><dt>Versi Aktif</dt><dd>${esc(fmtVer(w.active_version))}</dd></div>
       <div class="adm-diag-item"><dt>Realtime Sync</dt><dd><span class="adm-wm-live"><i></i>Live · ${esc(syncTime)}</span></dd></div>
       <div class="adm-diag-item"><dt>URL Live</dt><dd>${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color:var(--accent-strong);text-decoration:none">${esc(safeUrl)}</a>` : '—'}</dd></div>
     </dl>${vList}`;
@@ -896,6 +901,13 @@
       } catch (err) {
         errEl.textContent = err.message;
         errEl.hidden = false;
+        const card = $('adm-login-view')?.querySelector('.adm-auth-card');
+        if (card) {
+          card.classList.remove('is-shake');
+          void card.offsetWidth;
+          card.classList.add('is-shake');
+        }
+        $('adm-password')?.select();
       } finally {
         btn.disabled = false;
       }
