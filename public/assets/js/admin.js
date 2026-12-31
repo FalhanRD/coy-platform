@@ -122,15 +122,19 @@
     if (!dl || !d) return;
     const tools = d.local_tools || {};
     const toolList = Object.entries(tools).filter(([, ok]) => ok).map(([k]) => k.toUpperCase()).join(', ') || 'Tidak ada';
+    const st = (state.visitorStats && state.visitorStats.storage) || null;
+    const stText = st
+      ? `${st.location}${st.file} · ${st.writable ? 'Writable' : 'Read-only'}`
+      : '—';
     const items = [
       { k: 'PHP Runtime', v: d.php_version + ' (' + d.os + ')', cls: '' },
       { k: 'Compiler API Key', v: d.compiler_api_key ? 'Terpasang' : 'Belum diisi', cls: d.compiler_api_key ? 'adm-diag-ok' : 'adm-diag-bad' },
       { k: 'Runner Lokal', v: toolList, cls: '' },
       { k: 'Konten', v: `${d.content?.courses ?? 0} kursus · ${d.content?.languages ?? 0} bahasa · ${d.content?.modules ?? 0} modul`, cls: '' },
       { k: 'Folder Storage', v: d.storage_writable ? 'Writable' : 'Read-only', cls: d.storage_writable ? 'adm-diag-ok' : 'adm-diag-bad' },
+      { k: 'Tracking File', v: stText, cls: st && st.writable ? 'adm-diag-ok' : 'adm-diag-bad' },
       { k: 'Cache Rate Limit', v: `${d.ratelimit_usage?.files ?? 0} file (${fmtBytes(d.ratelimit_usage?.bytes ?? 0)})`, cls: '' },
       { k: 'Folder Temp', v: `${d.temp_usage?.files ?? 0} file (${fmtBytes(d.temp_usage?.bytes ?? 0)})`, cls: '' },
-      { k: 'Host', v: d.host || '—', cls: '' },
     ];
     dl.innerHTML = items.map(it => `<div class="adm-diag-item"><dt>${it.k}</dt><dd class="${it.cls}">${it.v}</dd></div>`).join('');
   }
