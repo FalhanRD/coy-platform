@@ -45,26 +45,28 @@ final class WasmerClient
 
     public static function token(): string
     {
-        $tok = trim(self::env('WASMER_API_TOKEN'));
-        if ($tok !== '') return $tok;
-        return trim(self::env('WASMER_TOKEN'));
+        foreach (['COY_WASMER_TOKEN', 'WASMER_API_TOKEN', 'WASMER_TOKEN'] as $k) {
+            $tok = trim(self::env($k));
+            if ($tok !== '') return $tok;
+        }
+        return '';
     }
 
     public static function endpoint(): string
     {
-        $url = trim(self::env('WASMER_GRAPHQL_URL'));
+        $url = trim(self::env('COY_WASMER_GRAPHQL_URL') ?: self::env('WASMER_GRAPHQL_URL'));
         return $url !== '' ? $url : self::DEFAULT_URL;
     }
 
     public static function appName(): string
     {
-        $name = trim(self::env('WASMER_APP_NAME'));
+        $name = trim(self::env('COY_WASMER_APP') ?: self::env('WASMER_APP_NAME'));
         return $name !== '' ? $name : self::DEFAULT_APP;
     }
 
     public static function appOwner(): string
     {
-        return trim(self::env('WASMER_APP_OWNER'));
+        return trim(self::env('COY_WASMER_OWNER') ?: self::env('WASMER_APP_OWNER'));
     }
 
     public static function isConfigured(): bool
@@ -156,12 +158,13 @@ final class WasmerClient
                 'range' => $range,
                 'range_label' => $metaRange['label'],
                 'debug_keys' => [
+                    'coy_token' => self::env('COY_WASMER_TOKEN') !== '',
                     'getenv' => getenv('WASMER_API_TOKEN') !== false && getenv('WASMER_API_TOKEN') !== '',
                     'env' => !empty($_ENV['WASMER_API_TOKEN']),
                     'server' => !empty($_SERVER['WASMER_API_TOKEN']),
                     'alias_token' => self::env('WASMER_TOKEN') !== '',
                 ],
-                'message' => 'Tambahkan WASMER_API_TOKEN di Environment Variables Wasmer (atau .env) untuk melihat status & metrik server live.',
+                'message' => 'Tambahkan COY_WASMER_TOKEN (dan COY_WASMER_OWNER) di Environment Variables Wasmer untuk melihat status & metrik server live.',
             ];
         }
 
