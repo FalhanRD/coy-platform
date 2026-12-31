@@ -11,7 +11,7 @@ $asset = 'coy_asset';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Control Panel — COY Admin</title>
-<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="<?= $asset('assets/img/admin-icon.svg') ?>">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0c11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +43,7 @@ $asset = 'coy_asset';
   <section id="adm-login-view" class="adm-auth-wrap" <?= (!$adminConfigured || $adminLoggedIn) ? 'hidden' : '' ?>>
     <div class="adm-glass adm-auth-card">
       <div class="adm-login-brand">
-        <img src="/assets/img/favicon.svg" width="38" height="38" alt="COY">
+        <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="48" height="32" alt="AC">
         <span>COY Control</span>
       </div>
       <h1>Masuk ke Dashboard</h1>
@@ -68,7 +68,7 @@ $asset = 'coy_asset';
     <!-- Left Sidebar -->
     <aside class="adm-sidebar" id="adm-sidebar">
       <a href="/admin" class="adm-brand">
-        <img src="/assets/img/favicon.svg" width="30" height="30" alt="COY">
+        <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="42" height="28" alt="AC">
         <div>
           <strong>COY Control</strong>
           <span>Admin Console</span>
