@@ -98,7 +98,7 @@
 .ch-progress-track { height: 8px; overflow: hidden; background: #e2e8f0; border-radius: 999px; }
 .ch-progress-bar { width: 0; height: 100%; background: linear-gradient(90deg, var(--ch-emerald), #34d399); border-radius: 999px; transition: width 0.5s var(--spring); }
 .ch-accent-teal .ch-progress-bar { background: linear-gradient(90deg, var(--ch-teal-deep), var(--ch-teal)); }
-.ch-open { justify-content: center; width: 100%; margin-top: 4px; padding: 10px 14px; font-size: 13px; text-decoration: none; }
+.ch-open { justify-content: center; width: 100%; margin-top: auto; padding: 10px 14px; font-size: 13px; text-decoration: none; }
 
 /* ---- Chip konteks aktif AI Tutor (di atas input chat) ---- */
 .ai-study-chip[hidden] { display: none; }

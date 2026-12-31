@@ -85,6 +85,9 @@ $asset = 'coy_asset';
         <button type="button" class="adm-nav-item" data-tab="features">
           <i data-lucide="sliders-horizontal"></i><span>Kontrol Fitur</span>
         </button>
+        <button type="button" class="adm-nav-item" data-tab="courses">
+          <i data-lucide="book-open"></i><span>Course &amp; Materi</span>
+        </button>
         <button type="button" class="adm-nav-item" data-tab="maintenance">
           <i data-lucide="construction"></i><span>Maintenance</span>
         </button>
@@ -355,11 +358,128 @@ $asset = 'coy_asset';
               </div>
               <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="flexing"><span class="adm-knob"></span></button>
             </div>
+            <div class="adm-toggle-row">
+              <div>
+                <strong>Pengaturan Lanjutan (Beranda)</strong>
+                <span>Bagian <code>⚙️ Pengaturan Lanjutan</code> (URL backend &amp; token) di Beranda.</span>
+              </div>
+              <button type="button" class="adm-switch" role="switch" aria-checked="true" data-feature="advanced_settings"><span class="adm-knob"></span></button>
+            </div>
           </div>
           <div class="adm-panel-foot">
             <button type="button" class="adm-btn adm-btn-accent" data-save-config>
               <i data-lucide="save"></i><span>Simpan Perubahan</span>
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TAB: COURSE & MATERI ===== -->
+      <div class="adm-tab-panel" data-panel="courses" hidden>
+
+        <!-- View 1: Daftar Semua Kursus -->
+        <div id="cm-hub-view" class="adm-glass adm-card-pad">
+          <div class="adm-card-top">
+            <div>
+              <h3>Pilih Kursus untuk Diedit</h3>
+              <p class="adm-muted">Klik salah satu kursus untuk masuk ke halaman penuh editor materinya, atau tambah kursus baru.</p>
+            </div>
+            <button type="button" id="adm-course-add" class="adm-btn adm-btn-accent adm-btn-sm">
+              <i data-lucide="plus"></i><span>Tambah Kursus</span>
+            </button>
+          </div>
+          <div id="adm-course-list" class="adm-cm-grid">
+            <p class="adm-muted">Memuat daftar kursus…</p>
+          </div>
+          <form id="adm-course-form" class="adm-course-form" hidden>
+            <input type="hidden" id="cf-index" value="-1">
+            <div class="adm-diag">
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-id">ID / Slug</label><input id="cf-id" class="adm-input" placeholder="mis. jaringan" required></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-title">Judul Kursus</label><input id="cf-title" class="adm-input" placeholder="mis. Jaringan Komputer" required></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-category">Kategori</label><input id="cf-category" class="adm-input" placeholder="mis. Sistem & Jaringan"></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-semester">Semester</label><input id="cf-semester" class="adm-input" placeholder="mis. Semester 3"></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-level">Level</label><input id="cf-level" class="adm-input" placeholder="Dasar / Menengah / Lanjut"></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-route">URL / Route Tujuan</label><input id="cf-route" class="adm-input" placeholder="/course/jaringan atau https://..."></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-icon">Ikon (Lucide)</label><input id="cf-icon" class="adm-input" placeholder="book-open, cpu, database"></div>
+              <div class="adm-field" style="margin:0"><label class="adm-label" for="cf-accent">Warna Kartu</label><select id="cf-accent" class="adm-input"><option value="emerald">Emerald</option><option value="teal">Teal</option></select></div>
+            </div>
+            <div class="adm-field"><label class="adm-label" for="cf-highlights">Highlights (pisahkan dengan koma)</label><input id="cf-highlights" class="adm-input" placeholder="mis. Modul PDF, Latihan Soal, Ringkasan"></div>
+            <div class="adm-field"><label class="adm-label" for="cf-desc">Deskripsi</label><textarea id="cf-desc" class="adm-input adm-textarea" rows="2" placeholder="Penjelasan singkat kursus..."></textarea></div>
+            <div class="adm-panel-foot">
+              <button type="button" id="cf-cancel" class="adm-btn adm-btn-ghost">Batal</button>
+              <button type="submit" class="adm-btn adm-btn-accent"><i data-lucide="save"></i><span>Simpan Kursus</span></button>
+            </div>
+          </form>
+        </div>
+
+        <!-- View 2: Full Dedicated Course Page -->
+        <div id="cm-course-view" class="adm-glass adm-card-pad" hidden>
+          <div class="adm-card-top">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <button type="button" id="cm-back-btn" class="adm-btn adm-btn-ghost adm-btn-sm">
+                <i data-lucide="arrow-left"></i><span>Semua Kursus</span>
+              </button>
+              <div>
+                <h3 id="cm-course-title">Nama Kursus</h3>
+                <p id="cm-course-sub" class="adm-muted">Edit seluruh isi modul pada kursus ini.</p>
+              </div>
+            </div>
+            <span id="ce-badge" class="adm-mini-pill">Default Repo</span>
+          </div>
+
+          <!-- Track switcher (tampil untuk Dasar-Dasar Pemrograman: Java/Python/C++/SQL) -->
+          <div id="cm-track-tabs" class="adm-pill-group" style="margin-bottom:16px" hidden></div>
+
+          <div class="adm-cm-workspace">
+            <!-- Kiri: Daftar Modul + Tombol Tambah Modul -->
+            <div style="display:grid;gap:10px;align-content:start">
+              <button type="button" id="cm-add-mod-btn" class="adm-btn adm-btn-accent adm-btn-full">
+                <i data-lucide="plus"></i><span>Tambah Modul</span>
+              </button>
+              <form id="cm-add-mod-form" class="adm-course-form" style="margin:0;padding:12px;border-radius:14px;background:rgba(12,10,16,0.55);border:1px solid var(--line-soft)" hidden>
+                <div class="adm-field" style="margin:0 0 8px"><label class="adm-label" for="nm-title">Judul Modul</label><input id="nm-title" class="adm-input" placeholder="mis. Rekursi Dasar" required></div>
+                <div class="adm-field" style="margin:0 0 8px"><label class="adm-label" for="nm-level">Level</label><select id="nm-level" class="adm-input"><option value="Dasar">Dasar</option><option value="Menengah">Menengah</option><option value="Lanjut">Lanjut</option></select></div>
+                <div style="display:flex;gap:6px">
+                  <button type="button" id="nm-cancel" class="adm-btn adm-btn-ghost adm-btn-sm" style="flex:1">Batal</button>
+                  <button type="submit" class="adm-btn adm-btn-accent adm-btn-sm" style="flex:1">Buat</button>
+                </div>
+              </form>
+              <div class="adm-cm-modlist" id="cm-modlist" role="list"></div>
+            </div>
+
+            <!-- Kanan: Editor Penuh -->
+            <div id="ce-editor-wrap" class="adm-cm-editor">
+              <div class="adm-diag" style="margin-bottom:12px">
+                <div class="adm-field" style="margin:0">
+                  <label class="adm-label" for="ce-title">Judul Modul</label>
+                  <input id="ce-title" class="adm-input" placeholder="Judul modul">
+                </div>
+                <div class="adm-field" style="margin:0">
+                  <label class="adm-label" for="ce-level">Level</label>
+                  <input id="ce-level" class="adm-input" placeholder="Dasar / Menengah">
+                </div>
+              </div>
+              <div class="adm-field">
+                <label class="adm-label" for="ce-analogy">Analogi (Quick Edit)</label>
+                <textarea id="ce-analogy" class="adm-input adm-textarea" rows="2" placeholder="Analogi sehari-hari..."></textarea>
+              </div>
+              <div class="adm-field">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px">
+                  <label class="adm-label" for="ce-json" style="margin:0">Full JSON Modul (Edit Bebas Semua Bagian)</label>
+                  <button type="button" id="ce-format" class="adm-btn adm-btn-ghost adm-btn-sm">Rapikan JSON</button>
+                </div>
+                <textarea id="ce-json" class="adm-input adm-textarea" rows="16" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45"></textarea>
+                <p id="ce-err" class="adm-error" style="margin-top:8px" hidden></p>
+              </div>
+              <div class="adm-panel-foot">
+                <button type="button" id="ce-reset" class="adm-btn adm-btn-danger-soft">
+                  <i data-lucide="rotate-ccw"></i><span>Reset ke Default</span>
+                </button>
+                <button type="button" id="ce-save" class="adm-btn adm-btn-accent">
+                  <i data-lucide="save"></i><span>Simpan Konten Modul</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@
     overview:     { title: 'Welcome, Admin', sub: 'Ringkasan performa situs & kontrol platform COY.' },
     analytics:    { title: 'Analytics', sub: 'Breakdown perangkat pengunjung, grafik per jam, dan halaman populer.' },
     features:     { title: 'Kontrol Fitur', sub: 'Aktifkan atau matikan modul COY secara terpisah.' },
+    courses:      { title: 'Course & Materi', sub: 'Kelola kartu kursus & edit isi asli setiap modul pembelajaran.' },
     maintenance:  { title: 'Maintenance Mode', sub: 'Atur halaman pemeliharaan (HTTP 503) & saklar situs.' },
     announcement: { title: 'Pengumuman', sub: 'Tampilkan banner informasi global di bagian atas situs.' },
     diagnostics:  { title: 'Diagnostik Server', sub: 'Status runtime PHP, compiler, dan penyimpanan analitik.' },
@@ -37,6 +38,12 @@
     wasmerData: null,
     wasmerTab: 'requests',
     wasmerLiveTimer: null,
+    courses: [],
+    contentTracks: [],
+    contentPath: '',
+    contentObj: null,
+    activeCourseId: '',
+    activeTrackId: '',
   };
   let toastTimer = null;
 
@@ -108,6 +115,10 @@
     const pillRow = document.querySelector('.adm-pills-row');
     if (pillRow) {
       pillRow.style.display = (tab === 'overview' || tab === 'analytics') ? '' : 'none';
+    }
+    if (tab === 'courses') {
+      loadCourses();
+      loadContentTracks();
     }
     if (tab === 'overview' && state.visitorStats) {
       requestAnimationFrame(() => renderAnalytics());
@@ -705,6 +716,248 @@
     }
   }
 
+  function renderCourses() {
+    const list = $('adm-course-list');
+    if (!list) return;
+    if (!state.courses.length) {
+      list.innerHTML = '<p class="adm-muted">Belum ada kursus. Klik <strong>Tambah Kursus</strong> untuk menambahkan.</p>';
+      return;
+    }
+    list.innerHTML = state.courses.map((c, idx) => `
+      <div class="adm-cm-card">
+        <div>
+          <div class="adm-cm-card-head">
+            <span class="adm-cm-ico"><i data-lucide="${esc(c.icon || 'book-open')}"></i></span>
+            ${c.hidden ? '<span class="adm-badge-err">Disembunyikan</span>' : '<span class="adm-badge-ok">Tampil</span>'}
+          </div>
+          <h4>${esc(c.title)}</h4>
+          <p>${esc(c.category || 'Umum')} · ${esc(c.semester || '')} · ${esc(c.level || '')}</p>
+          <p>${esc(c.description || '')}</p>
+        </div>
+        <div class="adm-cm-actions">
+          ${(c.id === 'programming' || c.id === 'discrete') ? `<button type="button" class="adm-btn adm-btn-accent adm-btn-sm" data-c-open="${esc(c.id)}"><i data-lucide="folder-open"></i><span>Buka Materi</span></button>` : ''}
+          <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-c-edit="${idx}">Edit Info</button>
+          <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-c-toggle="${idx}">${c.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
+          ${c.custom ? `<button type="button" class="adm-btn adm-btn-danger-soft adm-btn-sm" data-c-del="${idx}">Hapus</button>` : ''}
+        </div>
+      </div>`).join('');
+
+    list.querySelectorAll('[data-c-open]').forEach(btn => {
+      btn.addEventListener('click', () => enterCoursePage(btn.dataset.cOpen));
+    });
+    list.querySelectorAll('[data-c-toggle]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const i = Number(btn.dataset.cToggle);
+        state.courses[i].hidden = !state.courses[i].hidden;
+        await persistCourses();
+      });
+    });
+    list.querySelectorAll('[data-c-edit]').forEach(btn => {
+      btn.addEventListener('click', () => openCourseForm(Number(btn.dataset.cEdit)));
+    });
+    list.querySelectorAll('[data-c-del]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const i = Number(btn.dataset.cDel);
+        if (!confirm(`Hapus kursus "${state.courses[i].title}"?`)) return;
+        state.courses.splice(i, 1);
+        await persistCourses();
+      });
+    });
+    icons();
+  }
+
+  function showCourseHub() {
+    state.activeCourseId = '';
+    if ($('cm-hub-view')) $('cm-hub-view').hidden = false;
+    if ($('cm-course-view')) $('cm-course-view').hidden = true;
+  }
+
+  async function enterCoursePage(courseId) {
+    state.activeCourseId = courseId;
+    if (!state.contentTracks.length) {
+      await loadContentTracks();
+    }
+    const course = state.courses.find(c => c.id === courseId);
+    $('cm-course-title').textContent = course ? course.title : courseId;
+    $('cm-course-sub').textContent = course ? (course.description || 'Edit seluruh isi modul kursus ini.') : '';
+    $('cm-hub-view').hidden = true;
+    $('cm-course-view').hidden = false;
+
+    const tabs = $('cm-track-tabs');
+    if (courseId === 'discrete') {
+      tabs.hidden = true;
+      selectCourseTrack('discrete');
+    } else {
+      const progTracks = state.contentTracks.filter(t => t.id !== 'discrete');
+      tabs.hidden = false;
+      tabs.innerHTML = progTracks.map(t => `<button type="button" class="adm-pill" data-cm-track="${esc(t.id)}">${esc(t.label)} (${t.modules.length})</button>`).join('');
+      tabs.querySelectorAll('[data-cm-track]').forEach(btn => {
+        btn.addEventListener('click', () => selectCourseTrack(btn.dataset.cmTrack));
+      });
+      if (progTracks.length) selectCourseTrack(progTracks[0].id);
+    }
+    icons();
+  }
+
+  function selectCourseTrack(trackId) {
+    state.activeTrackId = trackId;
+    document.querySelectorAll('[data-cm-track]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.cmTrack === trackId);
+    });
+    const track = state.contentTracks.find(t => t.id === trackId);
+    const modlist = $('cm-modlist');
+    if (!modlist) return;
+    const mods = track ? track.modules : [];
+    modlist.innerHTML = mods.map((m, i) => `
+      <button type="button" class="adm-cm-mod" data-cm-mod="${esc(m.path)}">
+        <span>${i + 1}. ${esc(m.title)}</span>
+        <small>${esc(m.level || '')}</small>
+      </button>`).join('');
+    modlist.querySelectorAll('[data-cm-mod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modlist.querySelectorAll('.adm-cm-mod').forEach(b => b.classList.toggle('is-active', b === btn));
+        loadContentModule(btn.dataset.cmMod);
+      });
+    });
+    if (mods.length) {
+      const firstBtn = modlist.querySelector('.adm-cm-mod');
+      if (firstBtn) firstBtn.classList.add('is-active');
+      loadContentModule(mods[0].path);
+    }
+  }
+
+  function openCourseForm(idx = -1) {
+    const form = $('adm-course-form');
+    if (!form) return;
+    const c = idx >= 0 ? state.courses[idx] : { id: '', title: '', category: 'Umum', semester: 'Semester 1', level: 'Dasar', route: '', icon: 'book-open', accent: 'emerald', highlights: [], description: '', hidden: false };
+    $('cf-index').value = String(idx);
+    $('cf-id').value = c.id || '';
+    $('cf-id').readOnly = idx >= 0 && !c.custom;
+    $('cf-title').value = c.title || '';
+    $('cf-category').value = c.category || '';
+    $('cf-semester').value = c.semester || '';
+    $('cf-level').value = c.level || '';
+    $('cf-route').value = c.route || '';
+    $('cf-icon').value = c.icon || 'book-open';
+    $('cf-accent').value = c.accent === 'teal' ? 'teal' : 'emerald';
+    $('cf-highlights').value = Array.isArray(c.highlights) ? c.highlights.join(', ') : '';
+    $('cf-desc').value = c.description || '';
+    form.hidden = false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function loadCourses() {
+    try {
+      const data = await api('courses');
+      state.courses = Array.isArray(data.courses) ? data.courses : [];
+      renderCourses();
+    } catch (err) {
+      if ($('adm-course-list')) $('adm-course-list').innerHTML = `<p class="adm-error" style="margin:0">${esc(err.message)}</p>`;
+    }
+  }
+
+  async function persistCourses() {
+    try {
+      const data = await api('save_courses', {
+        method: 'POST',
+        body: JSON.stringify({ courses: state.courses }),
+      });
+      state.courses = Array.isArray(data.courses) ? data.courses : state.courses;
+      renderCourses();
+      toast(data.message || 'Kursus disimpan.', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function loadContentTracks() {
+    try {
+      const data = await api('content_list');
+      state.contentTracks = Array.isArray(data.tracks) ? data.tracks : [];
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function loadContentModule(path) {
+    if (!path) return;
+    state.contentPath = path;
+    const wrap = $('ce-editor-wrap');
+    if (wrap) wrap.hidden = false;
+    $('ce-err').hidden = true;
+    try {
+      const res = await fetch('/api/admin?action=content_get&path=' + encodeURIComponent(path), { credentials: 'same-origin' });
+      const data = await res.json();
+      if (!res.ok || data.status === 'error') throw new Error(data.message || 'Gagal memuat modul.');
+      state.contentObj = data.content || {};
+      const c = state.contentObj;
+      $('ce-title').value = c.title || '';
+      $('ce-level').value = c.level || '';
+      $('ce-analogy').value = (c.concept && typeof c.concept.analogy === 'string') ? c.concept.analogy : '';
+      $('ce-json').value = JSON.stringify(c, null, 2);
+      const badge = $('ce-badge');
+      if (badge) {
+        badge.textContent = data.is_override ? 'Edited (Override)' : 'Default Repo';
+        badge.style.color = data.is_override ? '#6ee7b7' : '';
+      }
+      icons();
+    } catch (err) {
+      $('ce-err').textContent = err.message;
+      $('ce-err').hidden = false;
+    }
+  }
+
+  function syncQuickFieldsToJson() {
+    try {
+      const obj = JSON.parse($('ce-json').value);
+      obj.title = $('ce-title').value.trim();
+      obj.level = $('ce-level').value.trim();
+      if (!obj.concept || typeof obj.concept !== 'object') obj.concept = {};
+      if ($('ce-analogy').value.trim() !== '' || obj.concept.analogy) {
+        obj.concept.analogy = $('ce-analogy').value.trim();
+      }
+      $('ce-json').value = JSON.stringify(obj, null, 2);
+      $('ce-err').hidden = true;
+    } catch {}
+  }
+
+  async function saveContentModule() {
+    $('ce-err').hidden = true;
+    let parsed;
+    try {
+      parsed = JSON.parse($('ce-json').value);
+    } catch (err) {
+      $('ce-err').textContent = 'Format JSON belum valid: ' + err.message;
+      $('ce-err').hidden = false;
+      return;
+    }
+    try {
+      const data = await api('content_save', {
+        method: 'POST',
+        body: JSON.stringify({ path: state.contentPath, content: parsed }),
+      });
+      toast(data.message, 'success');
+      const badge = $('ce-badge');
+      if (badge) { badge.textContent = 'Edited (Override)'; badge.style.color = '#6ee7b7'; }
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function resetContentModule() {
+    if (!state.contentPath || !confirm('Kembalikan modul ini ke isi bawaan repo?')) return;
+    try {
+      const data = await api('content_reset', {
+        method: 'POST',
+        body: JSON.stringify({ path: state.contentPath }),
+      });
+      toast(data.message, 'success');
+      await loadContentModule(state.contentPath);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
   async function loadCompiler() {
     const box = $('adm-compiler-box');
     if (!box) return;
@@ -973,6 +1226,77 @@
     $('adm-wasmer-refresh')?.addEventListener('click', loadWasmer);
     $('adm-wasmer-range')?.addEventListener('change', loadWasmer);
     $('adm-compiler-refresh')?.addEventListener('click', loadCompiler);
+    $('cm-back-btn')?.addEventListener('click', showCourseHub);
+    $('cm-add-mod-btn')?.addEventListener('click', () => {
+      const f = $('cm-add-mod-form');
+      if (f) { f.hidden = !f.hidden; if (!f.hidden) $('nm-title')?.focus(); }
+    });
+    $('nm-cancel')?.addEventListener('click', () => { if ($('cm-add-mod-form')) $('cm-add-mod-form').hidden = true; });
+    $('cm-add-mod-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const title = $('nm-title').value.trim();
+      const level = $('nm-level').value;
+      if (!title || !state.activeTrackId) return;
+      try {
+        const data = await api('content_add_module', {
+          method: 'POST',
+          body: JSON.stringify({ track_id: state.activeTrackId, title, level }),
+        });
+        toast(data.message, 'success');
+        $('nm-title').value = '';
+        $('cm-add-mod-form').hidden = true;
+        await loadContentTracks();
+        selectCourseTrack(state.activeTrackId);
+        if (data.module && data.module.path) {
+          const btn = document.querySelector(`[data-cm-mod="${data.module.path}"]`);
+          if (btn) {
+            document.querySelectorAll('.adm-cm-mod').forEach(b => b.classList.toggle('is-active', b === btn));
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          await loadContentModule(data.module.path);
+        }
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+    ['ce-title', 'ce-level', 'ce-analogy'].forEach(id => $(id)?.addEventListener('input', syncQuickFieldsToJson));
+    $('ce-format')?.addEventListener('click', () => {
+      try {
+        $('ce-json').value = JSON.stringify(JSON.parse($('ce-json').value), null, 2);
+        $('ce-err').hidden = true;
+      } catch (err) {
+        $('ce-err').textContent = 'JSON tidak valid: ' + err.message;
+        $('ce-err').hidden = false;
+      }
+    });
+    $('ce-save')?.addEventListener('click', saveContentModule);
+    $('ce-reset')?.addEventListener('click', resetContentModule);
+    $('adm-course-add')?.addEventListener('click', () => openCourseForm(-1));
+    $('cf-cancel')?.addEventListener('click', () => { if ($('adm-course-form')) $('adm-course-form').hidden = true; });
+    $('adm-course-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const idx = Number($('cf-index').value);
+      const id = $('cf-id').value.trim().toLowerCase().replace(/[^a-z0-9\-]/g, '');
+      const title = $('cf-title').value.trim();
+      if (!id || !title) { toast('ID dan Judul kursus wajib diisi.', 'error'); return; }
+      const item = {
+        ...(idx >= 0 ? state.courses[idx] : { custom: true, type: 'custom', tracking: 'none', unitLabel: 'modul', hidden: false }),
+        id,
+        title,
+        category: $('cf-category').value.trim(),
+        semester: $('cf-semester').value.trim(),
+        level: $('cf-level').value.trim(),
+        route: $('cf-route').value.trim() || ('/course/' + id),
+        icon: $('cf-icon').value.trim() || 'book-open',
+        accent: $('cf-accent').value,
+        highlights: $('cf-highlights').value.split(',').map(s => s.trim()).filter(Boolean),
+        description: $('cf-desc').value.trim(),
+      };
+      if (idx >= 0) state.courses[idx] = item;
+      else state.courses.push(item);
+      $('adm-course-form').hidden = true;
+      await persistCourses();
+    });
 
     $('adm-refresh')?.addEventListener('click', async () => {
       try {

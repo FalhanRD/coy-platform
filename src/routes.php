@@ -8,6 +8,7 @@ declare(strict_types=1);
 if (!defined('COY_ROOT')) { http_response_code(403); exit; }
 
 require_once COY_ROOT . '/src/services/SiteConfig.php';
+require_once COY_ROOT . '/src/services/CourseStore.php';
 require_once COY_ROOT . '/src/services/VisitorTracker.php';
 
 const COY_API_FILES = ['run' => 'runner.php', 'health' => 'runner.php', 'ai' => 'ai.php', 'content' => 'content.php', 'admin' => 'admin.php'];
@@ -37,12 +38,12 @@ function coy_asset(string $file): string {
     return '/' . $file . '?v=' . (is_file($full) ? filemtime($full) : '0');
 }
 
-/** Katalog kursus + jumlah modul + rentang level (dibaca dari index.json tiap kursus/bahasa). */
+/** Katalog kursus + jumlah modul + rentang level (mendukung override dari /admin via CourseStore). */
 function coy_load_courses(): array {
-    $catalog = coy_json('course/catalog.json');
+    $catalog = CourseStore::loadCatalog();
     $courses = [];
     foreach (($catalog['courses'] ?? []) as $course) {
-        if (!is_array($course) || empty($course['id'])) continue;
+        if (!is_array($course) || empty($course['id']) || !empty($course['hidden'])) continue;
         $units = 0;
         if (($course['type'] ?? '') === 'languages') {
             foreach (($course['languages'] ?? []) as $i => $lang) {
@@ -199,6 +200,7 @@ function coy_render_shell(string $page, array $ctx): void {
     $featFlex = (bool) ($siteFeatures['flexing'] ?? true);
     $featCourse = (bool) ($siteFeatures['course_mode'] ?? true);
     $featQuiz = (bool) ($siteFeatures['quiz_mode'] ?? true);
+    $featAdvanced = (bool) ($siteFeatures['advanced_settings'] ?? true);
     $ann = $siteConfig['announcement'] ?? [];
     $annEnabled = !empty($ann['enabled']) && trim((string) ($ann['message'] ?? '')) !== '';
     $annType = in_array($ann['type'] ?? 'info', ['info', 'warning', 'success'], true) ? $ann['type'] : 'info';

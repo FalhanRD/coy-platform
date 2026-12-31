@@ -27,6 +27,7 @@ final class SiteConfig
                 'quiz_mode' => true,
                 'course_mode' => true,
                 'flexing' => true,
+                'advanced_settings' => true,
             ],
             'announcement' => [
                 'enabled' => false,
@@ -170,6 +171,7 @@ final class SiteConfig
                 'quiz_mode' => isset($features['quiz_mode']) ? (bool) $features['quiz_mode'] : true,
                 'course_mode' => isset($features['course_mode']) ? (bool) $features['course_mode'] : true,
                 'flexing' => isset($features['flexing']) ? (bool) $features['flexing'] : true,
+                'advanced_settings' => isset($features['advanced_settings']) ? (bool) $features['advanced_settings'] : true,
             ],
             'announcement' => [
                 'enabled' => (bool) ($ann['enabled'] ?? false),

@@ -69,6 +69,7 @@ console.log(`·································�
 
         <button id="btn-demo" class="rise btn btn-solid w-full justify-center px-4 py-2.5 text-[13px]" style="--d:5"><i data-lucide="play" class="w-3.5 h-3.5"></i>Gunakan Soal Demo (Multi-Language)</button>
 
+        <?php if (!isset($featAdvanced) || $featAdvanced): ?>
         <details class="rise adv" style="--d:6">
           <summary>⚙️ Pengaturan Lanjutan</summary>
           <div class="grid gap-3 mt-3">
@@ -82,6 +83,7 @@ console.log(`·································�
             <p id="be-status" class="text-xs text-[#586069]"></p>
           </div>
         </details>
+        <?php endif; ?>
 
         <div class="rise text-xs" style="--d:7">
           <a href="/api/content?path=demo-questions.json" download="template-soal-coy.json" class="text-[#00be82] hover:underline inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i>Unduh template soal .json</a>

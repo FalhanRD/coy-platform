@@ -4,6 +4,7 @@ declare(strict_types=1);
 /** COY internal admin handler. */
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
+require_once COY_ROOT . '/src/services/CourseStore.php';
 require_once COY_ROOT . '/src/services/VisitorTracker.php';
 require_once COY_ROOT . '/src/services/WasmerClient.php';
 require_once COY_ROOT . '/src/services/CompilerStats.php';
@@ -99,7 +100,7 @@ function adminCountCourses(): array
 }
 
 $method = apiBoot(['GET', 'POST'], false);
-$allowedActions = ['login', 'logout', 'status', 'toggle_site', 'save', 'clear_ratelimit', 'clear_temp', 'clear_analytics', 'wasmer', 'compiler'];
+$allowedActions = ['login', 'logout', 'status', 'toggle_site', 'save', 'clear_ratelimit', 'clear_temp', 'clear_analytics', 'wasmer', 'compiler', 'courses', 'save_courses', 'content_list', 'content_get', 'content_save', 'content_reset', 'content_add_module'];
 $action = strtolower(trim((string) ($_GET['action'] ?? ($method === 'GET' ? 'status' : ''))));
 if (!in_array($action, $allowedActions, true)) {
     respond(404, ['status' => 'error', 'message' => 'Aksi admin tidak dikenal.']);
@@ -254,6 +255,237 @@ if ($action === 'wasmer') {
         $range = '24h';
     }
     respond(200, ['status' => 'ok', 'wasmer' => WasmerClient::fetchStatus($range)]);
+}
+
+if ($action === 'courses') {
+    requireAdminAuth();
+    $catalog = CourseStore::loadCatalog();
+    respond(200, ['status' => 'ok', 'courses' => array_values($catalog['courses'] ?? [])]);
+}
+
+if ($action === 'save_courses') {
+    if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST.']);
+    requireAdminAuth();
+    $body = readJsonBody();
+    if (!isset($body['courses']) || !is_array($body['courses'])) {
+        respond(400, ['status' => 'error', 'message' => 'Daftar kursus tidak valid.']);
+    }
+    try {
+        $saved = CourseStore::saveCourses($body['courses']);
+    } catch (Throwable $e) {
+        respond(500, ['status' => 'error', 'message' => $e->getMessage()]);
+    }
+    respond(200, ['status' => 'ok', 'courses' => $saved, 'message' => 'Katalog kursus Mode Materi berhasil disimpan.']);
+}
+
+$validContentPath = static function (string $p): bool {
+    return $p !== '' && strlen($p) <= 160
+        && (bool) preg_match('#^(?:course/[a-z0-9][a-z0-9_\-]*(?:/[a-z0-9][a-z0-9_\-]*){0,3}\.json|demo-questions\.json)$#i', $p);
+};
+
+$contentTracks = [
+    ['id' => 'java',     'label' => 'Java',               'index' => 'course/programming/java/index.json'],
+    ['id' => 'python',   'label' => 'Python',             'index' => 'course/programming/python/index.json'],
+    ['id' => 'cpp',      'label' => 'C++',                'index' => 'course/programming/cpp/index.json'],
+    ['id' => 'sql',      'label' => 'SQL',                'index' => 'course/programming/sql/index.json'],
+    ['id' => 'discrete', 'label' => 'Matematika Diskrit', 'index' => 'course/discrete/index.json'],
+];
+
+$readContentJson = static function (string $p): array {
+    if (KvStore::isRemote()) {
+        $remote = KvStore::getJson('coy:content:' . $p);
+        if (is_array($remote)) return [$remote, true];
+    }
+    $ovFile = COY_ROOT . '/storage/content-overrides/' . hash('sha256', $p) . '.json';
+    if (is_file($ovFile)) {
+        $local = json_decode((string) @file_get_contents($ovFile), true);
+        if (is_array($local)) return [$local, true];
+    }
+    $full = COY_ROOT . '/storage/data/' . $p;
+    $orig = is_file($full) ? (json_decode((string) file_get_contents($full), true) ?: []) : [];
+    return [is_array($orig) ? $orig : [], false];
+};
+
+$writeContentJson = static function (string $p, array $data): void {
+    if (KvStore::isRemote()) {
+        if (!KvStore::setJson('coy:content:' . $p, $data)) {
+            throw new RuntimeException('Gagal menyimpan ke Upstash Redis: ' . (KvStore::lastError() ?: 'error'));
+        }
+        return;
+    }
+    $dir = COY_ROOT . '/storage/content-overrides';
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    $ovFile = $dir . '/' . hash('sha256', $p) . '.json';
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (@file_put_contents($ovFile, $json) === false) {
+        throw new RuntimeException('Gagal menyimpan override konten lokal.');
+    }
+};
+
+if ($action === 'content_list') {
+    requireAdminAuth();
+    $out = [];
+    foreach ($contentTracks as $tr) {
+        [$idx] = $readContentJson($tr['index']);
+        $baseDir = dirname($tr['index']);
+        $mods = [];
+        foreach (($idx['modules'] ?? []) as $m) {
+            if (!is_array($m) || empty($m['file'])) continue;
+            $mods[] = [
+                'slug' => (string) ($m['slug'] ?? ''),
+                'title' => (string) ($m['title'] ?? $m['slug'] ?? ''),
+                'level' => (string) ($m['level'] ?? ''),
+                'path' => $baseDir . '/' . ltrim((string) $m['file'], '/'),
+            ];
+        }
+        $out[] = ['id' => $tr['id'], 'label' => $tr['label'], 'index_path' => $tr['index'], 'modules' => $mods];
+    }
+    respond(200, ['status' => 'ok', 'tracks' => $out]);
+}
+
+if ($action === 'content_add_module') {
+    if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST.']);
+    requireAdminAuth();
+    $body = readJsonBody();
+    $trackId = strtolower(trim((string) ($body['track_id'] ?? '')));
+    $track = null;
+    foreach ($contentTracks as $tr) {
+        if ($tr['id'] === $trackId) { $track = $tr; break; }
+    }
+    if (!$track) respond(400, ['status' => 'error', 'message' => 'Bahasa/track tidak dikenal.']);
+
+    $title = mb_substr(trim((string) ($body['title'] ?? '')), 0, 100);
+    $rawSlug = strtolower(trim((string) ($body['slug'] ?? '')));
+    if ($rawSlug === '') $rawSlug = $title;
+    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $rawSlug), '-');
+    $slug = mb_substr($slug, 0, 48);
+    if ($title === '' || $slug === '') {
+        respond(400, ['status' => 'error', 'message' => 'Judul dan slug modul wajib diisi.']);
+    }
+
+    $level = trim((string) ($body['level'] ?? 'Dasar'));
+    if (!in_array($level, ['Dasar', 'Menengah', 'Lanjut'], true)) $level = 'Dasar';
+
+    [$idx] = $readContentJson($track['index']);
+    $modules = is_array($idx['modules'] ?? null) ? $idx['modules'] : [];
+    foreach ($modules as $m) {
+        if (($m['slug'] ?? '') === $slug) {
+            respond(409, ['status' => 'error', 'message' => "Slug modul \"$slug\" sudah ada di track ini."]);
+        }
+    }
+
+    $order = count($modules) + 1;
+    $fileName = sprintf('%02d-%s.json', $order, $slug);
+    $baseDir = dirname($track['index']);
+    $modPath = $baseDir . '/' . $fileName;
+    if (!$validContentPath($modPath)) {
+        respond(400, ['status' => 'error', 'message' => 'Nama file modul tidak valid.']);
+    }
+
+    $newModuleData = [
+        'schema' => 2,
+        'slug' => $slug,
+        'order' => $order,
+        'title' => $title,
+        'level' => $level,
+        'group' => $level,
+        'concept' => [
+            'summary' => "Ringkasan materi **$title**. Edit lewat Editor Konten Modul.",
+            'analogy' => 'Tambahkan analogi sederhana di sini.',
+            'whenToUse' => ['Saat mempelajari konsep ' . $title . '.'],
+        ],
+        'anatomy' => ['title' => '', 'rows' => []],
+        'examples' => [],
+        'pitfalls' => [],
+        'challenge' => ['title' => 'Mini Challenge: ' . $title, 'prompt' => 'Tulis latihan singkat di sini.', 'solution' => ''],
+        'quiz' => [],
+    ];
+
+    $modules[] = [
+        'slug' => $slug,
+        'title' => $title,
+        'level' => $level,
+        'group' => $level,
+        'file' => $fileName,
+    ];
+    $idx['modules'] = $modules;
+
+    try {
+        $writeContentJson($modPath, $newModuleData);
+        $writeContentJson($track['index'], $idx);
+    } catch (Throwable $e) {
+        respond(500, ['status' => 'error', 'message' => $e->getMessage()]);
+    }
+
+    respond(200, [
+        'status' => 'ok',
+        'message' => "Modul \"$title\" berhasil ditambahkan!",
+        'module' => ['slug' => $slug, 'title' => $title, 'level' => $level, 'path' => $modPath],
+    ]);
+}
+
+if ($action === 'content_get') {
+    requireAdminAuth();
+    $p = trim((string) ($_GET['path'] ?? ''));
+    if (!$validContentPath($p)) respond(400, ['status' => 'error', 'message' => 'Path konten tidak valid.']);
+    $isOverride = false;
+    $content = null;
+    if (KvStore::isRemote()) {
+        $remote = KvStore::getJson('coy:content:' . $p);
+        if (is_array($remote)) { $content = $remote; $isOverride = true; }
+    }
+    if ($content === null) {
+        $ovFile = COY_ROOT . '/storage/content-overrides/' . hash('sha256', $p) . '.json';
+        if (is_file($ovFile)) {
+            $local = json_decode((string) @file_get_contents($ovFile), true);
+            if (is_array($local)) { $content = $local; $isOverride = true; }
+        }
+    }
+    if ($content === null) {
+        $full = COY_ROOT . '/storage/data/' . $p;
+        if (!is_file($full)) respond(404, ['status' => 'error', 'message' => 'File modul tidak ditemukan.']);
+        $content = json_decode((string) file_get_contents($full), true);
+    }
+    if (!is_array($content)) respond(500, ['status' => 'error', 'message' => 'JSON modul rusak.']);
+    respond(200, ['status' => 'ok', 'path' => $p, 'is_override' => $isOverride, 'content' => $content]);
+}
+
+if ($action === 'content_save') {
+    if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST.']);
+    requireAdminAuth();
+    $body = readJsonBody();
+    $p = trim((string) ($body['path'] ?? ''));
+    if (!$validContentPath($p)) respond(400, ['status' => 'error', 'message' => 'Path konten tidak valid.']);
+    $content = $body['content'] ?? null;
+    if (!is_array($content)) respond(400, ['status' => 'error', 'message' => 'Konten harus berupa objek JSON valid.']);
+    if (KvStore::isRemote()) {
+        if (!KvStore::setJson('coy:content:' . $p, $content)) {
+            respond(500, ['status' => 'error', 'message' => 'Gagal menyimpan ke Upstash Redis: ' . (KvStore::lastError() ?: 'error')]);
+        }
+    } else {
+        $dir = COY_ROOT . '/storage/content-overrides';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $ovFile = $dir . '/' . hash('sha256', $p) . '.json';
+        $json = json_encode($content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (@file_put_contents($ovFile, $json) === false) {
+            respond(500, ['status' => 'error', 'message' => 'Gagal menyimpan override konten lokal.']);
+        }
+    }
+    respond(200, ['status' => 'ok', 'path' => $p, 'is_override' => true, 'message' => 'Konten modul berhasil disimpan & langsung aktif!']);
+}
+
+if ($action === 'content_reset') {
+    if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST.']);
+    requireAdminAuth();
+    $body = readJsonBody();
+    $p = trim((string) ($body['path'] ?? ''));
+    if (!$validContentPath($p)) respond(400, ['status' => 'error', 'message' => 'Path konten tidak valid.']);
+    if (KvStore::isRemote()) {
+        KvStore::del('coy:content:' . $p);
+    }
+    $ovFile = COY_ROOT . '/storage/content-overrides/' . hash('sha256', $p) . '.json';
+    if (is_file($ovFile)) @unlink($ovFile);
+    respond(200, ['status' => 'ok', 'path' => $p, 'message' => 'Konten modul dikembalikan ke versi bawaan repo.']);
 }
 
 if ($action === 'compiler') {
