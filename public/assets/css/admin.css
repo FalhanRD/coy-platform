@@ -155,7 +155,7 @@ body.adm-menu-open { overflow: hidden; }
   position: sticky; top: 16px; height: calc(100dvh - 32px);
 }
 .adm-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; text-decoration: none; color: var(--text); }
-.adm-brand img { width: 32px; height: 32px; border-radius: 10px; }
+.adm-brand img { width: 42px; height: 28px; object-fit: contain; flex-shrink: 0; }
 .adm-brand strong { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.2; }
 .adm-brand span { display: block; font-size: 11px; color: var(--muted); }
 

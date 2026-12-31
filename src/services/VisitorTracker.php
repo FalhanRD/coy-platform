@@ -245,19 +245,21 @@ final class VisitorTracker
             if (!is_array($day['seen'] ?? null)) $day['seen'] = [];
 
             $data['total_views']++;
-            $data['devices'][$device] = ($data['devices'][$device] ?? 0) + 1;
             $data['pages'][$safePage] = ($data['pages'][$safePage] ?? 0) + 1;
             $data['hourly'][$hour] = ($data['hourly'][$hour] ?? 0) + 1;
-            $data['hourly_devices'][$device][$hour] = ($data['hourly_devices'][$device][$hour] ?? 0) + 1;
 
             $day['views'] = (int) ($day['views'] ?? 0) + 1;
-            $day['devices'][$device] = (int) ($day['devices'][$device] ?? 0) + 1;
             $day['hourly'][$hour] = (int) ($day['hourly'][$hour] ?? 0) + 1;
-            $day['hourly_devices'][$device][$hour] = ($day['hourly_devices'][$device][$hour] ?? 0) + 1;
 
+            // Hitung perangkat (Desktop/Mobile/Tablet) & kurva per perangkat per DEVICE unik per hari,
+            // bukan per refresh / tiap kali buka halaman.
             if (!in_array($visitorHash, $day['seen'], true)) {
                 $data['total_uniques']++;
                 $day['uniques'] = (int) ($day['uniques'] ?? 0) + 1;
+                $data['devices'][$device] = ($data['devices'][$device] ?? 0) + 1;
+                $data['hourly_devices'][$device][$hour] = ($data['hourly_devices'][$device][$hour] ?? 0) + 1;
+                $day['devices'][$device] = (int) ($day['devices'][$device] ?? 0) + 1;
+                $day['hourly_devices'][$device][$hour] = ($day['hourly_devices'][$device][$hour] ?? 0) + 1;
                 if (count($day['seen']) < self::MAX_SEEN_PER_DAY) {
                     $day['seen'][] = $visitorHash;
                 }
