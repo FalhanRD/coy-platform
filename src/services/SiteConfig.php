@@ -84,7 +84,7 @@ final class SiteConfig
         $sig = hash_hmac('sha256', $exp, $pw . '|coy-admin-v1');
         $val = $exp . '.' . $sig;
         setcookie(self::COOKIE_NAME, $val, [
-            'expires' => time() + self::SESSION_TTL,
+            'expires' => 0, // session cookie: otomatis minta login ulang saat browser ditutup
             'path' => '/',
             'httponly' => true,
             'secure' => self::isHttps(),

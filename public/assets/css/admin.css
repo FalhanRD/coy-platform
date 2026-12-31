@@ -334,8 +334,37 @@ body.adm-menu-open { overflow: hidden; }
 .adm-c-mob { background: var(--emerald); }
 .adm-c-tab { background: var(--amber); }
 
-.adm-svg-wrap { width: 100%; height: 230px; position: relative; }
+.adm-svg-wrap { width: 100%; height: 240px; position: relative; }
 .adm-svg-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.adm-anim-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: admDrawLine 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.adm-anim-area {
+  opacity: 0;
+  animation: admFadeArea 0.7s ease 0.18s forwards;
+}
+.adm-anim-bar {
+  transform-origin: bottom;
+  animation: admGrowBar 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes admDrawLine { to { stroke-dashoffset: 0; } }
+@keyframes admFadeArea { to { opacity: 1; } }
+@keyframes admGrowBar { from { transform: scaleY(0); opacity: 0.2; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes admShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-9px); }
+  36% { transform: translateX(8px); }
+  54% { transform: translateX(-6px); }
+  72% { transform: translateX(5px); }
+  88% { transform: translateX(-2px); }
+}
+.adm-auth-card.is-shake {
+  animation: admShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  border-color: rgba(248, 113, 113, 0.65);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.16), 0 20px 50px -28px rgba(0, 0, 0, 0.8);
+}
 .adm-chart-tip {
   position: absolute; top: 8px; right: 12px; z-index: 6;
   padding: 7px 11px; border-radius: 10px;
@@ -450,7 +479,7 @@ body.adm-menu-open { overflow: hidden; }
 .adm-wm-chart-head strong { font-size: 13px; font-weight: 700; }
 .adm-wm-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); }
 .adm-wm-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.adm-wm-chart { width: 100%; height: 210px; margin: 0; position: relative; }
+.adm-wm-chart { width: 100%; height: 225px; margin: 0; position: relative; }
 .adm-wm-chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .adm-wm-live {
   display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
