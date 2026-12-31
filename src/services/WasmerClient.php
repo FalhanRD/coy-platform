@@ -131,14 +131,26 @@ final class WasmerClient
         }
     }
 
-    /** Ambil ringkasan app & deployment terbaru dari Wasmer. */
-    public static function fetchStatus(): array
+    /** Ambil ringkasan app, deployment, dan metrik resource real dari Wasmer GraphQL API. */
+    public static function fetchStatus(string $range = '24h'): array
     {
+        $allowedRanges = [
+            '24h' => ['interval' => '-24 hours', 'grouping' => 'BY_HOUR', 'label' => 'Last 24 hours'],
+            '7d'  => ['interval' => '-7 days',   'grouping' => 'BY_DAY',  'label' => 'Last 7 days'],
+            '30d' => ['interval' => '-30 days',  'grouping' => 'BY_DAY',  'label' => 'Last 30 days'],
+        ];
+        if (!isset($allowedRanges[$range])) {
+            $range = '24h';
+        }
+        $metaRange = $allowedRanges[$range];
+
         if (!self::isConfigured()) {
             return [
                 'ok' => false,
                 'configured' => false,
-                'message' => 'Tambahkan WASMER_API_TOKEN di Environment Variables Wasmer (atau .env) untuk melihat status server live.',
+                'range' => $range,
+                'range_label' => $metaRange['label'],
+                'message' => 'Tambahkan WASMER_API_TOKEN di Environment Variables Wasmer (atau .env) untuk melihat status & metrik server live.',
             ];
         }
 
@@ -146,19 +158,22 @@ final class WasmerClient
         $appName = self::appName();
 
         if ($owner === '') {
-            // Cari owner & app otomatis lewat viewer
             $viewerRes = self::query('query { viewer { username } }');
             if (!$viewerRes['ok']) {
-                return $viewerRes;
+                return $viewerRes + ['range' => $range, 'range_label' => $metaRange['label']];
             }
             $owner = (string) ($viewerRes['data']['viewer']['username'] ?? '');
         }
 
         if ($owner === '') {
-            return ['ok' => false, 'configured' => true, 'message' => 'Owner app Wasmer tidak ditemukan. Set WASMER_APP_OWNER di environment variables.'];
+            return ['ok' => false, 'configured' => true, 'range' => $range, 'range_label' => $metaRange['label'], 'message' => 'Owner app Wasmer tidak ditemukan. Set WASMER_APP_OWNER di environment variables.'];
         }
 
-        $gql = 'query($owner: String!, $name: String!) {
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $startAt = $now->modify($metaRange['interval'])->format('c');
+        $endAt = $now->format('c');
+
+        $gql = 'query($owner: String!, $name: String!, $startAt: DateTime!, $endAt: DateTime!, $groupedBy: MetricGrouping!) {
             getDeployApp(owner: $owner, name: $name) {
                 id
                 name
@@ -181,16 +196,59 @@ final class WasmerClient
                         }
                     }
                 }
+                groupedMetrics(startAt: $startAt, endAt: $endAt, groupedBy: $groupedBy) {
+                    startAt
+                    endAt
+                    totals {
+                        requests {
+                            totalRequests
+                            cachedRequests
+                            percentageCached
+                            http2xx
+                            http4xx
+                            http5xx
+                            uniqueUsers
+                            dataServedBytes
+                        }
+                        workloads {
+                            workloads
+                            wallCpuTimeMillis
+                            realCpuTimeMillis
+                            memoryGigabyteHours
+                            networkIngressBytes
+                            networkEgressBytes
+                        }
+                    }
+                    grouped {
+                        groupedAt
+                        requests {
+                            totalRequests
+                            uniqueUsers
+                        }
+                        workloads {
+                            realCpuTimeMillis
+                            memoryGigabyteHours
+                            networkIngressBytes
+                            networkEgressBytes
+                        }
+                    }
+                }
             }
         }';
 
-        $res = self::query($gql, ['owner' => $owner, 'name' => $appName]);
+        $res = self::query($gql, [
+            'owner' => $owner,
+            'name' => $appName,
+            'startAt' => $startAt,
+            'endAt' => $endAt,
+            'groupedBy' => $metaRange['grouping'],
+        ]);
         if (!$res['ok']) {
-            return $res;
+            return $res + ['range' => $range, 'range_label' => $metaRange['label']];
         }
         $app = $res['data']['getDeployApp'] ?? null;
         if (!is_array($app)) {
-            return ['ok' => false, 'configured' => true, 'message' => "App \"$owner/$appName\" tidak ditemukan di Wasmer."];
+            return ['ok' => false, 'configured' => true, 'range' => $range, 'range_label' => $metaRange['label'], 'message' => "App \"$owner/$appName\" tidak ditemukan di Wasmer."];
         }
 
         $versions = [];
@@ -204,9 +262,32 @@ final class WasmerClient
             ];
         }
 
+        $gm = is_array($app['groupedMetrics'] ?? null) ? $app['groupedMetrics'] : [];
+        $reqTotals = is_array($gm['totals']['requests'] ?? null) ? $gm['totals']['requests'] : [];
+        $wlTotals = is_array($gm['totals']['workloads'] ?? null) ? $gm['totals']['workloads'] : [];
+
+        $series = [];
+        foreach (($gm['grouped'] ?? []) as $pt) {
+            if (!is_array($pt)) continue;
+            $pReq = is_array($pt['requests'] ?? null) ? $pt['requests'] : [];
+            $pWl = is_array($pt['workloads'] ?? null) ? $pt['workloads'] : [];
+            $series[] = [
+                'at' => (string) ($pt['groupedAt'] ?? ''),
+                'requests' => (int) ($pReq['totalRequests'] ?? 0),
+                'unique_users' => (int) ($pReq['uniqueUsers'] ?? 0),
+                'cpu_ms' => (int) ($pWl['realCpuTimeMillis'] ?? 0),
+                'memory_gbh' => (float) ($pWl['memoryGigabyteHours'] ?? 0.0),
+                'ingress_bytes' => (int) ($pWl['networkIngressBytes'] ?? 0),
+                'egress_bytes' => (int) ($pWl['networkEgressBytes'] ?? 0),
+            ];
+        }
+
         return [
             'ok' => true,
             'configured' => true,
+            'range' => $range,
+            'range_label' => $metaRange['label'],
+            'grouping' => $metaRange['grouping'],
             'owner' => $owner,
             'name' => (string) ($app['name'] ?? $appName),
             'url' => (string) ($app['url'] ?? ''),
@@ -214,6 +295,29 @@ final class WasmerClient
             'created_at' => (string) ($app['createdAt'] ?? ''),
             'active_version' => (string) ($app['activeVersion']['version'] ?? '—'),
             'versions' => $versions,
+            'metrics' => [
+                'start_at' => (string) ($gm['startAt'] ?? $startAt),
+                'end_at' => (string) ($gm['endAt'] ?? $endAt),
+                'requests' => [
+                    'total' => (int) ($reqTotals['totalRequests'] ?? 0),
+                    'cached' => (int) ($reqTotals['cachedRequests'] ?? 0),
+                    'cached_pct' => (float) ($reqTotals['percentageCached'] ?? 0.0),
+                    'http_2xx' => (int) ($reqTotals['http2xx'] ?? 0),
+                    'http_4xx' => (int) ($reqTotals['http4xx'] ?? 0),
+                    'http_5xx' => (int) ($reqTotals['http5xx'] ?? 0),
+                    'unique_users' => (int) ($reqTotals['uniqueUsers'] ?? 0),
+                    'data_served_bytes' => (int) ($reqTotals['dataServedBytes'] ?? 0),
+                ],
+                'workloads' => [
+                    'count' => (int) ($wlTotals['workloads'] ?? 0),
+                    'wall_cpu_ms' => (int) ($wlTotals['wallCpuTimeMillis'] ?? 0),
+                    'real_cpu_ms' => (int) ($wlTotals['realCpuTimeMillis'] ?? 0),
+                    'memory_gbh' => (float) ($wlTotals['memoryGigabyteHours'] ?? 0.0),
+                    'ingress_bytes' => (int) ($wlTotals['networkIngressBytes'] ?? 0),
+                    'egress_bytes' => (int) ($wlTotals['networkEgressBytes'] ?? 0),
+                ],
+                'series' => $series,
+            ],
         ];
     }
 }

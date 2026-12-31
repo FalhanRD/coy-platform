@@ -136,13 +136,14 @@ code {
 .adm-setup-list { text-align: left; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
 .adm-error { font-size: 12.5px; color: #fecaca; background: var(--danger-bg); border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
 
-/* Main Shell */
+/* Main Shell — full viewport width (tanpa z-index agar sidebar fixed selalu di atas backdrop) */
 .adm-shell {
-  position: relative; z-index: 2;
-  display: grid; grid-template-columns: 236px minmax(0, 1fr);
-  min-height: 100dvh; max-width: 1480px; margin: 0 auto; padding: 16px; gap: 16px;
+  position: relative;
+  display: grid; grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100dvh; width: 100%; max-width: none; margin: 0; padding: 14px; gap: 16px;
 }
 .adm-shell[hidden] { display: none; }
+body.adm-menu-open { overflow: hidden; }
 
 /* Sidebar */
 .adm-sidebar {
@@ -235,7 +236,8 @@ code {
 /* Bento Overview */
 .adm-bento-top { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 16px; }
 .adm-bento-col { display: grid; gap: 16px; }
-.adm-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.adm-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.adm-card-top > div { min-width: 0; flex: 1; }
 .adm-card-top h3 { font-size: 15.5px; font-weight: 700; }
 .adm-card-label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .adm-card-pad { padding: 22px; }
@@ -417,6 +419,25 @@ code {
 }
 .adm-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201, 167, 199, 0.18); }
 .adm-textarea { resize: vertical; min-height: 76px; }
+.adm-select-sm {
+  padding: 7px 12px; border-radius: 999px;
+  background: rgba(12, 10, 16, 0.9); border: 1px solid var(--line); color: var(--text);
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.adm-select-sm:focus { outline: none; border-color: var(--accent); }
+.adm-wasmer-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.adm-wm-card {
+  padding: 14px 16px; border-radius: 16px;
+  background: var(--surface-soft); border: 1px solid var(--line-soft);
+  display: grid; gap: 4px;
+}
+.adm-wm-card span { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.adm-wm-card strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.adm-wm-card small { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.adm-wm-chart { width: 100%; height: 145px; margin: 4px 0 14px; }
+.adm-wm-chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@media (max-width: 1080px) { .adm-wasmer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .adm-wasmer-metrics { grid-template-columns: 1fr; } }
 
 .adm-ann-preview { margin-top: 14px; padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; border: 1px solid; }
 .adm-ann-preview[hidden] { display: none; }
@@ -432,9 +453,9 @@ code {
 
 /* Diagnostics */
 .adm-diag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.adm-diag-item { padding: 12px 14px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--line-soft); }
+.adm-diag-item { padding: 12px 14px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--line-soft); min-width: 0; }
 .adm-diag-item dt { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.adm-diag-item dd { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+.adm-diag-item dd { font-size: 13.5px; font-weight: 700; margin-top: 3px; word-break: break-word; overflow-wrap: anywhere; }
 .adm-diag-ok { color: var(--emerald); }
 .adm-diag-bad { color: var(--danger); }
 .adm-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
@@ -466,21 +487,43 @@ code {
   .adm-mod-grid { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 860px) {
-  .adm-shell { grid-template-columns: 1fr; padding: 12px; }
+  .adm-shell { grid-template-columns: minmax(0, 1fr); padding: 10px 12px 24px; gap: 12px; }
+  .adm-workspace { padding: 2px 0 24px; gap: 12px; width: 100%; min-width: 0; }
   .adm-mobile-menu { display: grid; }
   .adm-sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0; height: 100dvh; width: 260px; z-index: 50;
-    border-radius: 0 24px 24px 0; transform: translateX(-105%); transition: transform 0.22s ease;
+    position: fixed; top: 0; left: 0; bottom: 0; height: 100dvh; width: min(272px, 82vw); z-index: 50;
+    border-radius: 0 22px 22px 0; transform: translateX(-105%); transition: transform 0.22s ease;
+    overflow-y: auto;
   }
   .adm-sidebar.is-open { transform: translateX(0); }
-  .adm-bento-top { grid-template-columns: 1fr; }
-  .adm-mod-grid { grid-template-columns: 1fr 1fr; }
-  .adm-kpi-grid { grid-template-columns: 1fr 1fr; }
-  .adm-diag { grid-template-columns: 1fr; }
+  .adm-head { align-items: flex-start; gap: 10px; }
+  .adm-head-left { min-width: 0; flex: 1; }
+  .adm-head-left h1 { font-size: 20px; }
+  .adm-head-left p { font-size: 12px; }
+  .adm-head-right { width: 100%; justify-content: flex-start; gap: 8px; }
+  .adm-pills-row { gap: 8px; }
+  .adm-pill-group { max-width: 100%; overflow-x: auto; }
+  .adm-pill { padding: 6px 11px; white-space: nowrap; }
+  .adm-card-pad, .adm-stat-hero, .adm-spotlight, .adm-watchlist, .adm-modules, .adm-chart-card { padding: 16px; border-radius: 18px; }
+  .adm-bento-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .adm-bento-col { gap: 12px; }
+  .adm-mod-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .adm-kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .adm-kpi strong { font-size: 22px; }
+  .adm-big-num { font-size: 30px; }
+  .adm-svg-wrap { height: 185px; }
+  .adm-chart-legend-inline { gap: 10px; font-size: 11px; flex-wrap: wrap; }
+  .adm-diag { grid-template-columns: minmax(0, 1fr); }
   .adm-user-chip { display: none; }
+  .adm-toggle-row { gap: 12px; }
+  .adm-toggle-row > div { min-width: 0; }
 }
 @media (max-width: 520px) {
-  .adm-head-left h1 { font-size: 21px; }
-  .adm-hourly-chart { gap: 2px; height: 148px; }
-  .adm-bar-label { font-size: 8.5px; }
+  .adm-head-left h1 { font-size: 19px; }
+  .adm-hourly-chart { gap: 2px; height: 148px; padding-top: 24px; }
+  .adm-bar-label { font-size: 8px; }
+  .adm-mod-card { padding: 12px; }
+  .adm-wm-card strong { font-size: 18px; }
+  .adm-chart-tip { left: 8px; right: 8px; justify-content: center; font-size: 10.5px; }
+  .adm-panel-foot .adm-btn { width: 100%; }
 }
