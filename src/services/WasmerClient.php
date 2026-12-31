@@ -205,6 +205,7 @@ final class WasmerClient
                             cachedRequests
                             percentageCached
                             http2xx
+                            http3xx
                             http4xx
                             http5xx
                             uniqueUsers
@@ -223,9 +224,17 @@ final class WasmerClient
                         groupedAt
                         requests {
                             totalRequests
+                            cachedRequests
+                            http2xx
+                            http3xx
+                            http4xx
+                            http5xx
                             uniqueUsers
+                            dataServedBytes
                         }
                         workloads {
+                            workloads
+                            wallCpuTimeMillis
                             realCpuTimeMillis
                             memoryGigabyteHours
                             networkIngressBytes
@@ -274,8 +283,16 @@ final class WasmerClient
             $series[] = [
                 'at' => (string) ($pt['groupedAt'] ?? ''),
                 'requests' => (int) ($pReq['totalRequests'] ?? 0),
+                'cached' => (int) ($pReq['cachedRequests'] ?? 0),
+                'http_2xx' => (int) ($pReq['http2xx'] ?? 0),
+                'http_3xx' => (int) ($pReq['http3xx'] ?? 0),
+                'http_4xx' => (int) ($pReq['http4xx'] ?? 0),
+                'http_5xx' => (int) ($pReq['http5xx'] ?? 0),
                 'unique_users' => (int) ($pReq['uniqueUsers'] ?? 0),
+                'data_served_bytes' => (int) ($pReq['dataServedBytes'] ?? 0),
+                'workloads' => (int) ($pWl['workloads'] ?? 0),
                 'cpu_ms' => (int) ($pWl['realCpuTimeMillis'] ?? 0),
+                'wall_cpu_ms' => (int) ($pWl['wallCpuTimeMillis'] ?? 0),
                 'memory_gbh' => (float) ($pWl['memoryGigabyteHours'] ?? 0.0),
                 'ingress_bytes' => (int) ($pWl['networkIngressBytes'] ?? 0),
                 'egress_bytes' => (int) ($pWl['networkEgressBytes'] ?? 0),
@@ -303,6 +320,7 @@ final class WasmerClient
                     'cached' => (int) ($reqTotals['cachedRequests'] ?? 0),
                     'cached_pct' => (float) ($reqTotals['percentageCached'] ?? 0.0),
                     'http_2xx' => (int) ($reqTotals['http2xx'] ?? 0),
+                    'http_3xx' => (int) ($reqTotals['http3xx'] ?? 0),
                     'http_4xx' => (int) ($reqTotals['http4xx'] ?? 0),
                     'http_5xx' => (int) ($reqTotals['http5xx'] ?? 0),
                     'unique_users' => (int) ($reqTotals['uniqueUsers'] ?? 0),

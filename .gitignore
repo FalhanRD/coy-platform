@@ -9,6 +9,7 @@ storage/ratelimit/*
 storage/site-config.json
 storage/visitor-stats.json
 storage/visitor-stats.json.lock
+storage/compiler-stats.json
 
 # Sistem & editor
 .DS_Store

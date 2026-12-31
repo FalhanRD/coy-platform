@@ -6,6 +6,7 @@ require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
 require_once COY_ROOT . '/src/services/VisitorTracker.php';
 require_once COY_ROOT . '/src/services/WasmerClient.php';
+require_once COY_ROOT . '/src/services/CompilerStats.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 
 function isAdminLoggedIn(): bool
@@ -309,6 +310,7 @@ if ($action === 'compiler') {
             'health' => $healthRes['ok'] ? $healthRes['data'] : null,
             'health_error' => $healthRes['ok'] ? '' : ($healthRes['error'] ?? ('HTTP ' . $healthRes['code'])),
             'usage' => $usage,
+            'stats' => CompilerStats::summary(),
         ],
     ]);
 }

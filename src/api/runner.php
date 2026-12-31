@@ -4,6 +4,7 @@ declare(strict_types=1);
 /** COY code runner handler. */
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
+require_once COY_ROOT . '/src/services/CompilerStats.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 require_once COY_ROOT . '/src/services/OnlineCompilerClient.php';
 
@@ -102,10 +103,13 @@ if (strlen($setup) > 20000) sysError('Skrip setup tidak diizinkan.');
 if ($terminal) $inputs = [$inputs[0]];
 
 if ($lang === 'sql') {
+    $t0 = microtime(true);
     $result = LocalRunner::execute($lang, $code, $inputs, $setup, $script);
+    CompilerStats::record($lang, (string)($result['status'] ?? 'error'), (int)round((microtime(true) - $t0) * 1000), 'local', $terminal ? 'terminal' : 'quiz');
     respond(200, $terminal ? $result + ['engine' => 'local'] : $result);
 }
 
+$t0 = microtime(true);
 try {
     $client = new OnlineCompilerClient((string) env('COMPILER_API_KEY'));
     $result = $terminal
@@ -115,4 +119,5 @@ try {
     error_log('COY: fallback ke LocalRunner. ' . $e->getMessage());
     $result = LocalRunner::execute($lang, $code, $inputs, $setup, $script) + ['engine' => 'local_fallback'];
 }
+CompilerStats::record($lang, (string)($result['status'] ?? 'error'), (int)round((microtime(true) - $t0) * 1000), (string)($result['engine'] ?? 'onlinecompiler'), $terminal ? 'terminal' : 'quiz');
 respond(200, $result);
