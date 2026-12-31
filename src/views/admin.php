@@ -440,7 +440,7 @@ $asset = 'coy_asset';
               <select id="adm-wasmer-range" class="adm-select-sm" aria-label="Rentang waktu metrik Wasmer">
                 <option value="24h">Last 24 hours</option>
                 <option value="7d">Last 7 days</option>
-                <option value="30d">Last 30 days</option>
+                <option value="30d" selected>Last 30 days</option>
               </select>
               <button type="button" id="adm-wasmer-refresh" class="adm-btn adm-btn-ghost adm-btn-sm">
                 <i data-lucide="refresh-cw"></i><span>Cek Wasmer</span>
