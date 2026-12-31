@@ -18,28 +18,9 @@ require_once COY_ROOT . '/src/services/VisitorTracker.php';
 require_once COY_ROOT . '/src/services/WasmerClient.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 
-function adminSessionStart(): void
-{
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
-    }
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    session_name('COY_ADMIN_SESS');
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path' => '/',
-        'httponly' => true,
-        'secure' => $isHttps,
-        'samesite' => 'Lax',
-    ]);
-    @session_start();
-}
-
 function isAdminLoggedIn(): bool
 {
-    adminSessionStart();
-    return !empty($_SESSION['coy_admin_auth']);
+    return SiteConfig::verifyAuthCookie();
 }
 
 function requireAdminAuth(): void
@@ -158,22 +139,13 @@ if ($action === 'login') {
     if ($password === '' || !hash_equals($configured, $password)) {
         respond(401, ['status' => 'error', 'message' => 'Password admin salah.']);
     }
-    adminSessionStart();
-    session_regenerate_id(true);
-    $_SESSION['coy_admin_auth'] = true;
-    $_SESSION['coy_admin_at'] = time();
+    SiteConfig::issueAuthCookie();
     respond(200, ['status' => 'ok', 'message' => 'Login berhasil.']);
 }
 
 if ($action === 'logout') {
     if ($method !== 'POST') respond(405, ['status' => 'error', 'message' => 'Gunakan POST untuk logout.']);
-    adminSessionStart();
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $p = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
-    }
-    @session_destroy();
+    SiteConfig::clearAuthCookie();
     respond(200, ['status' => 'ok', 'message' => 'Logout berhasil.']);
 }
 
@@ -206,7 +178,7 @@ if ($action === 'status') {
             'temp_usage' => adminDirSize($tempDir),
             'ratelimit_usage' => adminDirSize($rateDir),
             'content' => adminCountCourses(),
-            'session_started_at' => (int) ($_SESSION['coy_admin_at'] ?? time()),
+            'session_started_at' => time(),
         ],
     ]);
 }
