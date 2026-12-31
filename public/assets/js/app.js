@@ -1176,8 +1176,8 @@ function updateBadge() {
     : '';
   const text = S.backend === null ? 'memeriksa…' : online ? 'online' + tools : 'offline (mode simulasi lokal)';
   const dot = `<span class="inline-block w-2 h-2 rounded-full ${online ? 'bg-[#28b55f]' : 'bg-[#e03e52]'}"></span>`;
-  $('be-badge').innerHTML = `${dot}Backend compiler: ${text}`;
-  $('be-status').textContent = 'Status: ' + text;
+  if ($('be-badge')) $('be-badge').innerHTML = `${dot}Backend compiler: ${text}`;
+  if ($('be-status')) $('be-status').textContent = 'Status: ' + text;
 }
 
 const normalizeOutput = s => String(s ?? '').replace(/\r/g, '').split('\n').map(line => line.replace(/\s*\|\s*/g, ' | ').trimEnd()).join('\n').trim();
@@ -1527,21 +1527,25 @@ const ModeKuis = (() => {
   return { show() { persist(); renderResume(); } };
 })();
 
-$('api-url').value = CONFIG.API_URL;
-$('api-token').value = CONFIG.API_TOKEN;
-$('api-url').onchange = event => {
-  CONFIG.API_URL = event.target.value.trim() || '/api';
-  event.target.value = CONFIG.API_URL;
-  store.set('coy_api', CONFIG.API_URL);
-  S.backend = null;
-  updateBadge();
-  pingBackend();
-};
-$('api-token').onchange = event => {
-  CONFIG.API_TOKEN = event.target.value.trim();
-  store.set('coy_token', CONFIG.API_TOKEN);
-  pingBackend();
-};
+if ($('api-url')) {
+  $('api-url').value = CONFIG.API_URL;
+  $('api-url').onchange = event => {
+    CONFIG.API_URL = event.target.value.trim() || '/api';
+    event.target.value = CONFIG.API_URL;
+    store.set('coy_api', CONFIG.API_URL);
+    S.backend = null;
+    updateBadge();
+    pingBackend();
+  };
+}
+if ($('api-token')) {
+  $('api-token').value = CONFIG.API_TOKEN;
+  $('api-token').onchange = event => {
+    CONFIG.API_TOKEN = event.target.value.trim();
+    store.set('coy_token', CONFIG.API_TOKEN);
+    pingBackend();
+  };
+}
 
 court.onclick = () => $('file-input').click();
 court.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('file-input').click(); } };
