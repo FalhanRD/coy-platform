@@ -3,6 +3,16 @@ declare(strict_types=1);
 
 /** POST /api/ai: proxy ke penyedia LLM memakai API key milik pengguna (tidak disimpan di server). */
 require_once __DIR__ . '/_common.php';
+require_once COY_ROOT . '/src/services/SiteConfig.php';
+
+if (!SiteConfig::isSiteOnline()) {
+    apiBoot(['POST'], false);
+    respond(503, ['status' => 'error', 'message' => 'Situs sedang dalam mode pemeliharaan.']);
+}
+if (!SiteConfig::isFeatureEnabled('ai_tutor')) {
+    apiBoot(['POST'], false);
+    respond(503, ['status' => 'error', 'message' => 'AI Tutor sedang dinonaktifkan sementara oleh admin.']);
+}
 // test
 function httpPostJson(string $url, array $headers, string $body): array {
     if (function_exists('curl_init')) {

@@ -7,7 +7,9 @@ declare(strict_types=1);
  */
 if (!defined('COY_ROOT')) { http_response_code(403); exit; }
 
-const COY_API_FILES = ['run' => 'runner.php', 'health' => 'runner.php', 'ai' => 'ai.php', 'content' => 'content.php'];
+require_once COY_ROOT . '/src/services/SiteConfig.php';
+
+const COY_API_FILES = ['run' => 'runner.php', 'health' => 'runner.php', 'ai' => 'ai.php', 'content' => 'content.php', 'admin' => 'admin.php'];
 const COY_PAGE_TITLES = [
     'home'      => 'Beranda — COY',
     'flexing'   => 'Flexing & Study Activity — COY',
@@ -99,6 +101,45 @@ function coy_dispatch(): void {
         return;
     }
 
+    // ---- Panel Kontrol Admin (/admin) — selalu bisa diakses meski mode pemeliharaan aktif ----
+    if ($first === 'admin' && count($parts) === 1) {
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+        header('X-Robots-Tag: noindex, nofollow');
+        $adminConfigured = SiteConfig::adminPassword() !== '';
+        $adminLoggedIn = false;
+        if ($adminConfigured) {
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+            session_name('COY_ADMIN_SESS');
+            session_set_cookie_params([
+                'lifetime' => 0,
+                'path' => '/',
+                'httponly' => true,
+                'secure' => $isHttps,
+                'samesite' => 'Lax',
+            ]);
+            @session_start();
+            $adminLoggedIn = !empty($_SESSION['coy_admin_auth']);
+        }
+        include COY_ROOT . '/src/views/admin.php';
+        return;
+    }
+
+    // ---- Gerbang Maintenance (ON/OFF situs manual dari /admin atau SITE_MAINTENANCE=1) ----
+    $siteConfig = SiteConfig::load();
+    $siteOnline = !SiteConfig::envMaintenanceOverride() && (bool) ($siteConfig['site_enabled'] ?? true);
+    if (!$siteOnline) {
+        http_response_code(503);
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('Retry-After: 300');
+        header('X-Content-Type-Options: nosniff');
+        include COY_ROOT . '/src/views/maintenance.php';
+        return;
+    }
+
     // ---- Alias rute lama ----
     if ($first === 'sillabus') coy_redirect('/course');
     if ($first === 'course') {
@@ -145,6 +186,7 @@ function coy_dispatch(): void {
         'courseView' => $courseView,
         'progLang' => $progLang,
         'requestedPath' => $path,
+        'siteConfig' => $siteConfig,
     ]);
 }
 
@@ -159,6 +201,16 @@ function coy_render_shell(string $page, array $ctx): void {
     $courseView = $ctx['courseView'];
     $progLang = $ctx['progLang'];
     $requestedPath = $ctx['requestedPath'];
+    $siteConfig = $ctx['siteConfig'] ?? SiteConfig::load();
+    $siteFeatures = $siteConfig['features'] ?? [];
+    $featAi = (bool) ($siteFeatures['ai_tutor'] ?? true);
+    $featFlex = (bool) ($siteFeatures['flexing'] ?? true);
+    $featCourse = (bool) ($siteFeatures['course_mode'] ?? true);
+    $featQuiz = (bool) ($siteFeatures['quiz_mode'] ?? true);
+    $ann = $siteConfig['announcement'] ?? [];
+    $annEnabled = !empty($ann['enabled']) && trim((string) ($ann['message'] ?? '')) !== '';
+    $annType = in_array($ann['type'] ?? 'info', ['info', 'warning', 'success'], true) ? $ann['type'] : 'info';
+    $annMsg = (string) ($ann['message'] ?? '');
     $hiddenUnless = static fn (string $name): string => $page === $name ? '' : 'hidden';
     $courseHidden = static fn (string $name): string => $courseView === $name ? '' : 'hidden';
     $asset = 'coy_asset';
@@ -207,7 +259,10 @@ $deferredCss = ['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600
 <link rel="stylesheet" href="<?= $asset('assets/css/404.css') ?>">
 <?php endif; ?>
 </head>
-<body class="min-h-screen flex flex-col" data-page="<?= $h($page) ?>" data-boot>
+<body class="min-h-screen flex flex-col<?= $featFlex ? '' : ' flexing-disabled' ?>" data-page="<?= $h($page) ?>" data-boot>
+<?php if (!$featAi): ?>
+<style>#btn-ai, #ai-panel { display: none !important; }</style>
+<?php endif; ?>
 <script>try {
   var m = localStorage.getItem('coy_nav_mode');
   if (m === 'bottom') m = 'floating'; // nilai lama
@@ -220,12 +275,31 @@ $deferredCss = ['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600
 
 <?php include COY_ROOT . '/src/components/navbar.php'; ?>
 
+<?php if ($annEnabled):
+  $annStyle = match ($annType) {
+      'warning' => 'background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;',
+      'success' => 'background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#065f46;',
+      default   => 'background:#eff6ff;border-bottom:1px solid #bfdbfe;color:#1e40af;',
+  };
+?>
+<div role="status" style="<?= $annStyle ?>padding:10px 16px;text-align:center;font-size:13px;font-weight:600;line-height:1.4;">
+  <?= $h($annMsg) ?>
+</div>
+<?php endif; ?>
+
 <main class="<?= $page === '404' ? 'flex-1 w-full' : 'flex-1 w-full pb-10' ?>">
 <?php if ($page === '404'): ?>
 <?php include $views . '404.php'; ?>
 <?php else: ?>
 <?php include $views . 'home.php'; /* Beranda + halaman Flexing (mobile) tampil melebar penuh */ ?>
 <div class="coy-narrow w-full max-w-[1400px] mx-auto px-4">
+<?php if ($page === 'course' && !$featCourse): ?>
+<section class="py-16 text-center max-w-md mx-auto">
+  <h2 class="text-xl font-bold text-slate-900 mb-2">Mode Materi Dinonaktifkan Sementara</h2>
+  <p class="text-sm text-slate-600 mb-5">Admin sedang menonaktifkan fitur Mode Materi untuk sementara waktu.</p>
+  <a href="/home" class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Kembali ke Beranda</a>
+</section>
+<?php else: ?>
 <section id="view-course" class="<?= $hiddenUnless('course') ?> pt-5" data-course-view="<?= $h($courseView) ?>" data-prog-lang="<?= $h($progLang) ?>">
 <?php
 include $views . 'course/hub.php';
@@ -233,9 +307,20 @@ include $views . 'course/programming.php';
 include $views . 'course/discrete.php';
 ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($page, ['mode-kuis', 'quiz'], true) && !$featQuiz): ?>
+<section class="py-16 text-center max-w-md mx-auto">
+  <h2 class="text-xl font-bold text-slate-900 mb-2">Mode Kuis Dinonaktifkan Sementara</h2>
+  <p class="text-sm text-slate-600 mb-5">Admin sedang menonaktifkan fitur Mode Kuis untuk sementara waktu.</p>
+  <a href="/home" class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Kembali ke Beranda</a>
+</section>
+<?php else: ?>
 <?php
 include $views . 'quiz-mode.php';
 include $views . 'quiz.php';
+?>
+<?php endif; ?>
+<?php
 include $views . 'settings.php';
 ?>
 </div>

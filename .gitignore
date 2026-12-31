@@ -6,6 +6,7 @@ storage/temp/*
 !storage/temp/.gitkeep
 storage/ratelimit/*
 !storage/ratelimit/.gitkeep
+storage/site-config.json
 
 # Sistem & editor
 .DS_Store

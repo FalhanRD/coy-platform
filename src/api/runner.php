@@ -10,6 +10,7 @@ declare(strict_types=1);
  *                        LocalRunner hanya bila OnlineCompiler gagal secara sistem.
  */
 require_once __DIR__ . '/_common.php';
+require_once COY_ROOT . '/src/services/SiteConfig.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 require_once COY_ROOT . '/src/services/OnlineCompilerClient.php';
 
@@ -57,7 +58,16 @@ function isCompileError(string $lang, string $error): bool
 }
 
 $method = apiBoot(['GET', 'POST']);
-if (str_ends_with(strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '', '/health') || $method === 'GET') {
+$isHealth = str_ends_with(strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '', '/health') || $method === 'GET';
+if (!$isHealth) {
+    if (!SiteConfig::isSiteOnline()) {
+        respond(503, ['status' => 'error', 'message' => 'Situs sedang dalam mode pemeliharaan.']);
+    }
+    if (!SiteConfig::isFeatureEnabled('runner')) {
+        respond(503, ['status' => 'error', 'message' => 'Code Runner sedang dinonaktifkan sementara oleh admin.']);
+    }
+}
+if ($isHealth) {
     $tools = LocalRunner::tools();
     if (trim((string) env('COMPILER_API_KEY')) !== '') {
         $tools = array_merge($tools, ['java' => true, 'python' => true, 'cpp' => true]); // sql tetap dari LocalRunner
