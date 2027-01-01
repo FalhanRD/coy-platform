@@ -572,6 +572,8 @@ window.CourseReader = (() => {
         break;
       }
       case 'quiz': generateQuiz(); break;
+      case 'vid-play': playVideoCard(t); break;
+      case 'vid-part': selectVideoPart(Number(t.dataset.i)); break;
       default: break;
     }
   }
@@ -649,6 +651,119 @@ window.CourseReader = (() => {
    * Buka satu modul programming. Dipanggil CourseManager setelah index & modul siap (dari moduleCache).
    * data = { lang, langLabel, index, module, slug }
    */
+  const videoCache = new Map();
+  let curVideoList = [];
+  let curVideoIdx = 0;
+
+  function loadVideosForLang(lang) {
+    if (!lang) return Promise.resolve(null);
+    if (videoCache.has(lang)) return Promise.resolve(videoCache.get(lang));
+    return COY.fetchJson(`/api/content?path=course/programming/${encodeURIComponent(lang)}/videos.json`)
+      .then(data => {
+        const val = data && data.modules && typeof data.modules === 'object' ? data : null;
+        videoCache.set(lang, val);
+        return val;
+      })
+      .catch(() => {
+        videoCache.set(lang, null);
+        return null;
+      });
+  }
+
+  function ytIdOf(item) {
+    if (item && /^[a-zA-Z0-9_-]{11}$/.test(item.videoId || '')) return item.videoId;
+    const m = /[?&]v=([a-zA-Z0-9_-]{11})/.exec(String(item && item.url || ''));
+    return m ? m[1] : '';
+  }
+
+  function renderVideoSectionHtml(list, idx = 0) {
+    if (!Array.isArray(list) || !list.length) return '';
+    const cur = list[idx] || list[0];
+    const vid = ytIdOf(cur);
+    if (!vid) return '';
+    const start = Math.max(0, Number(cur.start || 0));
+    const end = Math.max(0, Number(cur.end || 0));
+    const hasRange = end > start;
+    const durMin = hasRange ? Math.max(1, Math.round((end - start) / 60)) : 0;
+    const rangeBadge = hasRange
+      ? `${cur.label || ''} - ${cur.endLabel || ''} · ${durMin} mnt`
+      : (cur.label ? 'Mulai ' + cur.label : 'Tersedia');
+    const thumb = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+    const pills = list.length > 1
+      ? `<div class="rd-vid-pills" role="tablist" aria-label="Pilih bagian video">${list.map((it, i) => {
+          const s = Number(it.start || 0);
+          const e = Number(it.end || 0);
+          const tag = (e > s && it.endLabel) ? `${it.label} - ${it.endLabel}` : (it.label || '');
+          return `
+          <button type="button" class="rd-vid-pill${i === idx ? ' is-on' : ''}" role="tab" aria-selected="${i === idx}" data-act="vid-part" data-i="${i}">
+            <span>${esc(it.title)}</span>${tag ? `<small>${esc(tag)}</small>` : ''}
+          </button>`;
+        }).join('')}</div>`
+      : '';
+    return `<section class="sec" id="sec-video">
+      <div class="rd-vid-head">
+        <span class="rd-vid-title"><span class="rd-vid-ico"><i data-lucide="play" class="w-3 h-3"></i></span>Video Pembelajaran</span>
+        <span class="rd-vid-badge">${esc(rangeBadge)}</span>
+      </div>
+      <div class="rd-vid-card">
+        <div class="rd-vid-stage" data-vid-stage data-vid="${esc(vid)}" data-start="${start}" data-end="${end}">
+          <button type="button" class="rd-vid-poster" data-act="vid-play" aria-label="Putar video ${esc(cur.title)}">
+            <img src="${esc(thumb)}" alt="${esc(cur.title)}" loading="lazy">
+            <span class="rd-vid-play" aria-hidden="true"><i data-lucide="play" class="w-6 h-6"></i></span>
+          </button>
+        </div>
+        <div class="rd-vid-meta">
+          <div class="rd-vid-info">
+            <strong>${esc(cur.title)}</strong>
+            <span>${esc(cur.channel || 'YouTube')}</span>
+          </div>
+          <a href="${esc(cur.url || ('https://www.youtube.com/watch?v=' + vid))}" target="_blank" rel="noopener noreferrer" class="rd-vid-ext">Tonton di YouTube <i data-lucide="external-link" class="w-3 h-3"></i></a>
+        </div>
+        ${pills}
+      </div>
+    </section>`;
+  }
+
+  function playVideoCard(btn) {
+    const stage = btn.closest('[data-vid-stage]');
+    if (!stage) return;
+    const vid = stage.dataset.vid;
+    const start = Math.max(0, Number(stage.dataset.start || 0));
+    const end = Math.max(0, Number(stage.dataset.end || 0));
+    const rangeParams = (start > 0 ? '&start=' + start : '') + (end > start ? '&end=' + end : '');
+    const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&cc_load_policy=0${rangeParams}`;
+    stage.innerHTML = `<iframe src="${src}" title="Video Pembelajaran" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  }
+
+  function selectVideoPart(idx) {
+    if (!curVideoList.length || idx < 0 || idx >= curVideoList.length) return;
+    curVideoIdx = idx;
+    const sec = prog.shell && prog.shell.content.querySelector('#sec-video');
+    if (!sec) return;
+    sec.outerHTML = renderVideoSectionHtml(curVideoList, curVideoIdx);
+    const playBtn = prog.shell.content.querySelector('#sec-video [data-act="vid-play"]');
+    if (playBtn) playVideoCard(playBtn);
+    icons();
+  }
+
+  function mountVideos(lang, slug) {
+    curVideoList = [];
+    curVideoIdx = 0;
+    const stamp = prog.mountSeq;
+    loadVideosForLang(lang).then(vData => {
+      if (!vData || prog.lang !== lang || !prog.shell) return;
+      if (stamp !== prog.mountSeq && prog.module && prog.module.slug && prog.module.slug !== slug) return;
+      const list = vData.modules && vData.modules[slug];
+      if (!Array.isArray(list) || !list.length) return;
+      const head = prog.shell.content.querySelector('.mod-head');
+      if (!head || prog.shell.content.querySelector('#sec-video')) return;
+      curVideoList = list;
+      curVideoIdx = 0;
+      head.insertAdjacentHTML('afterend', renderVideoSectionHtml(list, 0));
+      icons();
+    });
+  }
+
   function renderProgramming(data) {
     const shell = ensureProgShell();
     prog.lang = data.lang; prog.langLabel = data.langLabel; prog.index = data.index; prog.module = data.module;
@@ -659,6 +774,7 @@ window.CourseReader = (() => {
     shell.setPager(prev, next, 'Modul');
     shell.setActive(data.slug);
     mountEditors(data.module);
+    mountVideos(data.lang, data.slug);
     icons();
     document.title = `${data.module.title} · ${data.langLabel} — COY`;
     rememberLast({ course: 'programming', lang: data.lang, langLabel: data.langLabel, slug: data.slug, title: data.module.title });
