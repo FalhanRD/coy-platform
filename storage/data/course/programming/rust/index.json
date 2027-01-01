@@ -1,0 +1,49 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "title": "Materi Rust",
+    "description": "Bahasa pemrograman sistem modern dari nol: pengantar & Cargo, variabel, input/output, operator, dan percabangan if/else.",
+    "modules": [
+        {
+            "slug": "intro",
+            "title": "Pengantar Rust & Cargo",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "01-intro.json",
+            "order": 1
+        },
+        {
+            "slug": "var",
+            "title": "Variabel, Mutabilitas & Tipe Data",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "02-var.json",
+            "order": 2
+        },
+        {
+            "slug": "input",
+            "title": "Input & Output Terminal",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "04-input.json",
+            "order": 3
+        },
+        {
+            "slug": "op",
+            "title": "Operator & Ekspresi",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "03-op.json",
+            "order": 4
+        },
+        {
+            "slug": "if",
+            "title": "Percabangan: if & else",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "05-if.json",
+            "order": 5
+        }
+    ]
+}

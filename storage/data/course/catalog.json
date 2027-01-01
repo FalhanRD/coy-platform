@@ -17,9 +17,9 @@
       "type": "languages",
       "tracking": "none",
       "unitLabel": "modul",
-      "description": "Belajar Java, Python, C++, dan SQL: konsep dan analogi, anatomi sintaks, contoh bertab dengan output terminal, jebakan umum, dan mini challenge.",
+      "description": "Belajar Java, Python, C++, SQL, dan Rust: konsep dan analogi, anatomi sintaks, contoh bertab dengan output terminal, jebakan umum, dan mini challenge.",
       "highlights": [
-        "4 bahasa",
+        "5 bahasa",
         "Try it Yourself",
         "Mini Challenge"
       ],
@@ -59,6 +59,15 @@
           "description": "Bahasa query untuk basis data relasional: SELECT, WHERE, fungsi agregasi, GROUP BY, JOIN, serta INSERT, UPDATE, dan DELETE.",
           "level": "Dasar",
           "index": "course/programming/sql/index.json"
+        },
+        {
+          "id": "rust",
+          "label": "Rust",
+          "icon": "shield",
+          "tagline": "Ownership, memory safety, dan concurrency",
+          "description": "Bahasa sistem modern yang cepat dan aman tanpa garbage collector: variabel, ownership, borrowing, struct, enum, Option/Result, generics, lifetimes, closures, hingga concurrency.",
+          "level": "Menengah",
+          "index": "course/programming/rust/index.json"
         }
       ]
     },

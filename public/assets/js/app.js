@@ -25,9 +25,10 @@ const LANG = {
   python: { label: 'Python', mode: 'python' },
   cpp:    { label: 'C++',    mode: 'text/x-c++src' },
   sql:    { label: 'SQL',    mode: 'text/x-sql' },
+  rust:   { label: 'Rust',   mode: 'text/x-rustsrc' },
   text:   { label: 'Teks',   mode: null }
 };
-const BACKEND_LANGS = ['java', 'python', 'cpp', 'sql'];
+const BACKEND_LANGS = ['java', 'python', 'cpp', 'sql', 'rust'];
 
 function duplicateLine(cm, dir) {
   cm.operation(() => {
@@ -331,7 +332,7 @@ function installEditorCommands() {
 const CM_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/';
 const CM_STYLES = ['codemirror.min.css', 'theme/dracula.min.css', 'addon/display/fullscreen.min.css'];
 const CM_CORE = 'codemirror.min.js';
-const CM_EXTRAS = ['mode/clike/clike.min.js', 'mode/python/python.min.js', 'mode/sql/sql.min.js', 'addon/edit/closebrackets.min.js', 'addon/edit/matchbrackets.min.js', 'addon/search/searchcursor.min.js', 'addon/display/fullscreen.min.js'];
+const CM_EXTRAS = ['mode/clike/clike.min.js', 'mode/python/python.min.js', 'mode/sql/sql.min.js', 'addon/mode/simple.min.js', 'mode/rust/rust.min.js', 'addon/edit/closebrackets.min.js', 'addon/edit/matchbrackets.min.js', 'addon/search/searchcursor.min.js', 'addon/display/fullscreen.min.js'];
 let editorLib = null;
 
 function loadScript(src, timeout = 15000) {

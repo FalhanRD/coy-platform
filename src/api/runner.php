@@ -8,7 +8,7 @@ require_once COY_ROOT . '/src/services/CompilerStats.php';
 require_once COY_ROOT . '/src/services/LocalRunner.php';
 require_once COY_ROOT . '/src/services/OnlineCompilerClient.php';
 
-const LANGUAGES       = ['java', 'python', 'cpp', 'sql'];
+const LANGUAGES       = ['java', 'python', 'cpp', 'sql', 'rust'];
 const MAX_INPUTS      = 10;
 const MAX_CODE        = 20000; // Quiz Mode
 const QUIZ_RATE       = 40;    // permintaan per menit per IP, Quiz Mode
@@ -64,7 +64,7 @@ if (!$isHealth) {
 if ($isHealth) {
     $tools = LocalRunner::tools();
     if (trim((string) env('COMPILER_API_KEY')) !== '') {
-        $tools = array_merge($tools, ['java' => true, 'python' => true, 'cpp' => true]); // sql tetap dari LocalRunner
+        $tools = array_merge($tools, ['java' => true, 'python' => true, 'cpp' => true, 'rust' => true]); // sql tetap dari LocalRunner
     }
     respond(200, [
         'status'    => 'ok',
