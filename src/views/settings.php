@@ -56,6 +56,22 @@
       </div>
     </section>
 
+    <!-- 3. Aplikasi Web / Install PWA (Beta) -->
+    <section class="st-section" aria-labelledby="st-pwa-h">
+      <div class="st-pwa-row">
+        <div class="min-w-0">
+          <h2 id="st-pwa-h" class="st-h st-h-inline">Aplikasi COY (PWA) <span class="st-beta">Beta</span></h2>
+          <p id="st-pwa-note" class="st-muted">Pasang COY ke layar utama HP atau desktop biar buka materi lebih cepet dan bisa akses halaman offline cadangan.</p>
+        </div>
+        <div class="st-pwa-act">
+          <button type="button" id="st-pwa-install" class="st-btn st-btn-ghost" hidden>
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Install Aplikasi</span>
+          </button>
+          <span id="st-pwa-status" class="st-pwa-pill" hidden>Siap</span>
+        </div>
+      </div>
+    </section>
+
     <!-- 3. Tata Letak Navigasi Utama (khusus mobile, 3 pilihan) -->
     <section class="st-section st-mobile-only md:hidden" aria-labelledby="st-nav-h">
       <h2 id="st-nav-h" class="st-h">Tata Letak Navigasi Utama (Mobile)</h2>
