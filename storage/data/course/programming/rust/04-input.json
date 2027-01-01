@@ -1,0 +1,158 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "input",
+    "order": 3,
+    "title": "Input & Output Terminal",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Untuk mencetak output terformat, Rust memakai <code>println!</code> dengan placeholder <code>{}</code> (<i>Display</i>) dan <code>{:?}</code> (<i>Debug</i>). Untuk membaca input pengguna dari terminal, gunakan <code>std::io::stdin().read_line(&amp;mut buf)</code>, lalu bersihkan newline dengan <code>.trim()</code> sebelum mem-parse ke angka.</p>",
+        "analogy": "`read_line` itu seperti **minta pengguna mengetik di formulir lalu menekan Enter**. Karena tombol Enter ikut terbaca di akhir, kita pakai `.trim()` untuk membersihkannya sebelum diubah jadi angka.",
+        "when": [
+            "Menampilkan angka desimal rapi (`{:.2}`) atau mencetak struktur data untuk debugging (`{:?}`).",
+            "Membaca nama atau angka dari pengguna pada program CLI / soal input standar."
+        ]
+    },
+    "anatomy": {
+        "intro": "Format output dan pola baca input:",
+        "head": [
+            "Sintaks",
+            "Fungsi"
+        ],
+        "rows": [
+            [
+                "`println!(\"Halo {nama}\")`",
+                "Interpolasi variabel langsung di dalam kurung kurawal"
+            ],
+            [
+                "`println!(\"{:?}\", arr)`",
+                "Format Debug untuk array, tuple, atau struct"
+            ],
+            [
+                "`println!(\"{:.2}\", x)`",
+                "Format float 2 angka di belakang koma"
+            ],
+            [
+                "`io::stdin().read_line(&mut s)`",
+                "Membaca 1 baris input (termasuk `\\n`)"
+            ],
+            [
+                "`s.trim().parse::<i32>()`",
+                "Hapus spasi/newline lalu konversi ke `i32`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Format Display & Debug",
+            "caption": "Berbagai cara memformat teks, angka, dan array.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let nama = \"Rustacean\";",
+                "    let nilai = [90, 85, 100];",
+                "    let ipk = 3.876;",
+                "    println!(\"Halo, {nama}!\");",
+                "    println!(\"IPK: {:.2}\", ipk);",
+                "    println!(\"Debug array: {:?}\", nilai);",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Membaca Input & Parse Angka",
+            "caption": "Gunakan `trim()` sebelum `.parse()` (coba isi stdin misalnya `Budi`).",
+            "language": "rust",
+            "code": [
+                "use std::io;",
+                "",
+                "fn main() {",
+                "    let mut baris = String::new();",
+                "    let _ = io::stdin().read_line(&mut baris);",
+                "    let nama = baris.trim();",
+                "    let tampil = if nama.is_empty() { \"Tamu\" } else { nama };",
+                "    println!(\"Selamat datang, {tampil}!\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa `.trim()` sebelum `.parse()`",
+            "wrong": {
+                "code": [
+                    "let n: i32 = input.parse().unwrap();"
+                ],
+                "note": "Panic! Karena `input` masih mengandung `\\n` di akhir."
+            },
+            "right": {
+                "code": [
+                    "let n: i32 = input.trim().parse().unwrap();"
+                ],
+                "note": "Bersihkan whitespace/newline dulu dengan `.trim()`."
+            },
+            "why": "`read_line` selalu menyertakan karakter Enter (`\\n` atau `\\r\\n`) sehingga gagal di-parse sebagai angka."
+        }
+    ],
+    "challenge": {
+        "prompt": "Cetak `Kota: Jakarta, Tahun: 2026` menggunakan variabel `kota` dan `tahun`.",
+        "hint": "Gunakan `println!(\"Kota: {kota}, Tahun: {tahun}\");`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let kota = \"Jakarta\";",
+            "    let tahun = 2026;",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let kota = \"Jakarta\";",
+            "    let tahun = 2026;",
+            "    println!(\"Kota: {kota}, Tahun: {tahun}\");",
+            "}"
+        ],
+        "explanation": "Rust mendukung format argumen langsung di dalam `{nama_variabel}`."
+    },
+    "tips": [
+        "Gunakan `{:#?}` (pretty-debug) untuk mencetak struktur data bersarang dengan indentasi rapi.",
+        "Macro `dbg!(x)` mencetak nama file, nomor baris, nama ekspresi, dan nilainya sekaligus — sangat praktis saat debugging."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Placeholder untuk mencetak format Debug (misalnya isi array) adalah ...",
+            "options": [
+                "{}",
+                "{:?}",
+                "{%}",
+                "{d}"
+            ],
+            "answerKey": "{:?}"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method yang wajib dipanggil sebelum <code>.parse()</code> pada hasil <code>read_line</code> adalah ...",
+            "options": [
+                ".clean()",
+                ".strip_all()",
+                ".trim()",
+                ".cut()"
+            ],
+            "answerKey": ".trim()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Format <code>{:.2}</code> pada bilangan float berguna untuk ...",
+            "options": [
+                "Mengalikan 2",
+                "Membulatkan tampilan 2 angka desimal",
+                "Mengubah ke biner",
+                "Menambah 2 spasi"
+            ],
+            "answerKey": "Membulatkan tampilan 2 angka desimal"
+        }
+    ]
+}

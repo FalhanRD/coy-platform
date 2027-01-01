@@ -1,0 +1,185 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "op",
+    "order": 4,
+    "title": "Operator & Ekspresi",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Rust menyediakan operator aritmatika, perbandingan, dan logika. Bedanya, Rust <b>tidak mengonversi tipe otomatis</b> antara integer dan float — selalu pakai <code>as</code> untuk konversi eksplisit:</p><div class=\"op-chips\"><span class=\"op-chip\"><code>+ - * / %</code> Aritmatika</span><span class=\"op-chip\"><code>== != &lt; &gt;=</code> Perbandingan</span><span class=\"op-chip\"><code>&amp;&amp; || !</code> Logika</span><span class=\"op-chip\"><code>as</code> Konversi tipe</span></div>",
+        "analogy": "Operator di Rust sama seperti **kalkulator biasa**, cuma Rust tidak mau menebak-nebak satuan: kalau kamu mau menghitung angka bulat dengan desimal, kamu harus ubah tipenya dulu secara jelas pakai `as`.",
+        "when": [
+            "Menghitung rumus matematika, sisa bagi (`%`), dan penggabungan kondisi logika.",
+            "Mengubah tipe numerik secara sadar menggunakan `as f64` atau `as i32`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Kelompok operator utama di Rust:",
+        "head": [
+            "Kelompok",
+            "Operator",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Aritmatika",
+                "`+  -  *  /  %`",
+                "`10 / 3` -> `3` (integer), `10 % 3` -> `1`"
+            ],
+            [
+                "Assignment",
+                "`+=  -=  *=  /=`",
+                "`skor += 5;`"
+            ],
+            [
+                "Perbandingan",
+                "`==  !=  <  >  <=  >=`",
+                "`nilai >= 75` menghasilkan `bool`"
+            ],
+            [
+                "Logika",
+                "`&&  ||  !`",
+                "`umur >= 17 && punya_ktp`"
+            ],
+            [
+                "Casting",
+                "`as`",
+                "`(a as f64) / (b as f64)`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Aritmatika & Casting",
+            "caption": "Pembagian integer membuang desimal; cast ke `f64` untuk hasil pecahan.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let a = 10;",
+                "    let b = 3;",
+                "    println!(\"Tambah: {}\", a + b);",
+                "    println!(\"Bagi integer: {}\", a / b);",
+                "    println!(\"Sisa bagi: {}\", a % b);",
+                "    println!(\"Bagi float: {:.2}\", (a as f64) / (b as f64));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Perbandingan & Logika",
+            "caption": "Kombinasi `&&`, `||`, dan `!` menghasilkan nilai `bool`.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let nilai = 85;",
+                "    let hadir = 90;",
+                "    let lulus = nilai >= 75 && hadir >= 80;",
+                "    let remedial = !lulus;",
+                "    println!(\"Lulus: {lulus}, Remedial: {remedial}\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Menjumlahkan `i32` dan `f64` langsung",
+            "wrong": {
+                "code": [
+                    "let a: i32 = 5;",
+                    "let b: f64 = 2.5;",
+                    "let c = a + b;"
+                ],
+                "note": "Compile error: *no implementation for `i32 + f64`*."
+            },
+            "right": {
+                "code": [
+                    "let a: i32 = 5;",
+                    "let b: f64 = 2.5;",
+                    "let c = (a as f64) + b;"
+                ],
+                "note": "Konversi tipe secara eksplisit memakai `as`."
+            },
+            "why": "Rust melarang konversi implisit agar tidak terjadi kehilangan presisi diam-diam."
+        },
+        {
+            "title": "Mencoba memakai `++` atau `--`",
+            "wrong": {
+                "code": [
+                    "let mut x = 1;",
+                    "x++;"
+                ],
+                "note": "Syntax error: Rust tidak punya operator `++`."
+            },
+            "right": {
+                "code": [
+                    "let mut x = 1;",
+                    "x += 1;"
+                ],
+                "note": "Selalu gunakan `+= 1` atau `-= 1`."
+            },
+            "why": "Rust sengaja meniadakan `++`/`--` agar ekspresi tetap jelas dan bebas ambiguitas urutan evaluasi."
+        }
+    ],
+    "challenge": {
+        "prompt": "Diketahui `let total = 25;` dan `let orang = 4;`. Cetak hasil pembagian desimal (`6.25`) dengan 2 angka di belakang koma.",
+        "hint": "Ubah keduanya ke `f64` memakai `as f64`, lalu format dengan `{:.2}`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let total = 25;",
+            "    let orang = 4;",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let total = 25;",
+            "    let orang = 4;",
+            "    let rata = (total as f64) / (orang as f64);",
+            "    println!(\"{:.2}\", rata);",
+            "}"
+        ],
+        "explanation": "Casting ke `f64` membuat pembagian menghasilkan `6.25`, bukan `6`."
+    },
+    "tips": [
+        "Rust mendukung *short-circuit evaluation*: pada `a && b`, jika `a` sudah `false` maka `b` tidak dievaluasi.",
+        "Dalam mode debug, integer overflow langsung memicu `panic` agar bug cepat ketahuan."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>10 / 4</code> pada tipe <code>i32</code> di Rust adalah ...",
+            "options": [
+                "2.5",
+                "2",
+                "3",
+                "Error"
+            ],
+            "answerKey": "2"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci untuk mengonversi <code>i32</code> menjadi <code>f64</code> secara eksplisit adalah ...",
+            "options": [
+                "cast",
+                "to",
+                "as",
+                "into"
+            ],
+            "answerKey": "as"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Cara menambah nilai variabel <code>mut x</code> sebesar 1 di Rust adalah ...",
+            "options": [
+                "x++",
+                "++x",
+                "x += 1",
+                "inc(x)"
+            ],
+            "answerKey": "x += 1"
+        }
+    ]
+}

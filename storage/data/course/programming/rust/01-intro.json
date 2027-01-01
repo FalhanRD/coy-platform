@@ -1,0 +1,169 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "intro",
+    "order": 1,
+    "title": "Pengantar Rust & Cargo",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p><b>Rust</b> adalah bahasa pemrograman sistem modern yang menggabungkan <b>kecepatan setara C/C++</b> dengan <b>keamanan memori</b> tanpa <i>garbage collector</i>. Titik masuk setiap program adalah fungsi <code>fn main()</code>, sedangkan <b>Cargo</b> adalah build tool sekaligus package manager resmi Rust.</p>",
+        "analogy": "Rust mirip menulis program C++ yang kencang, tapi ada **pengecek otomatis sebelum jalan**. Kalau ada potensi error memori, compiler langsung menegur di awal daripada crash saat dipakai orang.",
+        "when": [
+            "Membangun backend performa tinggi, CLI tool, dan WebAssembly (Wasm).",
+            "Membuat aplikasi sistem yang aman dari bug <i>null pointer</i> dan <i>data race</i>."
+        ]
+    },
+    "anatomy": {
+        "intro": "Bagian dasar program Hello World di Rust:",
+        "head": [
+            "Bagian",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`fn main()`",
+                "Titik awal eksekusi setiap program Rust"
+            ],
+            [
+                "`println!(\"...\");`",
+                "Macro untuk mencetak teks + baris baru (perhatikan tanda `!`)"
+            ],
+            [
+                "`// komentar`",
+                "Komentar satu baris (atau `/* ... */` untuk multi-baris)"
+            ],
+            [
+                "`cargo new` / `cargo run`",
+                "Membuat proyek baru lalu compile & menjalankannya"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Hello World",
+            "caption": "Program pertama dengan `fn main()` dan macro `println!`.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    println!(\"Halo, Rust!\");",
+                "    println!(\"Belajar dari nol di COY\");",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "print! vs println! & Komentar",
+            "caption": "`print!` tidak menambah baris baru; komentar diabaikan compiler.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    // print! tetap di baris yang sama",
+                "    print!(\"Rust \");",
+                "    print!(\"itu \");",
+                "    println!(\"cepat dan aman!\");",
+                "    /* Komentar",
+                "       lebih dari satu baris */",
+                "    println!(\"Selesai.\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa tanda `!` pada `println!`",
+            "wrong": {
+                "code": [
+                    "println(\"Halo\");"
+                ],
+                "note": "Error: `println` dianggap fungsi biasa, padahal ia macro."
+            },
+            "right": {
+                "code": [
+                    "println!(\"Halo\");"
+                ],
+                "note": "Tambahkan tanda `!` di akhir nama macro."
+            },
+            "why": "Di Rust, semua pemanggilan macro wajib diakhiri tanda seru (`!`) agar jelas dibedakan dari fungsi biasa."
+        },
+        {
+            "title": "Lupa titik koma `;` di akhir statement",
+            "wrong": {
+                "code": [
+                    "fn main() {",
+                    "    println!(\"Baris 1\")",
+                    "    println!(\"Baris 2\");",
+                    "}"
+                ],
+                "note": "Compile error: *expected `;`*."
+            },
+            "right": {
+                "code": [
+                    "fn main() {",
+                    "    println!(\"Baris 1\");",
+                    "    println!(\"Baris 2\");",
+                    "}"
+                ],
+                "note": "Akhiri setiap statement dengan `;`."
+            },
+            "why": "Rust membedakan statement (berakhir `;`) dan expression (tanpa `;` untuk mengembalikan nilai)."
+        }
+    ],
+    "challenge": {
+        "prompt": "Cetak 2 baris: baris pertama `Halo Rust!` dan baris kedua `Saya siap belajar.`.",
+        "hint": "Gunakan dua pemanggilan `println!(...)` di dalam `fn main()`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    println!(\"Halo Rust!\");",
+            "    println!(\"Saya siap belajar.\");",
+            "}"
+        ],
+        "explanation": "Setiap `println!` mencetak teks ke terminal lalu otomatis berpindah ke baris baru."
+    },
+    "tips": [
+        "Jalankan `cargo check` untuk mengecek error kompilasi dengan cepat tanpa menghasilkan file binary.",
+        "Pesan error compiler Rust (`rustc`) sangat informatif — selalu baca bagian `help:` di bawah error."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Fungsi yang menjadi titik masuk utama program Rust adalah ...",
+            "options": [
+                "start()",
+                "main()",
+                "run()",
+                "init()"
+            ],
+            "answerKey": "main()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Tanda seru <code>!</code> pada <code>println!</code> menandakan bahwa itu adalah ...",
+            "options": [
+                "Fungsi biasa",
+                "Macro",
+                "Operator negasi",
+                "Tipe data"
+            ],
+            "answerKey": "Macro"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Build tool & package manager resmi Rust bernama ...",
+            "options": [
+                "npm",
+                "pip",
+                "Cargo",
+                "Gradle"
+            ],
+            "answerKey": "Cargo"
+        }
+    ]
+}

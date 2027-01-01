@@ -1,0 +1,167 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "if",
+    "order": 6,
+    "title": "Percabangan: if & else",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Percabangan <code>if</code> / <code>else if</code> / <code>else</code> di Rust mewajibkan kondisi bertipe <b><code>bool</code> murni</b> (angka tidak otomatis dianggap true/false) dan tidak memerlukan tanda kurung. Istimewanya, <code>if</code> adalah <b>expression</b> sehingga bisa langsung mengembalikan nilai ke dalam variabel <code>let</code>.</p>",
+        "analogy": "Percabangan `if / else` seperti **memilih jalur di persimpangan**, bedanya di Rust hasil pilihannya bisa langsung disimpan ke variabel tanpa perlu sintaks ternary `? :`.",
+        "when": [
+            "Memilih alur eksekusi berdasarkan syarat tertentu.",
+            "Menentukan nilai variabel secara ringkas dalam satu ekspresi `let status = if ... { ... } else { ... };`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Bentuk dasar dan bentuk expression:",
+        "head": [
+            "Bentuk",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Standar",
+                "`if x > 0 { ... } else if x < 0 { ... } else { ... }`"
+            ],
+            [
+                "Sebagai expression",
+                "`let label = if x % 2 == 0 { \"Genap\" } else { \"Ganjil\" };`"
+            ],
+            [
+                "Aturan tipe",
+                "Cabang `if` dan `else` pada expression wajib mengembalikan tipe yang sama"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "if / else if / else",
+            "caption": "Menentukan grade nilai ujian.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let nilai = 84;",
+                "    if nilai >= 90 {",
+                "        println!(\"Grade A\");",
+                "    } else if nilai >= 80 {",
+                "        println!(\"Grade B\");",
+                "    } else if nilai >= 70 {",
+                "        println!(\"Grade C\");",
+                "    } else {",
+                "        println!(\"Perlu mengulang\");",
+                "    }",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "if sebagai Expression",
+            "caption": "Mengisi variabel langsung dari hasil `if / else` (tanpa `;` di cabang).",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let skor = 78;",
+                "    let status = if skor >= 75 { \"Lulus\" } else { \"Remedial\" };",
+                "    let bonus = if skor >= 90 { 10 } else { 0 };",
+                "    println!(\"Status: {status}, Bonus: {bonus}\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai angka sebagai kondisi `if`",
+            "wrong": {
+                "code": [
+                    "let n = 1;",
+                    "if n { println!(\"ya\"); }"
+                ],
+                "note": "Compile error: *expected `bool`, found integer*."
+            },
+            "right": {
+                "code": [
+                    "let n = 1;",
+                    "if n != 0 { println!(\"ya\"); }"
+                ],
+                "note": "Tulis perbandingan eksplisit yang menghasilkan `bool`."
+            },
+            "why": "Rust tidak punya konsep *truthy/falsy* demi menghindari bug logika terselubung."
+        },
+        {
+            "title": "Tipe cabang `if` dan `else` berbeda",
+            "wrong": {
+                "code": [
+                    "let x = if true { 5 } else { \"lima\" };"
+                ],
+                "note": "Compile error: `if` dan `else` incompatible types."
+            },
+            "right": {
+                "code": [
+                    "let x = if true { \"5\" } else { \"lima\" };"
+                ],
+                "note": "Pastikan semua cabang mengembalikan tipe yang sama."
+            },
+            "why": "Compiler harus tahu satu tipe pasti untuk variabel `x` saat compile time."
+        }
+    ],
+    "challenge": {
+        "prompt": "Dengan `let n = 15;`, isi variabel `jenis` dengan `\"Genap\"` jika `n % 2 == 0` atau `\"Ganjil\"` jika tidak, lalu cetak.",
+        "hint": "Gunakan `let jenis = if n % 2 == 0 { \"Genap\" } else { \"Ganjil\" };`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let n = 15;",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let n = 15;",
+            "    let jenis = if n % 2 == 0 { \"Genap\" } else { \"Ganjil\" };",
+            "    println!(\"{jenis}\");",
+            "}"
+        ],
+        "explanation": "Nilai tanpa titik koma di dalam blok `{ ... }` otomatis menjadi nilai kembalian ekspresi `if`."
+    },
+    "tips": [
+        "Untuk banyak cabang nilai atau rentang angka, nantinya `match` (modul Enum & Pattern Matching) jauh lebih rapi daripada rantai `else if` panjang."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Kondisi pada <code>if</code> di Rust wajib bertipe ...",
+            "options": [
+                "i32",
+                "bool",
+                "char",
+                "Apa saja"
+            ],
+            "answerKey": "bool"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Mengapa <code>let x = if ok { 1 } else { \"nol\" };</code> gagal compile?",
+            "options": [
+                "Kurang tanda kurung",
+                "Tipe cabang if dan else berbeda",
+                "Harus pakai mut",
+                "Tidak ada return"
+            ],
+            "answerKey": "Tipe cabang if dan else berbeda"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Pengganti ternary operator <code>a ? b : c</code> di Rust adalah ...",
+            "options": [
+                "when/else",
+                "if a { b } else { c }",
+                "switch(a)",
+                "cond(a, b, c)"
+            ],
+            "answerKey": "if a { b } else { c }"
+        }
+    ]
+}
