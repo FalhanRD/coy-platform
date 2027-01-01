@@ -125,7 +125,7 @@ if ($action === 'login') {
             'message' => 'Password admin belum dikonfigurasi. Tambahkan COY_ADMIN_PASSWORD di .env atau environment variables server.',
         ]);
     }
-    rateLimit(COY_ROOT . '/storage/ratelimit/admin', 10, 60);
+    rateLimit(COY_ROOT . '/storage/ratelimit/admin', 5, 60);
     $body = readJsonBody();
     $password = (string) ($body['password'] ?? '');
     if ($password === '' || !hash_equals($configured, $password)) {
