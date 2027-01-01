@@ -210,14 +210,34 @@ window.CourseReader = (() => {
       else applyLayout();
     }
 
-    function setZen(on) {
+    function setZen(on, syncFullscreen = true) {
       document.body.classList.toggle('zen-mode', on);
+      if (syncFullscreen) {
+        try {
+          if (on && !document.fullscreenElement) {
+            const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+            if (req) req.call(document.documentElement)?.catch?.(() => {});
+          } else if (!on && document.fullscreenElement) {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) ex.call(document)?.catch?.(() => {});
+          }
+        } catch {}
+      }
       const btn = q('[data-rd="zen"]');
       btn.setAttribute('aria-pressed', String(on));
-      btn.title = on ? 'Keluar Mode Fokus (Esc)' : 'Mode Fokus (Esc untuk keluar)';
+      btn.title = on ? 'Keluar Fullscreen / Mode Fokus (Esc)' : 'Mode Fokus & Fullscreen (seperti F11)';
       btn.innerHTML = `<i data-lucide="${on ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5"></i><span>${on ? 'Keluar Fokus' : 'Mode Fokus'}</span>`;
       icons();
     }
+
+    const onFsChange = () => {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs && document.body.classList.contains('zen-mode')) {
+        setZen(false, false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
 
     Edge.bind(edge, () => setOpen(true, { focus: true }));
 
@@ -731,8 +751,8 @@ window.CourseReader = (() => {
     const start = Math.max(0, Number(stage.dataset.start || 0));
     const end = Math.max(0, Number(stage.dataset.end || 0));
     const rangeParams = (start > 0 ? '&start=' + start : '') + (end > start ? '&end=' + end : '');
-    const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&cc_load_policy=0${rangeParams}`;
-    stage.innerHTML = `<iframe src="${src}" title="Video Pembelajaran" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&cc_load_policy=0&playsinline=1${rangeParams}`;
+    stage.innerHTML = `<iframe src="${src}" width="100%" height="100%" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block" title="Video Pembelajaran" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   }
 
   function selectVideoPart(idx) {
