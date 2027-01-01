@@ -1,17 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * COY Admin Control API (/api/admin)
- * Aksi:
- *   GET  ?action=status           -> status situs + diagnostik sistem (auth wajib)
- *   POST ?action=login            -> login session memakai COY_ADMIN_PASSWORD (atau COY_TOKEN)
- *   POST ?action=logout           -> hapus session admin
- *   POST ?action=toggle_site      -> ON/OFF cepat site_enabled
- *   POST ?action=save             -> simpan seluruh konfigurasi (maintenance, features, announcement)
- *   POST ?action=clear_ratelimit  -> hapus file hitungan rate limit lama
- *   POST ?action=clear_temp       -> bersihkan folder kerja storage/temp/
- */
+/** COY internal admin handler. */
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
 require_once COY_ROOT . '/src/services/CourseStore.php';
@@ -135,7 +125,7 @@ if ($action === 'login') {
             'message' => 'Password admin belum dikonfigurasi. Tambahkan COY_ADMIN_PASSWORD di .env atau environment variables server.',
         ]);
     }
-    rateLimit(COY_ROOT . '/storage/ratelimit/admin', 10, 60);
+    rateLimit(COY_ROOT . '/storage/ratelimit/admin', 5, 60);
     $body = readJsonBody();
     $password = (string) ($body['password'] ?? '');
     if ($password === '' || !hash_equals($configured, $password)) {

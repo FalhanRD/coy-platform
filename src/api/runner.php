@@ -1,14 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * GET  /api/health : status compiler yang tersedia.
- * POST /api/run    : jalankan kode (java, python, cpp, sql).
- *
- *  - sql               : LocalRunner (SQLite3 in-memory), untuk Terminal maupun Quiz.
- *  - java, python, cpp : OnlineCompiler untuk Terminal (source: "terminal", satu input) dan Quiz (semua input);
- *                        LocalRunner hanya bila OnlineCompiler gagal secara sistem.
- */
+/** COY code runner handler. */
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/SiteConfig.php';
 require_once COY_ROOT . '/src/services/CompilerStats.php';

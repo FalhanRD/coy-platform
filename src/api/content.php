@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * GET /api/content?path=course/programming/java/index.json
- * Membaca JSON konten dari storage/data/ dengan whitelist path ketat (anti directory traversal).
- */
+/** COY content loader. */
 require_once __DIR__ . '/_common.php';
 require_once COY_ROOT . '/src/services/KvStore.php';
 

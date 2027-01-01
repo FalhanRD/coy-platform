@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * COY API: fungsi bersama (env, respons JSON, CORS, token).
- * Termasuk validasi endpoint publik (method, asal request, ukuran payload) dan rate limit per IP.
- * File ini hanya boleh di-require lewat public/index.php (COY_ROOT harus terdefinisi).
- */
+/** COY API shared helpers. */
 if (!defined('COY_ROOT')) { http_response_code(403); exit; }
 
 const IS_WIN = PHP_OS_FAMILY === 'Windows';
@@ -14,8 +10,6 @@ const IS_WIN = PHP_OS_FAMILY === 'Windows';
 const ALLOWED_HOSTS  = ['tarocoy.my.id', 'www.tarocoy.my.id', 'localhost', '127.0.0.1'];
 const MAX_CODE_BYTES = 15 * 1024;
 
-
-// test
 function env(string $key): string {
     static $file = null;
     $value = getenv($key);
