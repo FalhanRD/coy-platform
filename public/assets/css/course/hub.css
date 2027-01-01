@@ -414,7 +414,11 @@ table.anat th { padding: 8px 12px; background: #f1f5f9; border-bottom: 1px solid
 table.anat td { padding: 7px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; line-height: 1.6; }
 table.anat tr:last-child td { border-bottom: 0; }
 table.anat td.first { font-weight: 700; color: #065f46; white-space: nowrap; }
-table.anat code { padding: 1px 5px; background: #eef2f6; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+table.anat code { padding: 1px 4px; background: #eef2f6; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.sec p code, .sec li code, .analogy code { padding: 1px 4px; background: #f1f5f9; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; color: #065f46; white-space: nowrap; }
+.op-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.op-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12.5px; color: #334155; white-space: nowrap; }
+.op-chip code { padding: 0 4px; background: #ecfdf5; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: #047857; }
 .blk-title { margin: 14px 0 4px; font-size: 14px; font-weight: 700; color: #0f172a; }
 
 .ex-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; padding: 4px; background: #f1f5f9; border-radius: 10px; width: fit-content; max-width: 100%; }
