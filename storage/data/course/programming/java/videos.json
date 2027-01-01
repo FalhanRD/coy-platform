@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "channel": "Kelas Terbuka & Programmer Zaman Now",
+  "modules": {
+    "intro": [
+      {
+        "title": "Apa Itu Java?",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=uHyfQV0kbgo",
+        "videoId": "uHyfQV0kbgo",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 01"
+      }
+    ],
+    "var": [
+      {
+        "title": "Variabel, Assignment & Deklarasi",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=ddK6hExKhmM",
+        "videoId": "ddK6hExKhmM",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 08"
+      }
+    ],
+    "input": [
+      {
+        "title": "Mengambil User Input (Scanner)",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=kisN2fiu_0s",
+        "videoId": "kisN2fiu_0s",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 17"
+      }
+    ],
+    "op": [
+      {
+        "title": "Operator Komparasi",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=KiQDo3yZDnI",
+        "videoId": "KiQDo3yZDnI",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 14"
+      },
+      {
+        "title": "Operator Logika",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=wOnpqaWVM3E",
+        "videoId": "wOnpqaWVM3E",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 15"
+      }
+    ],
+    "str": [
+      {
+        "title": "Introduction to Strings",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=BAtdw48XTMc",
+        "videoId": "BAtdw48XTMc",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 48"
+      },
+      {
+        "title": "Operasi String",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=85LZQWmEzPk",
+        "videoId": "85LZQWmEzPk",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 49"
+      }
+    ],
+    "if": [
+      {
+        "title": "If Else Statement",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=492A2poEoow",
+        "videoId": "492A2poEoow",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 20"
+      },
+      {
+        "title": "Switch Case",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=_OwCDThM3EI",
+        "videoId": "_OwCDThM3EI",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 23"
+      }
+    ],
+    "loop": [
+      {
+        "title": "While Loop",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=MinJPloJCzo",
+        "videoId": "MinJPloJCzo",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 27"
+      },
+      {
+        "title": "Do While Loop",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=E9khhPRn8aQ",
+        "videoId": "E9khhPRn8aQ",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 28"
+      },
+      {
+        "title": "For Loop",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=OAiZZqiSzxo",
+        "videoId": "OAiZZqiSzxo",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 29"
+      }
+    ],
+    "arr": [
+      {
+        "title": "Pengenalan Array",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=S7s7yIPUn_s",
+        "videoId": "S7s7yIPUn_s",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 40"
+      },
+      {
+        "title": "Array Multi Dimensi (2D)",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=RN-ZVxdSWSM",
+        "videoId": "RN-ZVxdSWSM",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 45"
+      }
+    ],
+    "method": [
+      {
+        "title": "Pengenalan Fungsi atau Method",
+        "channel": "Kelas Terbuka · Belajar Java [Dasar]",
+        "url": "https://www.youtube.com/watch?v=VqCQmEdF7E8",
+        "videoId": "VqCQmEdF7E8",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 34"
+      }
+    ],
+    "math": [
+      {
+        "title": "Java Math Class",
+        "channel": "Bro Code (EN)",
+        "url": "https://www.youtube.com/watch?v=w0VTlSOXBs8",
+        "videoId": "w0VTlSOXBs8",
+        "start": 0,
+        "end": 0,
+        "label": "6 mnt"
+      },
+      {
+        "title": "Java Random Numbers",
+        "channel": "Bro Code (EN)",
+        "url": "https://www.youtube.com/watch?v=VMZLPl16P5c",
+        "videoId": "VMZLPl16P5c",
+        "start": 0,
+        "end": 0,
+        "label": "4 mnt"
+      }
+    ],
+    "oop": [
+      {
+        "title": "Pengenalan OOP",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=116s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 116,
+        "end": 517,
+        "label": "01:56",
+        "endLabel": "08:37"
+      },
+      {
+        "title": "Class & Object",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=517s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 517,
+        "end": 839,
+        "label": "08:37",
+        "endLabel": "13:59"
+      },
+      {
+        "title": "Field & Method",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=839s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 839,
+        "end": 1415,
+        "label": "13:59",
+        "endLabel": "23:35"
+      },
+      {
+        "title": "Constructor",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=1415s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 1415,
+        "end": 1739,
+        "label": "23:35",
+        "endLabel": "28:59"
+      }
+    ],
+    "enc": [
+      {
+        "title": "Access Modifier",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=5620s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 5620,
+        "end": 6168,
+        "label": "01:33:40",
+        "endLabel": "01:42:48"
+      },
+      {
+        "title": "Getter dan Setter",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=6929s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 6929,
+        "end": 7390,
+        "label": "01:55:29",
+        "endLabel": "02:03:10"
+      }
+    ],
+    "inh": [
+      {
+        "title": "Inheritance",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=2535s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 2535,
+        "end": 2903,
+        "label": "42:15",
+        "endLabel": "48:23"
+      },
+      {
+        "title": "Method Overriding",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=2903s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 2903,
+        "end": 3152,
+        "label": "48:23",
+        "endLabel": "52:32"
+      },
+      {
+        "title": "super Keyword",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=3152s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 3152,
+        "end": 3461,
+        "label": "52:32",
+        "endLabel": "57:41"
+      }
+    ],
+    "poly": [
+      {
+        "title": "Polymorphism",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=4085s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 4085,
+        "end": 4617,
+        "label": "01:08:05",
+        "endLabel": "01:16:57"
+      },
+      {
+        "title": "Type Check dan Casts",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=4617s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 4617,
+        "end": 4862,
+        "label": "01:16:57",
+        "endLabel": "01:21:02"
+      }
+    ],
+    "abs": [
+      {
+        "title": "Abstract Class & Method",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=6467s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 6467,
+        "end": 6929,
+        "label": "01:47:47",
+        "endLabel": "01:55:29"
+      },
+      {
+        "title": "Interface",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=7390s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 7390,
+        "end": 7691,
+        "label": "02:03:10",
+        "endLabel": "02:08:11"
+      }
+    ],
+    "exc": [
+      {
+        "title": "Exception",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=12559s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 12559,
+        "end": 13481,
+        "label": "03:29:19",
+        "endLabel": "03:44:41"
+      },
+      {
+        "title": "Runtime Exception",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=13481s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 13481,
+        "end": 13882,
+        "label": "03:44:41",
+        "endLabel": "03:51:22"
+      },
+      {
+        "title": "Try with Resource",
+        "channel": "Programmer Zaman Now · Java OOP",
+        "url": "https://www.youtube.com/watch?v=f3ZhNnvtV-w&t=14587s",
+        "videoId": "f3ZhNnvtV-w",
+        "start": 14587,
+        "end": 15073,
+        "label": "04:03:07",
+        "endLabel": "04:11:13"
+      }
+    ],
+    "list": [
+      {
+        "title": "List (ArrayList & LinkedList)",
+        "channel": "Programmer Zaman Now · Java Collection",
+        "url": "https://www.youtube.com/watch?v=_JEMfq4k2O4&t=1336s",
+        "videoId": "_JEMfq4k2O4",
+        "start": 1336,
+        "end": 2127,
+        "label": "22:16",
+        "endLabel": "35:27"
+      },
+      {
+        "title": "Immutable List",
+        "channel": "Programmer Zaman Now · Java Collection",
+        "url": "https://www.youtube.com/watch?v=_JEMfq4k2O4&t=2127s",
+        "videoId": "_JEMfq4k2O4",
+        "start": 2127,
+        "end": 2824,
+        "label": "35:27",
+        "endLabel": "47:04"
+      }
+    ],
+    "map": [
+      {
+        "title": "Map (HashMap)",
+        "channel": "Programmer Zaman Now · Java Collection",
+        "url": "https://www.youtube.com/watch?v=_JEMfq4k2O4&t=5442s",
+        "videoId": "_JEMfq4k2O4",
+        "start": 5442,
+        "end": 6529,
+        "label": "01:30:42",
+        "endLabel": "01:48:49"
+      },
+      {
+        "title": "Entry Map",
+        "channel": "Programmer Zaman Now · Java Collection",
+        "url": "https://www.youtube.com/watch?v=_JEMfq4k2O4&t=7444s",
+        "videoId": "_JEMfq4k2O4",
+        "start": 7444,
+        "end": 7698,
+        "label": "02:04:04",
+        "endLabel": "02:08:18"
+      }
+    ]
+  }
+}

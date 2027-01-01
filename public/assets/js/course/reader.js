@@ -212,7 +212,7 @@ window.CourseReader = (() => {
 
     function setZen(on, syncFullscreen = true) {
       document.body.classList.toggle('zen-mode', on);
-      if (syncFullscreen) {
+      if (syncFullscreen && !isMobile()) {
         try {
           if (on && !document.fullscreenElement) {
             const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
