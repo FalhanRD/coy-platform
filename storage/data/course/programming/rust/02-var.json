@@ -1,0 +1,171 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "var",
+    "order": 2,
+    "title": "Variabel, Mutabilitas & Tipe Data",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Di Rust, variabel dibuat dengan <code>let</code> dan bersifat <b>immutable (tidak bisa diubah) secara default</b>. Tambahkan <code>mut</code> jika nilainya perlu berubah, atau gunakan <code>const</code> untuk konstanta bertipe eksplisit. Rust adalah bahasa <i>statically typed</i> dengan tipe skalar utama: integer (<code>i32</code>, <code>u32</code>, <code>usize</code>), float (<code>f64</code>), <code>bool</code>, dan <code>char</code>.</p>",
+        "analogy": "Variabel di Rust secara default seperti **tulisan pakai pulpen** — sekali ditulis tidak bisa diubah. Kalau memang mau bisa dihapus dan ditulis ulang, kamu harus pakai `mut` (seperti pakai pensil).",
+        "when": [
+            "Menyimpan data angka, status benar/salah, atau karakter dengan keamanan tipe penuh.",
+            "Memakai *shadowing* (`let x = ...`) untuk mengubah nilai sekaligus tipe variabel dengan nama yang sama."
+        ]
+    },
+    "anatomy": {
+        "intro": "Jenis deklarasi dan tipe data skalar:",
+        "head": [
+            "Sintaks",
+            "Arti"
+        ],
+        "rows": [
+            [
+                "`let x = 10;`",
+                "Variabel immutable (default `i32`)"
+            ],
+            [
+                "`let mut y = 5;`",
+                "Variabel mutable — nilainya boleh diubah"
+            ],
+            [
+                "`const MAX: u32 = 100;`",
+                "Konstanta wajib menyertakan tipe data & huruf kapital"
+            ],
+            [
+                "`i32`, `u64`, `f64`, `bool`, `char`",
+                "Tipe skalar utama (`char` memakai tanda petik tunggal `'A'`)"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Immutable, Mutable & Const",
+            "caption": "Perbedaan `let`, `let mut`, dan `const`.",
+            "language": "rust",
+            "code": [
+                "const BATAS_LULUS: i32 = 75;",
+                "",
+                "fn main() {",
+                "    let nama = \"Budi\";",
+                "    let mut skor = 70;",
+                "    skor += 10;",
+                "    println!(\"{nama} mendapat skor {skor} (batas: {BATAS_LULUS})\");",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Shadowing & Tipe Skalar",
+            "caption": "Shadowing memungkinkan mengganti tipe data dengan nama variabel yang sama.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let teks = \"42\";",
+                "    let teks: i32 = teks.parse().unwrap(); // shadowing ubah &str -> i32",
+                "    let pi: f64 = 3.14159;",
+                "    let aktif: bool = true;",
+                "    let huruf: char = 'R';",
+                "    println!(\"angka={}, pi={:.2}, aktif={}, huruf={}\", teks, pi, aktif, huruf);",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengubah variabel tanpa `mut`",
+            "wrong": {
+                "code": [
+                    "let x = 5;",
+                    "x = 6;"
+                ],
+                "note": "Compile error: *cannot assign twice to immutable variable*."
+            },
+            "right": {
+                "code": [
+                    "let mut x = 5;",
+                    "x = 6;"
+                ],
+                "note": "Tambahkan `mut` pada deklarasi."
+            },
+            "why": "Immutability default mencegah perubahan data tak disengaja yang sering memicu bug."
+        },
+        {
+            "title": "Mengubah tipe variabel dengan `mut`",
+            "wrong": {
+                "code": [
+                    "let mut s = \"123\";",
+                    "s = 123;"
+                ],
+                "note": "Error: `mut` hanya boleh mengubah nilai, bukan tipe."
+            },
+            "right": {
+                "code": [
+                    "let s = \"123\";",
+                    "let s: i32 = 123;"
+                ],
+                "note": "Gunakan shadowing (`let` baru) jika ingin mengganti tipe."
+            },
+            "why": "Setiap variabel memiliki tipe tetap; shadowing sebenarnya membuat variabel baru dengan nama sama."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat variabel mutable `angka = 7`, tambahkan `3`, lalu cetak hasilnya (`10`).",
+        "hint": "Gunakan `let mut angka = 7; angka += 3;`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let mut angka = 7;",
+            "    angka += 3;",
+            "    println!(\"{angka}\");",
+            "}"
+        ],
+        "explanation": "Kata kunci `mut` mengizinkan operasi `angka += 3` mengubah isi variabel."
+    },
+    "tips": [
+        "Gunakan garis bawah untuk angka besar agar mudah dibaca, misalnya `let juta = 1_000_000;`.",
+        "Biarkan variabel immutable kecuali memang perlu diubah — compiler akan memberi peringatan jika `mut` tidak terpakai."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Secara default, variabel yang dibuat dengan <code>let</code> di Rust bersifat ...",
+            "options": [
+                "Mutable",
+                "Immutable",
+                "Global",
+                "Nullable"
+            ],
+            "answerKey": "Immutable"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci agar nilai variabel bisa diubah adalah ...",
+            "options": [
+                "var",
+                "mutable",
+                "mut",
+                "change"
+            ],
+            "answerKey": "mut"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Mendeklarasikan ulang variabel dengan <code>let</code> dan nama yang sama disebut ...",
+            "options": [
+                "Overloading",
+                "Shadowing",
+                "Casting",
+                "Cloning"
+            ],
+            "answerKey": "Shadowing"
+        }
+    ]
+}
