@@ -20,6 +20,7 @@ final class OnlineCompilerClient
         'python' => 'python-3.14',
         'cpp'    => 'g++-15',
         'sql'    => 'sqlite-3',
+        'rust'   => 'rust-1.93',
     ];
 
     public function __construct(private string $apiKey, private string $endpoint = self::ENDPOINT) {}

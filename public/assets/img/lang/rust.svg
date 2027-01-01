@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Rust authentic gear cogwheel + bold R emblem -->
+  <g fill="#1F2937">
+    <!-- 12 outer gear teeth -->
+    <rect x="29" y="4" width="6" height="8" rx="1.4"/>
+    <rect x="29" y="52" width="6" height="8" rx="1.4"/>
+    <rect x="4" y="29" width="8" height="6" rx="1.4"/>
+    <rect x="52" y="29" width="8" height="6" rx="1.4"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(30 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(60 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(120 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(150 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(210 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(240 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(300 32 32)"/>
+    <rect x="29" y="4" width="6" height="8" rx="1.4" transform="rotate(330 32 32)"/>
+  </g>
+  <!-- Gear outer ring -->
+  <circle cx="32" cy="32" r="22.5" stroke="#1F2937" stroke-width="5.5" fill="#FFF7ED"/>
+  <!-- 5 signature gear holes/rivets -->
+  <circle cx="32" cy="13.5" r="2" fill="#DEA584"/>
+  <circle cx="49.5" cy="26.2" r="2" fill="#DEA584"/>
+  <circle cx="42.8" cy="46.8" r="2" fill="#DEA584"/>
+  <circle cx="21.2" cy="46.8" r="2" fill="#DEA584"/>
+  <circle cx="14.5" cy="26.2" r="2" fill="#DEA584"/>
+  <!-- Iconic heavy slab-serif Rust R -->
+  <path d="M21.5 21h13.2c5.4 0 8.8 2.8 8.8 7.3 0 3.4-1.9 5.8-5.1 6.7l4.6 6.2c.6.8 1.2 1.1 2.2 1.1h.8V46h-4.6c-2.2 0-3.5-.8-4.7-2.6l-3.9-6h-4.7v5.2h3.4V46H19v-3.4h2.5V24.4H19V21h2.5Zm6.6 3.9v8.5h5.8c2.4 0 3.8-1.5 3.8-4.2s-1.4-4.3-3.8-4.3h-5.8Z" fill="#1F2937"/>
+</svg>

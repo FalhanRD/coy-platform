@@ -298,6 +298,7 @@ $contentTracks = [
     ['id' => 'python',   'label' => 'Python',             'index' => 'course/programming/python/index.json'],
     ['id' => 'cpp',      'label' => 'C++',                'index' => 'course/programming/cpp/index.json'],
     ['id' => 'sql',      'label' => 'SQL',                'index' => 'course/programming/sql/index.json'],
+    ['id' => 'rust',     'label' => 'Rust',               'index' => 'course/programming/rust/index.json'],
     ['id' => 'discrete', 'label' => 'Matematika Diskrit', 'index' => 'course/discrete/index.json'],
 ];
 
