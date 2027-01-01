@@ -25,19 +25,88 @@ final class CourseStore
 
     public static function loadCatalog(): array
     {
+        $base = self::baseCatalog();
+        $override = null;
         if (KvStore::isRemote()) {
             $remote = KvStore::getJson(self::KV_KEY);
             if (is_array($remote) && isset($remote['courses']) && is_array($remote['courses'])) {
-                return $remote;
+                $override = $remote;
             }
         }
-        if (is_file(self::OVERRIDE_FILE)) {
+        if ($override === null && is_file(self::OVERRIDE_FILE)) {
             $local = json_decode((string) @file_get_contents(self::OVERRIDE_FILE), true);
             if (is_array($local) && isset($local['courses']) && is_array($local['courses'])) {
-                return $local;
+                $override = $local;
             }
         }
-        return self::baseCatalog();
+        if ($override === null) {
+            return $base;
+        }
+        return self::mergeWithBase($override, $base);
+    }
+
+    /**
+     * Gabungkan override admin (Upstash / file lokal) dengan bahasa atau kursus bawaan baru
+     * dari storage/data/course/catalog.json supaya update via Git langsung muncul tanpa hapus override.
+     */
+    private static function mergeWithBase(array $override, array $base): array
+    {
+        $baseById = [];
+        foreach (($base['courses'] ?? []) as $bc) {
+            if (is_array($bc) && !empty($bc['id'])) {
+                $baseById[(string) $bc['id']] = $bc;
+            }
+        }
+
+        $merged = [];
+        $seenIds = [];
+        foreach (($override['courses'] ?? []) as $oc) {
+            if (!is_array($oc) || empty($oc['id'])) continue;
+            $cid = (string) $oc['id'];
+            $seenIds[$cid] = true;
+            if (isset($baseById[$cid]) && is_array($baseById[$cid]['languages'] ?? null)) {
+                $ovLangs = is_array($oc['languages'] ?? null) ? $oc['languages'] : [];
+                $langSeen = [];
+                foreach ($ovLangs as $ol) {
+                    if (is_array($ol) && !empty($ol['id'])) {
+                        $langSeen[(string) $ol['id']] = true;
+                    }
+                }
+                $addedLang = false;
+                foreach ($baseById[$cid]['languages'] as $bl) {
+                    if (!is_array($bl) || empty($bl['id'])) continue;
+                    $lid = (string) $bl['id'];
+                    if (!isset($langSeen[$lid])) {
+                        $ovLangs[] = $bl;
+                        $langSeen[$lid] = true;
+                        $addedLang = true;
+                    }
+                }
+                $oc['languages'] = $ovLangs;
+                if ($addedLang) {
+                    $newCount = count($ovLangs);
+                    if (isset($oc['highlights']) && is_array($oc['highlights'])) {
+                        $oc['highlights'] = array_map(
+                            static fn ($h) => preg_match('/^\d+\s+bahasa$/i', trim((string) $h)) ? ($newCount . ' bahasa') : $h,
+                            $oc['highlights']
+                        );
+                    }
+                }
+            }
+            $merged[] = $oc;
+        }
+
+        foreach (($base['courses'] ?? []) as $bc) {
+            if (!is_array($bc) || empty($bc['id'])) continue;
+            $cid = (string) $bc['id'];
+            if (!isset($seenIds[$cid])) {
+                $merged[] = $bc;
+                $seenIds[$cid] = true;
+            }
+        }
+
+        $override['courses'] = $merged;
+        return $override;
     }
 
     public static function sanitizeCourse(array $raw, ?array $existing = null): ?array
