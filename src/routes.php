@@ -221,7 +221,12 @@ function coy_render_shell(string $page, array $ctx): void {
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="alternate icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#7ACAB0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="COY">
 
 <?php
 // Stylesheet CDN dimuat non-blocking agar loader sudah tampil pada render pertama (media=print lalu diaktifkan saat selesai).
@@ -341,6 +346,7 @@ include $views . 'settings.php';
 <script src="<?= $asset('assets/js/course/discrete-lab.js') ?>"></script>
 <script src="<?= $asset('assets/js/course/manager.js') ?>"></script>
 <?php endif; ?>
+<script src="<?= $asset('assets/js/pwa.js') ?>" defer></script>
 </body>
 </html>
 <?php

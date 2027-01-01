@@ -133,3 +133,16 @@
   .crop-card { animation: none; }
 }
 @media (min-width: 768px) { .st-mobile-only { display: none; } }
+
+/* ---------- PWA Install (Beta) ---------- */
+.st-pwa-row { display: flex; flex-direction: column; gap: 12px; }
+.st-pwa-act { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.st-pwa-pill {
+  display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+.st-pwa-pill.is-installed { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+@media (min-width: 640px) {
+  .st-pwa-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+}

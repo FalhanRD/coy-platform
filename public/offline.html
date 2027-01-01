@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline | COY</title>
+<meta name="theme-color" content="#0f2421">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: auto; }
+  body {
+    min-height: 100dvh;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: grid;
+    grid-template-columns: 44% 56%;
+    background: #fafaf9;
+    color: #18181b;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Left Deep Pine Brand Panel */
+  .off-left {
+    background: #0f2421;
+    color: #ecfdf5;
+    padding: clamp(28px, 4.5vw, 56px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .off-left::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 55% at 20% 95%, rgba(59, 194, 165, 0.14), transparent 70%);
+    pointer-events: none;
+  }
+  .off-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .off-brand svg { width: 34px; height: 34px; display: block; flex-shrink: 0; }
+  .off-brand strong {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    display: block;
+    line-height: 1.1;
+  }
+  .off-brand span { font-size: 11.5px; color: #6ee7b7; }
+  .off-big {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(86px, 13vw, 176px);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+    color: rgba(110, 231, 183, 0.13);
+    user-select: none;
+    margin: 24px 0;
+  }
+  .off-left-foot { position: relative; z-index: 2; max-width: 34ch; }
+  .off-left-foot p { font-size: 14px; line-height: 1.65; color: #a7f3d0; margin-bottom: 14px; }
+  .off-left-foot small {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: rgba(167, 243, 208, 0.68);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .off-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fbbf24;
+    flex-shrink: 0;
+  }
+  body.is-online .off-dot { background: #34d399; }
+
+  /* Right Warm Off-White Content Panel */
+  .off-right {
+    padding: clamp(32px, 6vw, 80px) clamp(24px, 6vw, 76px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #fafaf9;
+  }
+  .off-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 18px;
+  }
+  .off-tag::before { content: ''; width: 18px; height: 2px; background: #d97706; }
+  body.is-online .off-tag { color: #065f46; }
+  body.is-online .off-tag::before { background: #059669; }
+
+  .off-right h1 {
+    font-size: clamp(32px, 4.4vw, 50px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    color: #09090b;
+    margin-bottom: 16px;
+  }
+  .off-msg {
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #52525b;
+    max-width: 50ch;
+    margin-bottom: 28px;
+  }
+
+  .off-list {
+    list-style: none;
+    border-top: 1px solid #e4e4e7;
+    margin-bottom: 28px;
+    max-width: 500px;
+  }
+  .off-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e4e4e7;
+    font-size: 13.5px;
+  }
+  .off-list strong { color: #18181b; font-weight: 600; }
+  .off-list span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    color: #71717a;
+    text-align: right;
+  }
+  .off-list .is-warn { color: #b45309; font-weight: 700; }
+  .off-list .is-ok { color: #059669; font-weight: 700; }
+
+  .off-cached {
+    max-width: 500px;
+    margin-bottom: 28px;
+  }
+  .off-cached[hidden] { display: none; }
+  .off-cached-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .off-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .off-links a {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #d4d4d8;
+    background: #ffffff;
+    color: #18181b;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .off-links a:hover { border-color: #0f2421; color: #059669; }
+
+  .off-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .off-btn {
+    padding: 13px 24px;
+    border-radius: 9px;
+    border: 1px solid #0f2421;
+    background: #0f2421;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .off-btn:hover { background: #059669; border-color: #059669; }
+  .off-btn-ghost {
+    background: transparent;
+    color: #18181b;
+    border-color: #d4d4d8;
+  }
+  .off-btn-ghost:hover { background: #f4f4f5; border-color: #a1a1aa; color: #09090b; }
+
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .off-left { padding: 24px 20px; }
+    .off-big { font-size: 62px; margin: 14px 0 8px; }
+    .off-left-foot p { font-size: 13px; margin-bottom: 8px; }
+    .off-right { padding: 28px 20px 40px; justify-content: flex-start; }
+    .off-actions { flex-direction: column; align-items: stretch; }
+    .off-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <section class="off-left">
+    <div class="off-brand">
+      <!-- Inline SVG agar tetap tajam 100% tanpa request jaringan -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+        <polygon points="6,6.5 15,2.9 29,8.5 20,12.1" fill="#3BC2A5"/>
+        <path fill="#1B8674" fill-rule="evenodd" d="M 3,7.5 L 11.5,10.9 L 11.5,21.1 L 3,24.5 Z M 5.5,12 L 9,13.4 L 9,18.6 L 5.5,20 Z"/>
+        <polygon points="6,25.5 20,19.9 29,23.5 15,29.1" fill="#0F6358"/>
+        <polygon points="18.5,13.8 24,16 18.5,18.2 13,16" fill="#C51E78"/>
+      </svg>
+      <div><strong>COY</strong><span>Clone of Yarsuy</span></div>
+    </div>
+    <div class="off-big" aria-hidden="true">OFF</div>
+    <div class="off-left-foot">
+      <p>Halaman yang pernah dibuka otomatis tersimpan di perangkat ini, jadi masih bisa dibaca saat sinyal lagi hilang.</p>
+      <small><span class="off-dot"></span><span id="off-foot-status">Mode Offline · Menunggu koneksi</span></small>
+    </div>
+  </section>
+
+  <main class="off-right" role="main">
+    <div class="off-tag" id="off-tag">Koneksi Terputus</div>
+    <h1 id="off-title">Tidak ada koneksi internet</h1>
+    <p class="off-msg" id="off-msg">Halaman ini belum tersimpan di perangkatmu. Cek Wi-Fi atau paket data, lalu coba muat ulang.</p>
+
+    <ul class="off-list" aria-label="Status koneksi">
+      <li>
+        <strong>Status Jaringan</strong>
+        <span id="off-net-state" class="is-warn">Offline</span>
+      </li>
+      <li>
+        <strong>Cache Lokal (PWA)</strong>
+        <span id="off-cache-state">Memeriksa…</span>
+      </li>
+      <li>
+        <strong>Sinkronisasi Ulang</strong>
+        <span id="off-retry-state">Otomatis saat online</span>
+      </li>
+    </ul>
+
+    <div class="off-cached" id="off-cached" hidden>
+      <div class="off-cached-label">Halaman yang tersimpan offline</div>
+      <div class="off-links" id="off-links"></div>
+    </div>
+
+    <div class="off-actions">
+      <button type="button" class="off-btn" id="off-reload">Coba Muat Ulang</button>
+      <a href="/home" class="off-btn off-btn-ghost">Ke Beranda</a>
+    </div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const PAGE_LABELS = {
+    '/home': 'Beranda',
+    '/course': 'Mode Materi',
+    '/mode-kuis': 'Mode Kuis',
+    '/settings': 'Settings',
+    '/flexing': 'Flexing',
+  };
+
+  function setOnlineUi(online) {
+    document.body.classList.toggle('is-online', online);
+    document.getElementById('off-tag').textContent = online ? 'Terhubung Kembali' : 'Koneksi Terputus';
+    document.getElementById('off-title').textContent = online ? 'Koneksi sudah kembali' : 'Tidak ada koneksi internet';
+    document.getElementById('off-msg').textContent = online
+      ? 'Perangkatmu sudah online lagi. Klik tombol di bawah buat muat ulang halaman.'
+      : 'Halaman ini belum tersimpan di perangkatmu. Cek Wi-Fi atau paket data, lalu coba muat ulang.';
+    document.getElementById('off-foot-status').textContent = online
+      ? 'Online · Siap memuat ulang'
+      : 'Mode Offline · Menunggu koneksi';
+    const netEl = document.getElementById('off-net-state');
+    netEl.textContent = online ? 'Online' : 'Offline';
+    netEl.className = online ? 'is-ok' : 'is-warn';
+  }
+
+  async function inspectCache() {
+    const cacheEl = document.getElementById('off-cache-state');
+    const wrap = document.getElementById('off-cached');
+    const links = document.getElementById('off-links');
+    if (!('caches' in window)) {
+      cacheEl.textContent = 'Tidak didukung';
+      return;
+    }
+    try {
+      const keys = await caches.keys();
+      const pages = [];
+      for (const k of keys) {
+        if (!k.startsWith('coy-pwa-')) continue;
+        const c = await caches.open(k);
+        const reqs = await c.keys();
+        for (const r of reqs) {
+          const p = new URL(r.url).pathname;
+          if (p.startsWith('/assets/') || p === '/offline.html') continue;
+          if (!pages.includes(p)) pages.push(p);
+        }
+      }
+      if (pages.length) {
+        cacheEl.textContent = pages.length + ' halaman tersimpan';
+        cacheEl.className = 'is-ok';
+        links.innerHTML = '';
+        pages.slice(0, 6).forEach(p => {
+          const a = document.createElement('a');
+          a.href = p;
+          a.textContent = PAGE_LABELS[p] || p.replace(/^\/course\//, 'Materi: ');
+          links.appendChild(a);
+        });
+        wrap.hidden = false;
+      } else {
+        cacheEl.textContent = 'Belum ada halaman';
+      }
+    } catch {
+      cacheEl.textContent = 'Siap';
+    }
+  }
+
+  document.getElementById('off-reload').addEventListener('click', () => location.reload());
+  window.addEventListener('online', () => {
+    setOnlineUi(true);
+    const retry = document.getElementById('off-retry-state');
+    retry.textContent = 'Memuat ulang…';
+    retry.className = 'is-ok';
+    setTimeout(() => location.reload(), 650);
+  });
+  window.addEventListener('offline', () => setOnlineUi(false));
+
+  setOnlineUi(navigator.onLine);
+  inspectCache();
+})();
+</script>
+</body>
+</html>
