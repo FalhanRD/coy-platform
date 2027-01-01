@@ -14,7 +14,9 @@ final class VisitorTracker
 {
     public const FILE = COY_ROOT . '/storage/visitor-stats.json';
     private const KV_KEY = 'coy:visitor_stats';
-    private const MAX_DAYS = 30;
+    private const MAX_DAYS = 90;
+    private const MAX_MONTHS = 120;
+    private const HISTORY_MONTHS_WINDOW = 36;
     private const MAX_SEEN_PER_DAY = 2000;
     private const TIMEZONE = 'Asia/Jakarta';
     private static string $lastError = '';
@@ -111,7 +113,7 @@ final class VisitorTracker
     public static function defaults(): array
     {
         return [
-            'version' => 2,
+            'version' => 3,
             'total_views' => 0,
             'total_uniques' => 0,
             'devices' => ['desktop' => 0, 'mobile' => 0, 'tablet' => 0],
@@ -119,6 +121,8 @@ final class VisitorTracker
             'hourly' => self::emptyHourly(),
             'hourly_devices' => self::emptyHourlyDevices(),
             'days' => [],
+            'months' => [],
+            'years' => [],
             'updated_at' => '',
         ];
     }
@@ -150,12 +154,106 @@ final class VisitorTracker
         return new DateTimeImmutable('now', new DateTimeZone(self::TIMEZONE));
     }
 
+    private static function emptyBucket(): array
+    {
+        return [
+            'views' => 0,
+            'uniques' => 0,
+            'devices' => ['desktop' => 0, 'mobile' => 0, 'tablet' => 0],
+            'hourly' => self::emptyHourly(),
+            'hourly_devices' => self::emptyHourlyDevices(),
+        ];
+    }
+
+    private static function normBucket(mixed $raw): array
+    {
+        $b = is_array($raw) ? $raw : [];
+        $dev = is_array($b['devices'] ?? null) ? $b['devices'] : [];
+        return [
+            'views' => (int) ($b['views'] ?? 0),
+            'uniques' => (int) ($b['uniques'] ?? 0),
+            'devices' => [
+                'desktop' => (int) ($dev['desktop'] ?? 0),
+                'mobile' => (int) ($dev['mobile'] ?? 0),
+                'tablet' => (int) ($dev['tablet'] ?? 0),
+            ],
+            'hourly' => self::normHourly($b['hourly'] ?? []),
+            'hourly_devices' => self::normHourlyDevices($b['hourly_devices'] ?? []),
+        ];
+    }
+
     private static function normalizeData(array $data): array
     {
         $devices = is_array($data['devices'] ?? null) ? $data['devices'] : [];
+        $days = is_array($data['days'] ?? null) ? $data['days'] : [];
+        $rawMonths = is_array($data['months'] ?? null) ? $data['months'] : [];
+        $rawYears = is_array($data['years'] ?? null) ? $data['years'] : [];
+
+        $months = [];
+        foreach ($rawMonths as $ym => $mb) {
+            if (preg_match('/^\d{4}-\d{2}$/', (string) $ym)) {
+                $months[(string) $ym] = self::normBucket($mb);
+            }
+        }
+
+        // Backfill bulan yang belum tercatat di $months dari riwayat $days
+        $daysByMonth = [];
+        foreach ($days as $dateKey => $db) {
+            $dk = (string) $dateKey;
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dk) || !is_array($db)) continue;
+            $ym = substr($dk, 0, 7);
+            if (isset($months[$ym])) continue;
+            if (!isset($daysByMonth[$ym])) $daysByMonth[$ym] = self::emptyBucket();
+            $nb = self::normBucket($db);
+            $daysByMonth[$ym]['views'] += $nb['views'];
+            $daysByMonth[$ym]['uniques'] += $nb['uniques'];
+            $daysByMonth[$ym]['devices']['desktop'] += $nb['devices']['desktop'];
+            $daysByMonth[$ym]['devices']['mobile'] += $nb['devices']['mobile'];
+            $daysByMonth[$ym]['devices']['tablet'] += $nb['devices']['tablet'];
+            for ($h = 0; $h < 24; $h++) {
+                $daysByMonth[$ym]['hourly'][$h] += $nb['hourly'][$h];
+                $daysByMonth[$ym]['hourly_devices']['desktop'][$h] += $nb['hourly_devices']['desktop'][$h];
+                $daysByMonth[$ym]['hourly_devices']['mobile'][$h] += $nb['hourly_devices']['mobile'][$h];
+                $daysByMonth[$ym]['hourly_devices']['tablet'][$h] += $nb['hourly_devices']['tablet'][$h];
+            }
+        }
+        foreach ($daysByMonth as $ym => $mb) {
+            $months[$ym] = $mb;
+        }
+        ksort($months);
+
+        $years = [];
+        foreach ($rawYears as $yr => $yb) {
+            if (preg_match('/^\d{4}$/', (string) $yr)) {
+                $years[(string) $yr] = self::normBucket($yb);
+            }
+        }
+
+        // Backfill tahun yang belum tercatat di $years dari $months
+        $monthsByYear = [];
+        foreach ($months as $ym => $mb) {
+            $yr = substr((string) $ym, 0, 4);
+            if (isset($years[$yr])) continue;
+            if (!isset($monthsByYear[$yr])) $monthsByYear[$yr] = self::emptyBucket();
+            $monthsByYear[$yr]['views'] += $mb['views'];
+            $monthsByYear[$yr]['uniques'] += $mb['uniques'];
+            $monthsByYear[$yr]['devices']['desktop'] += $mb['devices']['desktop'];
+            $monthsByYear[$yr]['devices']['mobile'] += $mb['devices']['mobile'];
+            $monthsByYear[$yr]['devices']['tablet'] += $mb['devices']['tablet'];
+            for ($h = 0; $h < 24; $h++) {
+                $monthsByYear[$yr]['hourly'][$h] += $mb['hourly'][$h];
+                $monthsByYear[$yr]['hourly_devices']['desktop'][$h] += $mb['hourly_devices']['desktop'][$h];
+                $monthsByYear[$yr]['hourly_devices']['mobile'][$h] += $mb['hourly_devices']['mobile'][$h];
+                $monthsByYear[$yr]['hourly_devices']['tablet'][$h] += $mb['hourly_devices']['tablet'][$h];
+            }
+        }
+        foreach ($monthsByYear as $yr => $yb) {
+            $years[$yr] = $yb;
+        }
+        ksort($years);
 
         return [
-            'version' => 2,
+            'version' => 3,
             'total_views' => (int) ($data['total_views'] ?? 0),
             'total_uniques' => (int) ($data['total_uniques'] ?? 0),
             'devices' => [
@@ -166,7 +264,9 @@ final class VisitorTracker
             'pages' => is_array($data['pages'] ?? null) ? array_map('intval', $data['pages']) : [],
             'hourly' => self::normHourly($data['hourly'] ?? []),
             'hourly_devices' => self::normHourlyDevices($data['hourly_devices'] ?? []),
-            'days' => is_array($data['days'] ?? null) ? $data['days'] : [],
+            'days' => $days,
+            'months' => $months,
+            'years' => $years,
             'updated_at' => (string) ($data['updated_at'] ?? ''),
         ];
     }
@@ -214,6 +314,8 @@ final class VisitorTracker
             $data = self::load();
             $now = self::nowWib();
             $date = $now->format('Y-m-d');
+            $ym = $now->format('Y-m');
+            $yr = $now->format('Y');
             $hour = (int) $now->format('G');
             $device = self::detectDevice($ua);
             $safePage = preg_replace('/[^a-z0-9\-]/', '', strtolower($page)) ?: 'home';
@@ -237,8 +339,12 @@ final class VisitorTracker
                     'seen' => [],
                 ];
             }
+            $data['months'][$ym] = self::normBucket($data['months'][$ym] ?? null);
+            $data['years'][$yr] = self::normBucket($data['years'][$yr] ?? null);
 
             $day = &$data['days'][$date];
+            $month = &$data['months'][$ym];
+            $year = &$data['years'][$yr];
             $day['hourly'] = self::normHourly($day['hourly'] ?? []);
             $day['hourly_devices'] = self::normHourlyDevices($day['hourly_devices'] ?? []);
             if (!is_array($day['devices'] ?? null)) $day['devices'] = ['desktop' => 0, 'mobile' => 0, 'tablet' => 0];
@@ -250,6 +356,10 @@ final class VisitorTracker
 
             $day['views'] = (int) ($day['views'] ?? 0) + 1;
             $day['hourly'][$hour] = (int) ($day['hourly'][$hour] ?? 0) + 1;
+            $month['views']++;
+            $month['hourly'][$hour]++;
+            $year['views']++;
+            $year['hourly'][$hour]++;
 
             // Hitung perangkat (Desktop/Mobile/Tablet) & kurva per perangkat per DEVICE unik per hari,
             // bukan per refresh / tiap kali buka halaman.
@@ -260,17 +370,28 @@ final class VisitorTracker
                 $data['hourly_devices'][$device][$hour] = ($data['hourly_devices'][$device][$hour] ?? 0) + 1;
                 $day['devices'][$device] = (int) ($day['devices'][$device] ?? 0) + 1;
                 $day['hourly_devices'][$device][$hour] = ($day['hourly_devices'][$device][$hour] ?? 0) + 1;
+                $month['uniques']++;
+                $month['devices'][$device]++;
+                $month['hourly_devices'][$device][$hour]++;
+                $year['uniques']++;
+                $year['devices'][$device]++;
+                $year['hourly_devices'][$device][$hour]++;
                 if (count($day['seen']) < self::MAX_SEEN_PER_DAY) {
                     $day['seen'][] = $visitorHash;
                 }
             }
-            unset($day);
+            unset($day, $month, $year);
 
-            // Pangkas riwayat harian agar file tetap ringan (simpan MAX_DAYS terakhir)
+            // Pangkas riwayat harian & bulanan agar file tetap ringan (tahunan disimpan penuh)
             ksort($data['days']);
             if (count($data['days']) > self::MAX_DAYS) {
                 $data['days'] = array_slice($data['days'], -self::MAX_DAYS, null, true);
             }
+            ksort($data['months']);
+            if (count($data['months']) > self::MAX_MONTHS) {
+                $data['months'] = array_slice($data['months'], -self::MAX_MONTHS, null, true);
+            }
+            ksort($data['years']);
             // Bersihkan daftar hash seen pada hari-hari lama
             foreach ($data['days'] as $dKey => &$dVal) {
                 if ($dKey !== $date) {
@@ -358,23 +479,128 @@ final class VisitorTracker
         $uniques7d = 0;
         $devices7d = ['desktop' => 0, 'mobile' => 0, 'tablet' => 0];
 
-        for ($i = 0; $i < 7; $i++) {
+        $dailyWeek = [];
+        for ($i = 6; $i >= 0; $i--) {
             $k = $now->modify("-{$i} days")->format('Y-m-d');
-            if (!isset($days[$k]) || !is_array($days[$k])) continue;
-            $d = $days[$k];
-            $views7d += (int) ($d['views'] ?? 0);
-            $uniques7d += (int) ($d['uniques'] ?? 0);
-            foreach (['desktop', 'mobile', 'tablet'] as $dev) {
-                $devices7d[$dev] += (int) ($d['devices'][$dev] ?? 0);
-            }
+            $d = is_array($days[$k] ?? null) ? $days[$k] : [];
             $dh = self::normHourly($d['hourly'] ?? []);
             $dhd = self::normHourlyDevices($d['hourly_devices'] ?? []);
+            $dViews = (int) ($d['views'] ?? 0);
+            $dUniques = (int) ($d['uniques'] ?? 0);
+            $dDesk = (int) ($d['devices']['desktop'] ?? 0);
+            $dMob = (int) ($d['devices']['mobile'] ?? 0);
+            $dTab = (int) ($d['devices']['tablet'] ?? 0);
+
+            $views7d += $dViews;
+            $uniques7d += $dUniques;
+            $devices7d['desktop'] += $dDesk;
+            $devices7d['mobile'] += $dMob;
+            $devices7d['tablet'] += $dTab;
             for ($h = 0; $h < 24; $h++) {
                 $hourly7d[$h] += $dh[$h];
                 $hourlyDev7d['desktop'][$h] += $dhd['desktop'][$h];
                 $hourlyDev7d['mobile'][$h] += $dhd['mobile'][$h];
                 $hourlyDev7d['tablet'][$h] += $dhd['tablet'][$h];
             }
+            $dailyWeek[] = [
+                'date' => $k,
+                'views' => $dViews,
+                'uniques' => $dUniques,
+                'desktop' => $dDesk,
+                'mobile' => $dMob,
+                'tablet' => $dTab,
+                'peak_hour' => self::peakHour($dh),
+            ];
+        }
+
+        // Bangun riwayat harian berurutan (maks MAX_DAYS terakhir, minimal 7 hari)
+        $dailyHistory = [];
+        $allKeys = array_keys($days);
+        sort($allKeys);
+        $firstDate = !empty($allKeys) ? DateTimeImmutable::createFromFormat('Y-m-d', (string) $allKeys[0], new DateTimeZone(self::TIMEZONE)) : false;
+        $spanDays = 7;
+        if ($firstDate instanceof DateTimeImmutable) {
+            $diffDays = (int) $firstDate->diff($now)->days + 1;
+            $spanDays = max(7, min(self::MAX_DAYS, $diffDays));
+        }
+        for ($i = $spanDays - 1; $i >= 0; $i--) {
+            $k = $now->modify("-{$i} days")->format('Y-m-d');
+            $d = is_array($days[$k] ?? null) ? $days[$k] : [];
+            $dh = self::normHourly($d['hourly'] ?? []);
+            $dailyHistory[] = [
+                'date' => $k,
+                'views' => (int) ($d['views'] ?? 0),
+                'uniques' => (int) ($d['uniques'] ?? 0),
+                'desktop' => (int) ($d['devices']['desktop'] ?? 0),
+                'mobile' => (int) ($d['devices']['mobile'] ?? 0),
+                'tablet' => (int) ($d['devices']['tablet'] ?? 0),
+                'peak_hour' => self::peakHour($dh),
+            ];
+        }
+
+        // Cari hari tersibuk per bulan dari riwayat $days yang tersedia
+        $peakDayByMonth = [];
+        foreach ($days as $dk => $dv) {
+            $dStr = (string) $dk;
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dStr) || !is_array($dv)) continue;
+            $ym = substr($dStr, 0, 7);
+            $v = (int) ($dv['views'] ?? 0);
+            if ($v > 0 && (!isset($peakDayByMonth[$ym]) || $v > $peakDayByMonth[$ym]['views'])) {
+                $peakDayByMonth[$ym] = ['date' => $dStr, 'views' => $v];
+            }
+        }
+
+        // Bangun riwayat bulanan (36 bulan terakhir berurutan untuk mendukung custom 1–36 bulan)
+        $monthsMap = $data['months'];
+        $firstOfThisMonth = new DateTimeImmutable($now->format('Y-m-01') . ' 12:00:00', new DateTimeZone(self::TIMEZONE));
+        $monthlyHistory = [];
+        for ($i = self::HISTORY_MONTHS_WINDOW - 1; $i >= 0; $i--) {
+            $ym = $firstOfThisMonth->modify("-{$i} months")->format('Y-m');
+            $mb = self::normBucket($monthsMap[$ym] ?? null);
+            $monthlyHistory[] = [
+                'ym' => $ym,
+                'views' => $mb['views'],
+                'uniques' => $mb['uniques'],
+                'desktop' => $mb['devices']['desktop'],
+                'mobile' => $mb['devices']['mobile'],
+                'tablet' => $mb['devices']['tablet'],
+                'peak_hour' => self::peakHour($mb['hourly']),
+                'peak_day' => $peakDayByMonth[$ym] ?? null,
+                'hourly' => $mb['hourly'],
+                'hourly_devices' => $mb['hourly_devices'],
+            ];
+        }
+
+        // Cari bulan tersibuk per tahun dari $monthsMap
+        $peakMonthByYear = [];
+        foreach ($monthsMap as $ym => $mb) {
+            $yr = substr((string) $ym, 0, 4);
+            $v = (int) ($mb['views'] ?? 0);
+            if ($v > 0 && (!isset($peakMonthByYear[$yr]) || $v > $peakMonthByYear[$yr]['views'])) {
+                $peakMonthByYear[$yr] = ['ym' => (string) $ym, 'views' => $v];
+            }
+        }
+
+        // Bangun riwayat tahunan (minimal 4 tahun berakhir di tahun ini agar kurva tahunan selalu proporsional)
+        $yearsMap = $data['years'];
+        $curYear = (int) $now->format('Y');
+        $yearKeys = array_map('intval', array_keys($yearsMap));
+        $minRecordedYear = !empty($yearKeys) ? min($yearKeys) : $curYear;
+        $startYear = min($curYear - 3, $minRecordedYear);
+        $yearlyHistory = [];
+        for ($y = $startYear; $y <= $curYear; $y++) {
+            $yk = (string) $y;
+            $yb = self::normBucket($yearsMap[$yk] ?? null);
+            $yearlyHistory[] = [
+                'year' => $yk,
+                'views' => $yb['views'],
+                'uniques' => $yb['uniques'],
+                'desktop' => $yb['devices']['desktop'],
+                'mobile' => $yb['devices']['mobile'],
+                'tablet' => $yb['devices']['tablet'],
+                'peak_hour' => self::peakHour($yb['hourly']),
+                'peak_month' => $peakMonthByYear[$yk] ?? null,
+            ];
         }
 
         $pages = $data['pages'];
@@ -415,6 +641,17 @@ final class VisitorTracker
                 'today' => self::peakHour($hourlyToday),
                 'week' => self::peakHour($hourly7d),
                 'all' => self::peakHour($data['hourly']),
+            ],
+            'daily' => [
+                'week' => $dailyWeek,
+                'history' => $dailyHistory,
+                'all' => $dailyHistory,
+            ],
+            'monthly' => [
+                'history' => $monthlyHistory,
+            ],
+            'yearly' => [
+                'history' => $yearlyHistory,
             ],
             'top_pages' => $topPages,
             'storage' => self::storageStatus(),
