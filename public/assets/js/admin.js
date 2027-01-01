@@ -26,7 +26,15 @@
     settings:    { name: 'Settings', route: '/settings', icon: 'settings' },
   };
 
-  const RANGE_LABEL = { today: 'Hari Ini', week: '7 Hari', all: 'Semua' };
+  const RANGE_LABEL = { today: 'Hari Ini', week: '7 Hari', months: '6 Bulan', all: 'Semua' };
+  const MONTHS_KEY = 'coy_admin_custom_months';
+  const loadSavedMonths = () => {
+    try {
+      const v = parseInt(localStorage.getItem(MONTHS_KEY) || '6', 10);
+      if (Number.isFinite(v) && v >= 1 && v <= 36) return v;
+    } catch {}
+    return 6;
+  };
 
   let state = {
     config: null,
@@ -34,6 +42,8 @@
     envMaintenance: false,
     visitorStats: null,
     analyticsRange: 'today',
+    customMonths: loadSavedMonths(),
+    chartGranularity: 'hourly',
     activeTab: 'overview',
     wasmerData: null,
     wasmerTab: 'requests',
@@ -183,12 +193,105 @@
     return `${n.toFixed(n >= 10 ? 1 : 3)} GB·h`;
   }
 
-  function renderWasmerSeriesChart(series, activeTab = 'requests', containerWidth = 1000) {
+  function attachInteractiveChart(container, cfg) {
+    if (!container || !cfg || !cfg.count || cfg.count < 2) return;
+    const svg = container.querySelector('svg');
+    const tip = container.querySelector('.adm-float-tip');
+    const layer = container.querySelector('.adm-hover-layer');
+    const line = container.querySelector('.adm-crosshair');
+    const dots = Array.from(container.querySelectorAll('.adm-hover-dot'));
+    if (!svg || !tip || !layer || !line) return;
+
+    let activeIdx = -1;
+    let pinnedTouch = false;
+
+    const showIndex = idx => {
+      const i = Math.max(0, Math.min(cfg.count - 1, idx));
+      if (i === activeIdx && tip.classList.contains('is-on')) return;
+      activeIdx = i;
+
+      const xSvg = cfg.padL + (i / (cfg.count - 1)) * cfg.chartW;
+      line.setAttribute('x1', xSvg.toFixed(1));
+      line.setAttribute('x2', xSvg.toFixed(1));
+
+      dots.forEach((dot, dIdx) => {
+        const pt = cfg.dotPoints[dIdx] && cfg.dotPoints[dIdx][i];
+        if (pt) {
+          dot.setAttribute('cx', pt.x.toFixed(1));
+          dot.setAttribute('cy', pt.y.toFixed(1));
+          dot.style.opacity = '1';
+        } else {
+          dot.style.opacity = '0';
+        }
+      });
+
+      const info = cfg.getTooltip(i);
+      tip.innerHTML = `<div class="adm-float-tip-head"><strong>${esc(info.title)}</strong>${info.sub ? `<small>${esc(info.sub)}</small>` : ''}</div>
+        <div class="adm-float-tip-rows">${info.rows.map(r => `<div class="adm-float-tip-row">
+          <span class="adm-float-tip-lbl"><i class="adm-dot" style="background:${r.color}"></i>${esc(r.label)}</span>
+          <span class="adm-float-tip-val">${esc(r.value)}</span>
+        </div>`).join('')}</div>`;
+      tip.hidden = false;
+
+      const boxW = container.clientWidth || cfg.W;
+      const boxH = container.clientHeight || cfg.H;
+      const tipW = tip.offsetWidth || 195;
+      const tipH = tip.offsetHeight || 120;
+      const pxX = (xSvg / cfg.W) * boxW;
+      const placeLeft = pxX + tipW + 22 > boxW;
+      const tx = Math.max(6, Math.min(boxW - tipW - 6, placeLeft ? (pxX - tipW - 14) : (pxX + 14)));
+
+      const ys = cfg.dotPoints.map(arr => (arr && arr[i] ? arr[i].y : cfg.padT + cfg.chartH * 0.4));
+      const minY = Math.min(...ys);
+      const pxY = (minY / cfg.H) * boxH;
+      const ty = Math.max(4, Math.min(boxH - tipH - 6, pxY - 12));
+
+      tip.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+      layer.classList.add('is-on');
+      tip.classList.add('is-on');
+    };
+
+    const hide = () => {
+      activeIdx = -1;
+      pinnedTouch = false;
+      layer.classList.remove('is-on');
+      tip.classList.remove('is-on');
+    };
+
+    const idxFromClientX = clientX => {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return 0;
+      const svgX = ((clientX - rect.left) / rect.width) * cfg.W;
+      const ratio = (svgX - cfg.padL) / cfg.chartW;
+      return Math.round(Math.max(0, Math.min(1, ratio)) * (cfg.count - 1));
+    };
+
+    svg.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' && !pinnedTouch) return;
+      showIndex(idxFromClientX(e.clientX));
+    });
+    svg.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') pinnedTouch = true;
+      showIndex(idxFromClientX(e.clientX));
+    });
+    svg.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'touch') hide();
+    });
+    if (container._admOutsideTap) {
+      document.removeEventListener('pointerdown', container._admOutsideTap);
+    }
+    container._admOutsideTap = e => {
+      if (pinnedTouch && !container.contains(e.target)) hide();
+    };
+    document.addEventListener('pointerdown', container._admOutsideTap);
+  }
+
+  function renderWasmerSeriesChart(series, activeTab = 'requests', containerWidth = 1000, skipAnim = false) {
     if (!Array.isArray(series) || series.length < 2) {
-      return '';
+      return { html: '', config: null };
     }
     const W = Math.max(480, Math.round(containerWidth || 1000));
-    const H = 225;
+    const H = 235;
     const padL = 56;
     const padR = 20;
     const padT = 18;
@@ -251,16 +354,29 @@
       return `<rect class="adm-anim-bar" x="${(x - bw / 2).toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${barSeries.color}"/>`;
     }).join('') : '';
 
-    const curveMarkup = curves.map(c => {
+    const dotPoints = [];
+    const curveMarkup = curves.map((c, cIdx) => {
       const pts = c.values.map((v, i) => ({
         x: padL + (i / (series.length - 1)) * chartW,
         y: padT + chartH - (v / maxV) * chartH,
       }));
+      dotPoints.push(pts);
       const lineD = buildSmoothPath(pts);
       const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z`;
-      return `<path class="adm-anim-area" d="${areaD}" fill="url(#${c.grad})"/>
-              <path class="adm-anim-line" pathLength="1" d="${lineD}" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-linecap="round"/>`;
+      const delay = cIdx * 220;
+      return `<path class="adm-anim-area" style="--adm-delay:${delay}ms" d="${areaD}" fill="url(#${c.grad})"/>
+              <path class="adm-anim-line" style="--adm-delay:${delay}ms" pathLength="1" d="${lineD}" fill="none" stroke="${c.color}" stroke-width="2.2" stroke-linecap="round"/>`;
     }).join('');
+
+    const hoverDots = curves.map(c =>
+      `<circle class="adm-hover-dot" cx="${padL}" cy="${baseY}" r="4.8" fill="${c.color}" stroke="#14111a" stroke-width="2.2"/>`
+    ).join('');
+
+    const isHourly = (() => {
+      if (series.length < 2 || !series[0].at || !series[1].at) return false;
+      const diff = Math.abs(new Date(series[1].at).getTime() - new Date(series[0].at).getTime());
+      return diff > 0 && diff < 20 * 3600 * 1000;
+    })();
 
     const labelStep = Math.max(1, Math.floor(series.length / 8));
     const xLabels = series.map((p, i) => {
@@ -268,7 +384,9 @@
       const x = (padL + (i / (series.length - 1)) * chartW).toFixed(1);
       const d = p.at ? new Date(p.at) : null;
       const lbl = d && !Number.isNaN(d.getTime())
-        ? d.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' })
+        ? (isHourly
+            ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            : d.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }))
         : '';
       return `<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#8e8599" font-size="10">${esc(lbl)}</text>`;
     }).join('');
@@ -276,13 +394,14 @@
     const legendHtml = curves.map(c => `<span><i class="adm-dot" style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')
       + (barSeries ? `<span><i class="adm-dot" style="background:#34d399"></i>${esc(barSeries.name)}</span>` : '');
 
-    return `<div class="adm-wm-chart-wrap">
+    const html = `<div class="adm-wm-chart-wrap${skipAnim ? ' adm-no-anim' : ''}">
       <div class="adm-wm-chart-head">
         <strong>${esc(title)}</strong>
         <div class="adm-wm-legend">${legendHtml}</div>
       </div>
-      <div class="adm-wm-chart">
-        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">
+      <div class="adm-wm-chart" id="adm-wm-chart-host">
+        <div class="adm-float-tip" hidden></div>
+        <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}" style="cursor:crosshair">
           <defs>
             ${curves.map(c => `<linearGradient id="${c.grad}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${c.color}" stop-opacity="0.24"/>
@@ -292,10 +411,73 @@
           ${gridLines}
           ${barMarkup}
           ${curveMarkup}
+          <g class="adm-hover-layer">
+            <line class="adm-crosshair" x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}"/>
+            ${hoverDots}
+          </g>
           ${xLabels}
         </svg>
       </div>
     </div>`;
+
+    const fmtInt = n => Number(n || 0).toLocaleString('id-ID');
+    const config = {
+      W, H, padL, padT, chartW, chartH, count: series.length, dotPoints,
+      getTooltip: i => {
+        const p = series[i] || {};
+        const d = p.at ? new Date(p.at) : null;
+        const okDate = d && !Number.isNaN(d.getTime());
+        const shortT = okDate
+          ? (isHourly
+              ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+              : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }))
+          : `Titik ${i + 1}`;
+        const fullT = okDate
+          ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+          : '';
+        if (activeTab === 'requests') {
+          return {
+            title: shortT, sub: fullT,
+            rows: [
+              { color: '#3b82f6', label: 'Total', value: fmtInt(p.requests) },
+              { color: '#a78bfa', label: 'Cached requests', value: fmtInt(p.cached) },
+              { color: '#34d399', label: '2xx', value: fmtInt(p.http_2xx) },
+              { color: '#38bdf8', label: '3xx', value: fmtInt(p.http_3xx) },
+              { color: '#fbbf24', label: '4xx', value: fmtInt(p.http_4xx) },
+              { color: '#f87171', label: '5xx', value: fmtInt(p.http_5xx) },
+            ],
+          };
+        }
+        if (activeTab === 'network') {
+          return {
+            title: shortT, sub: fullT,
+            rows: [
+              { color: '#fb7185', label: 'Egress', value: fmtBytes(p.egress_bytes) },
+              { color: '#a78bfa', label: 'Ingress', value: fmtBytes(p.ingress_bytes) },
+              { color: '#fbbf24', label: 'Served', value: fmtBytes(p.data_served_bytes) },
+            ],
+          };
+        }
+        if (activeTab === 'cpu') {
+          return {
+            title: shortT, sub: fullT,
+            rows: [
+              { color: '#38bdf8', label: 'CPU Time', value: fmtCpu(p.cpu_ms) },
+              { color: '#c9a7c7', label: 'Wall Time', value: fmtCpu(p.wall_cpu_ms) },
+              { color: '#34d399', label: 'Workloads', value: fmtInt(p.workloads) },
+            ],
+          };
+        }
+        return {
+          title: shortT, sub: fullT,
+          rows: [
+            { color: '#c9a7c7', label: 'Memory', value: fmtMemGbh(p.memory_gbh) },
+            { color: '#38bdf8', label: 'Unique users', value: fmtInt(p.unique_users) },
+          ],
+        };
+      },
+    };
+    return { html, config };
   }
 
   function renderAnnouncementPreview() {
@@ -418,17 +600,18 @@
               <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#8e8599" font-size="10.5">${val}</text>`;
     }).join('');
 
-    const seriesMarkup = series.map(s => {
+    const seriesMarkup = series.map((s, sIdx) => {
       const lineD = buildSmoothPath(s.pts);
       const areaD = `${lineD} L ${s.pts[23].x.toFixed(1)} ${baseY} L ${s.pts[0].x.toFixed(1)} ${baseY} Z`;
-      const dots = s.pts.filter(p => p.v > 0).map(p =>
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${s.color}" stroke="#14111a" stroke-width="1.5"/>`
-      ).join('');
+      const delay = sIdx * 220;
       return `
-        <path class="adm-anim-area" d="${areaD}" fill="url(#${s.grad})"/>
-        <path class="adm-anim-line" pathLength="1" d="${lineD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round"/>
-        ${dots}`;
+        <path class="adm-anim-area" style="--adm-delay:${delay}ms" d="${areaD}" fill="url(#${s.grad})"/>
+        <path class="adm-anim-line" style="--adm-delay:${delay}ms" pathLength="1" d="${lineD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round"/>`;
     }).join('');
+
+    const hoverDots = series.map(s =>
+      `<circle class="adm-hover-dot" cx="${padL}" cy="${baseY}" r="4.8" fill="${s.color}" stroke="#14111a" stroke-width="2.2"/>`
+    ).join('');
 
     const xLabels = [0, 3, 6, 9, 12, 15, 18, 21, 23].map(h => {
       const x = (padL + (h / 23) * chartW).toFixed(1);
@@ -439,18 +622,12 @@
     let peakMarkup = '';
     if (peak.hour >= 0 && peak.count > 0) {
       const px = padL + (peak.hour / 23) * chartW;
-      peakMarkup = `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${baseY}" stroke="rgba(233,213,232,0.3)" stroke-dasharray="3 3"/>`;
+      peakMarkup = `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${baseY}" stroke="rgba(233,213,232,0.22)" stroke-dasharray="3 3"/>`;
     }
 
-    const stepW = chartW / 23;
-    const hitSlices = hourly.map((_, h) => {
-      const cx = padL + h * stepW;
-      return `<rect data-hour="${h}" x="${(cx - stepW / 2).toFixed(1)}" y="${padT}" width="${stepW.toFixed(1)}" height="${chartH}" fill="transparent" style="cursor:crosshair"/>`;
-    }).join('');
-
     host.innerHTML = `
-      <div id="adm-chart-tip" class="adm-chart-tip" hidden></div>
-      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="3 kurva kunjungan per jam berdasarkan perangkat">
+      <div class="adm-float-tip" hidden></div>
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="3 kurva kunjungan per jam berdasarkan perangkat" style="cursor:crosshair">
         <defs>
           <linearGradient id="admGradDesk" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
@@ -468,37 +645,328 @@
         ${gridLines}
         ${peakMarkup}
         ${seriesMarkup}
+        <g class="adm-hover-layer">
+          <line class="adm-crosshair" x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}"/>
+          ${hoverDots}
+        </g>
         ${xLabels}
-        ${hitSlices}
       </svg>`;
 
-    const tip = $('adm-chart-tip');
-    host.querySelectorAll('[data-hour]').forEach(rect => {
-      rect.addEventListener('mouseenter', () => {
-        const h = Number(rect.dataset.hour);
+    const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    attachInteractiveChart(host, {
+      W, H, padL, padT, chartW, chartH, count: 24,
+      dotPoints: series.map(s => s.pts),
+      getTooltip: h => {
         const hh = String(h).padStart(2, '0');
-        tip.innerHTML = `<b>${hh}:00</b>
-          <span><i class="adm-dot adm-c-desk"></i>${dArr[h]}</span>
-          <span><i class="adm-dot adm-c-mob"></i>${mArr[h]}</span>
-          <span><i class="adm-dot adm-c-tab"></i>${tArr[h]}</span>`;
-        tip.hidden = false;
-      });
+        const tot = Number(dArr[h] || 0) + Number(mArr[h] || 0) + Number(tArr[h] || 0);
+        return {
+          title: `${hh}:00 – ${hh}:59 WIB`,
+          sub: todayStr,
+          rows: [
+            { color: '#e9d5e8', label: 'Total', value: tot.toLocaleString('id-ID') },
+            { color: '#38bdf8', label: 'Desktop', value: Number(dArr[h] || 0).toLocaleString('id-ID') },
+            { color: '#34d399', label: 'Mobile', value: Number(mArr[h] || 0).toLocaleString('id-ID') },
+            { color: '#fbbf24', label: 'Tablet', value: Number(tArr[h] || 0).toLocaleString('id-ID') },
+          ],
+        };
+      },
     });
-    host.addEventListener('mouseleave', () => { if (tip) tip.hidden = true; });
+  }
+
+  function fmtMonthYm(ym, style = 'short') {
+    const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+    if (!m) return String(ym || '');
+    const dt = new Date(Number(m[1]), Number(m[2]) - 1, 15, 12, 0, 0);
+    if (Number.isNaN(dt.getTime())) return String(ym || '');
+    if (style === 'long') return dt.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    if (style === 'compact') {
+      const mon = dt.toLocaleDateString('id-ID', { month: 'short' });
+      return `${mon} '${String(m[1]).slice(-2)}`;
+    }
+    return dt.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+  }
+
+  function renderBucketAreaChart(bucketList, mode = 'daily') {
+    const host = $('adm-area-chart');
+    if (!host || !Array.isArray(bucketList) || bucketList.length < 2) return;
+    const W = Math.max(480, Math.round(host.clientWidth || 1000));
+    const H = Math.max(185, Math.round(host.clientHeight || 240));
+    const padL = 34;
+    const padR = 22;
+    const padT = 26;
+    const padB = 28;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+    const baseY = padT + chartH;
+    const n = bucketList.length;
+
+    const dArr = bucketList.map(d => Number(d.desktop || 0));
+    const mArr = bucketList.map(d => Number(d.mobile || 0));
+    const tArr = bucketList.map(d => Number(d.tablet || 0));
+    const maxVal = Math.max(4, ...dArr, ...mArr, ...tArr);
+
+    const toPts = arr => arr.map((v, i) => ({
+      x: padL + (i / (n - 1)) * chartW,
+      y: padT + chartH - (v / maxVal) * chartH,
+      v,
+    }));
+
+    const series = [
+      { key: 'desktop', color: '#38bdf8', grad: 'admGradDesk', pts: toPts(dArr) },
+      { key: 'mobile',  color: '#34d399', grad: 'admGradMob',  pts: toPts(mArr) },
+      { key: 'tablet',  color: '#fbbf24', grad: 'admGradTab',  pts: toPts(tArr) },
+    ];
+
+    const gridSteps = [0, 0.5, 1];
+    const gridLines = gridSteps.map(s => {
+      const y = (padT + chartH * (1 - s)).toFixed(1);
+      const val = Math.round(maxVal * s);
+      return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+              <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#8e8599" font-size="10.5">${val}</text>`;
+    }).join('');
+
+    const seriesMarkup = series.map((s, sIdx) => {
+      const lineD = buildSmoothPath(s.pts);
+      const areaD = `${lineD} L ${s.pts[n - 1].x.toFixed(1)} ${baseY} L ${s.pts[0].x.toFixed(1)} ${baseY} Z`;
+      const delay = sIdx * 220;
+      return `
+        <path class="adm-anim-area" style="--adm-delay:${delay}ms" d="${areaD}" fill="url(#${s.grad})"/>
+        <path class="adm-anim-line" style="--adm-delay:${delay}ms" pathLength="1" d="${lineD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round"/>`;
+    }).join('');
+
+    const hoverDots = series.map(s =>
+      `<circle class="adm-hover-dot" cx="${padL}" cy="${baseY}" r="4.8" fill="${s.color}" stroke="#14111a" stroke-width="2.2"/>`
+    ).join('');
+
+    let peakIdx = -1;
+    let peakViews = 0;
+    bucketList.forEach((d, idx) => {
+      const v = Number(d.views || 0) || (Number(d.desktop || 0) + Number(d.mobile || 0) + Number(d.tablet || 0));
+      if (v > peakViews) { peakViews = v; peakIdx = idx; }
+    });
+
+    const maxTicks = mode === 'yearly' ? 10 : (mode === 'monthly' ? 9 : 8);
+    const labelStep = n <= maxTicks ? 1 : Math.max(1, Math.ceil(n / maxTicks));
+    const xLabels = bucketList.map((d, i) => {
+      if (i % labelStep !== 0 && i !== n - 1) return '';
+      const x = (padL + (i / (n - 1)) * chartW).toFixed(1);
+      let lbl = '';
+      if (mode === 'yearly') {
+        lbl = String(d.year || '');
+      } else if (mode === 'monthly') {
+        lbl = fmtMonthYm(d.ym, n <= 7 ? 'short' : 'compact');
+      } else {
+        const dt = new Date((d.date || '') + 'T12:00:00+07:00');
+        const ok = !Number.isNaN(dt.getTime());
+        lbl = ok
+          ? (n <= 7
+              ? dt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })
+              : dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }))
+          : String(d.date || '');
+      }
+      const isPk = i === peakIdx && peakViews > 0;
+      return `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="${isPk ? '#e9d5e8' : '#8e8599'}" font-size="10.2" font-weight="${isPk ? '700' : '500'}">${esc(lbl)}</text>`;
+    }).join('');
+
+    let peakMarkup = '';
+    if (peakIdx >= 0 && peakViews > 0) {
+      const px = padL + (peakIdx / (n - 1)) * chartW;
+      peakMarkup = `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${baseY}" stroke="rgba(233,213,232,0.22)" stroke-dasharray="3 3"/>`;
+    }
+
+    const ariaMap = {
+      daily: 'Kurva kunjungan harian berdasarkan perangkat',
+      monthly: 'Kurva kunjungan bulanan berdasarkan perangkat',
+      yearly: 'Kurva kunjungan tahunan berdasarkan perangkat',
+    };
+
+    host.innerHTML = `
+      <div class="adm-float-tip" hidden></div>
+      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${ariaMap[mode] || ariaMap.daily}" style="cursor:crosshair">
+        <defs>
+          <linearGradient id="admGradDesk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="admGradMob" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="admGradTab" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.26"/>
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${peakMarkup}
+        ${seriesMarkup}
+        <g class="adm-hover-layer">
+          <line class="adm-crosshair" x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseY}"/>
+          ${hoverDots}
+        </g>
+        ${xLabels}
+      </svg>`;
+
+    attachInteractiveChart(host, {
+      W, H, padL, padT, chartW, chartH, count: n,
+      dotPoints: series.map(s => s.pts),
+      getTooltip: i => {
+        const d = bucketList[i] || {};
+        let shortTitle = '';
+        let fullSub = '';
+        if (mode === 'yearly') {
+          shortTitle = `Tahun ${d.year || ''}`;
+          fullSub = `Rekap Januari – Desember ${d.year || ''}`;
+        } else if (mode === 'monthly') {
+          shortTitle = fmtMonthYm(d.ym, 'short');
+          fullSub = fmtMonthYm(d.ym, 'long');
+        } else {
+          const dt = new Date((d.date || '') + 'T12:00:00+07:00');
+          const ok = !Number.isNaN(dt.getTime());
+          shortTitle = ok ? dt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }) : (d.date || '');
+          fullSub = ok ? dt.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        }
+
+        const rows = [
+          { color: '#e9d5e8', label: 'Total Kunjungan', value: Number(d.views || 0).toLocaleString('id-ID') },
+        ];
+        if (mode !== 'daily' && d.uniques !== undefined) {
+          rows.push({ color: '#f0abfc', label: 'Pengunjung Unik', value: Number(d.uniques || 0).toLocaleString('id-ID') });
+        }
+        rows.push(
+          { color: '#38bdf8', label: 'Desktop', value: Number(d.desktop || 0).toLocaleString('id-ID') },
+          { color: '#34d399', label: 'Mobile', value: Number(d.mobile || 0).toLocaleString('id-ID') },
+          { color: '#fbbf24', label: 'Tablet', value: Number(d.tablet || 0).toLocaleString('id-ID') }
+        );
+
+        if (mode === 'yearly' && d.peak_month && Number(d.peak_month.views || 0) > 0) {
+          rows.push({ color: '#f472b6', label: 'Bulan tersibuk', value: `${fmtMonthYm(d.peak_month.ym, 'short')} (${Number(d.peak_month.views).toLocaleString('id-ID')}x)` });
+        } else if (mode === 'monthly' && d.peak_day && Number(d.peak_day.views || 0) > 0) {
+          const pdt = new Date(d.peak_day.date + 'T12:00:00+07:00');
+          const plbl = !Number.isNaN(pdt.getTime()) ? pdt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : d.peak_day.date;
+          rows.push({ color: '#f472b6', label: 'Hari tersibuk', value: `${plbl} (${Number(d.peak_day.views).toLocaleString('id-ID')}x)` });
+        }
+
+        const ph = d.peak_hour || { hour: -1, count: 0 };
+        if (ph.hour >= 0 && ph.count > 0) {
+          const hs = String(ph.hour).padStart(2, '0') + ':00';
+          const he = String((ph.hour + 1) % 24).padStart(2, '0') + ':00';
+          rows.push({ color: '#c084fc', label: 'Jam ramai', value: `${hs}–${he} (${ph.count}x)` });
+        }
+        return { title: shortTitle, sub: fullSub, rows };
+      },
+    });
+  }
+
+  function renderDailyAreaChart(dailyList) {
+    renderBucketAreaChart(dailyList, 'daily');
+  }
+
+  function renderMonthlyAreaChart(monthlyList) {
+    renderBucketAreaChart(monthlyList, 'monthly');
+  }
+
+  function renderYearlyAreaChart(yearlyList) {
+    renderBucketAreaChart(yearlyList, 'yearly');
+  }
+
+  function naturalGranularityForRange(range) {
+    if (range === 'today') return 'hourly';
+    if (range === 'week') return 'daily';
+    if (range === 'months') return 'monthly';
+    return 'yearly';
+  }
+
+  function allowedGranularitiesForRange(range, customMonths) {
+    if (range === 'today') return ['hourly'];
+    if (range === 'week') return ['daily', 'hourly'];
+    if (range === 'months') {
+      return customMonths >= 12 ? ['yearly', 'monthly', 'daily', 'hourly'] : ['monthly', 'daily', 'hourly'];
+    }
+    return ['yearly', 'monthly', 'daily', 'hourly'];
+  }
+
+  function computePeakFromHourly(arr) {
+    let max = 0;
+    let hour = -1;
+    for (let h = 0; h < 24; h++) {
+      const c = Number(arr[h] || 0);
+      if (c > max) { max = c; hour = h; }
+    }
+    return { hour, count: max };
+  }
+
+  function syncMonthsPickerUI() {
+    const m = Math.max(1, Math.min(36, Number(state.customMonths || 6)));
+    state.customMonths = m;
+    RANGE_LABEL.months = `${m} Bulan`;
+    const lbl = $('adm-months-pill-lbl');
+    if (lbl) lbl.textContent = `${m} Bulan`;
+    const inp = $('adm-months-input');
+    if (inp && Number(inp.value) !== m) inp.value = String(m);
+    const picker = $('adm-months-picker');
+    if (picker) {
+      picker.hidden = state.analyticsRange !== 'months';
+      picker.querySelectorAll('[data-mp-val]').forEach(ch => {
+        ch.classList.toggle('is-active', Number(ch.dataset.mpVal) === m);
+      });
+    }
   }
 
   function renderAnalytics() {
+    syncMonthsPickerUI();
     const s = state.visitorStats;
     if (!s) return;
     const range = state.analyticsRange;
-    const views = range === 'today' ? s.today_views : (range === 'week' ? s.views_7d : s.total_views);
-    const uniques = range === 'today' ? s.today_uniques : (range === 'week' ? s.uniques_7d : s.total_uniques);
-    const dev = (s.devices && s.devices[range]) || { desktop: 0, mobile: 0, tablet: 0 };
+    const mCount = state.customMonths;
+    const allMonthly = (s.monthly && Array.isArray(s.monthly.history)) ? s.monthly.history : [];
+    const allDaily = (s.daily && Array.isArray(s.daily.history)) ? s.daily.history : ((s.daily && s.daily.all) || []);
+    const allYearly = (s.yearly && Array.isArray(s.yearly.history)) ? s.yearly.history : [];
+
+    let views = 0;
+    let uniques = 0;
+    let dev = { desktop: 0, mobile: 0, tablet: 0 };
+    let hourly = new Array(24).fill(0);
+    let hourlyDev = { desktop: new Array(24).fill(0), mobile: new Array(24).fill(0), tablet: new Array(24).fill(0) };
+    let peak = { hour: -1, count: 0 };
+
+    if (range === 'months') {
+      const sliceM = allMonthly.slice(-mCount);
+      sliceM.forEach(mb => {
+        views += Number(mb.views || 0);
+        uniques += Number(mb.uniques || 0);
+        dev.desktop += Number(mb.desktop || 0);
+        dev.mobile += Number(mb.mobile || 0);
+        dev.tablet += Number(mb.tablet || 0);
+        const mh = Array.isArray(mb.hourly) ? mb.hourly : [];
+        const mhd = mb.hourly_devices || {};
+        for (let h = 0; h < 24; h++) {
+          hourly[h] += Number(mh[h] || 0);
+          hourlyDev.desktop[h] += Number((mhd.desktop && mhd.desktop[h]) || 0);
+          hourlyDev.mobile[h] += Number((mhd.mobile && mhd.mobile[h]) || 0);
+          hourlyDev.tablet[h] += Number((mhd.tablet && mhd.tablet[h]) || 0);
+        }
+      });
+      peak = computePeakFromHourly(hourly);
+    } else {
+      views = range === 'today' ? s.today_views : (range === 'week' ? s.views_7d : s.total_views);
+      uniques = range === 'today' ? s.today_uniques : (range === 'week' ? s.uniques_7d : s.total_uniques);
+      dev = (s.devices && s.devices[range]) || { desktop: 0, mobile: 0, tablet: 0 };
+      hourly = (s.hourly && s.hourly[range]) || new Array(24).fill(0);
+      hourlyDev = (s.hourly_devices && s.hourly_devices[range]) || {
+        desktop: new Array(24).fill(0),
+        mobile: new Array(24).fill(0),
+        tablet: new Array(24).fill(0),
+      };
+      peak = (s.peak && s.peak[range]) || { hour: -1, count: 0 };
+    }
+
     const totalDev = (dev.desktop || 0) + (dev.mobile || 0) + (dev.tablet || 0);
     const pct = n => totalDev > 0 ? Math.round((n / totalDev) * 100) : 0;
+    const rangeLabel = RANGE_LABEL[range] || 'Hari Ini';
 
     // Overview bento
-    $('adm-ov-range-pill').textContent = RANGE_LABEL[range] || 'Hari Ini';
+    $('adm-ov-range-pill').textContent = rangeLabel;
     $('adm-ov-views').textContent = Number(views || 0).toLocaleString('id-ID');
     $('adm-ov-uniques').textContent = Number(uniques || 0).toLocaleString('id-ID');
     const st = s.storage || null;
@@ -511,9 +979,9 @@
     // Analytics tab KPIs
     $('adm-an-tz').textContent = s.timezone || 'WIB (UTC+7)';
     $('adm-kpi-views').textContent = Number(views || 0).toLocaleString('id-ID');
-    $('adm-kpi-views-sub').textContent = RANGE_LABEL[range] || 'Hari Ini';
+    $('adm-kpi-views-sub').textContent = rangeLabel;
     $('adm-kpi-uniques').textContent = Number(uniques || 0).toLocaleString('id-ID');
-    $('adm-kpi-uniques-sub').textContent = range === 'today' ? 'Perangkat unik hari ini' : 'Akumulasi harian unik';
+    $('adm-kpi-uniques-sub').textContent = range === 'today' ? 'Perangkat unik hari ini' : 'Akumulasi perangkat unik';
     $('adm-kpi-mobile').textContent = pct(dev.mobile) + '%';
     $('adm-kpi-mobile-sub').textContent = `${dev.mobile} kunjungan`;
     $('adm-kpi-desktop').textContent = pct(dev.desktop) + '%';
@@ -529,24 +997,121 @@
     $('adm-leg-mobile').textContent = `${dev.mobile} (${Math.round(mPct)}%)`;
     $('adm-leg-tablet').textContent = `${dev.tablet} (${Math.round(tPct)}%)`;
 
-    const hourly = (s.hourly && s.hourly[range]) || new Array(24).fill(0);
-    const hourlyDev = (s.hourly_devices && s.hourly_devices[range]) || {
-      desktop: new Array(24).fill(0),
-      mobile: new Array(24).fill(0),
-      tablet: new Array(24).fill(0),
-    };
-    const peak = (s.peak && s.peak[range]) || { hour: -1, count: 0 };
     const maxVal = Math.max(1, ...hourly);
     const peakEl = $('adm-peak-badge');
-    if (peak.hour >= 0 && peak.count > 0) {
-      const hStart = String(peak.hour).padStart(2, '0') + ':00';
-      const hEnd = String((peak.hour + 1) % 24).padStart(2, '0') + ':00';
-      peakEl.textContent = `Paling ramai: ${hStart}–${hEnd} WIB (${peak.count}x)`;
-    } else {
-      peakEl.textContent = 'Belum ada data';
+    const titleEl = $('adm-chart-title');
+    const granBox = $('adm-chart-gran');
+
+    const allowedGrans = allowedGranularitiesForRange(range, mCount);
+    let activeGran = allowedGrans.includes(state.chartGranularity) ? state.chartGranularity : naturalGranularityForRange(range);
+    state.chartGranularity = activeGran;
+
+    if (granBox) {
+      granBox.hidden = allowedGrans.length <= 1;
+      granBox.querySelectorAll('[data-gran]').forEach(b => {
+        const g = b.dataset.gran;
+        b.hidden = !allowedGrans.includes(g);
+        b.classList.toggle('is-active', g === activeGran);
+      });
     }
 
-    renderAreaChart(hourly, hourlyDev, peak);
+    if (activeGran === 'yearly') {
+      let yearlyList = allYearly;
+      if (range === 'months') {
+        const byYr = new Map();
+        allMonthly.slice(-mCount).forEach(mb => {
+          const yr = String(mb.ym || '').slice(0, 4);
+          if (!yr) return;
+          if (!byYr.has(yr)) byYr.set(yr, { year: yr, views: 0, uniques: 0, desktop: 0, mobile: 0, tablet: 0, hourly: new Array(24).fill(0), peak_month: null });
+          const cur = byYr.get(yr);
+          cur.views += Number(mb.views || 0);
+          cur.uniques += Number(mb.uniques || 0);
+          cur.desktop += Number(mb.desktop || 0);
+          cur.mobile += Number(mb.mobile || 0);
+          cur.tablet += Number(mb.tablet || 0);
+          if (Number(mb.views || 0) > 0 && (!cur.peak_month || Number(mb.views) > cur.peak_month.views)) {
+            cur.peak_month = { ym: mb.ym, views: Number(mb.views) };
+          }
+          const mh = Array.isArray(mb.hourly) ? mb.hourly : [];
+          for (let h = 0; h < 24; h++) cur.hourly[h] += Number(mh[h] || 0);
+        });
+        yearlyList = Array.from(byYr.values()).map(y => ({ ...y, peak_hour: computePeakFromHourly(y.hourly) }));
+        if (yearlyList.length === 1) {
+          const prevYr = String(Number(yearlyList[0].year) - 1);
+          yearlyList.unshift({ year: prevYr, views: 0, uniques: 0, desktop: 0, mobile: 0, tablet: 0, peak_hour: { hour: -1, count: 0 }, peak_month: null });
+        }
+      }
+      if (titleEl) {
+        titleEl.textContent = range === 'all'
+          ? 'Aktivitas Pengunjung Per Tahun (Semua Waktu)'
+          : `Aktivitas Pengunjung Per Tahun · ${rangeLabel}`;
+      }
+      let bestYear = null;
+      yearlyList.forEach(y => {
+        if (!bestYear || Number(y.views || 0) > Number(bestYear.views || 0)) bestYear = y;
+      });
+      if (bestYear && Number(bestYear.views || 0) > 0) {
+        peakEl.textContent = `Tahun tersibuk: ${bestYear.year} (${Number(bestYear.views).toLocaleString('id-ID')}x)`;
+      } else {
+        peakEl.textContent = 'Belum ada data';
+      }
+      renderYearlyAreaChart(yearlyList);
+    } else if (activeGran === 'monthly') {
+      const mSliceCount = range === 'months' ? Math.max(2, mCount) : Math.min(12, Math.max(6, allMonthly.length));
+      const monthlyList = allMonthly.slice(-mSliceCount);
+      if (titleEl) {
+        titleEl.textContent = range === 'months'
+          ? `Aktivitas Pengunjung ${mCount} Bulan Terakhir`
+          : 'Aktivitas Pengunjung Per Bulan (12 Bulan Terakhir)';
+      }
+      let bestMonth = null;
+      monthlyList.forEach(m => {
+        if (!bestMonth || Number(m.views || 0) > Number(bestMonth.views || 0)) bestMonth = m;
+      });
+      if (bestMonth && Number(bestMonth.views || 0) > 0) {
+        peakEl.textContent = `Bulan tersibuk: ${fmtMonthYm(bestMonth.ym, 'short')} (${Number(bestMonth.views).toLocaleString('id-ID')}x)`;
+      } else {
+        peakEl.textContent = 'Belum ada data';
+      }
+      renderMonthlyAreaChart(monthlyList);
+    } else if (activeGran === 'daily') {
+      const dailyList = range === 'week'
+        ? ((s.daily && s.daily.week) || allDaily.slice(-7))
+        : (range === 'months' ? allDaily.slice(-Math.min(allDaily.length, mCount * 30)) : allDaily);
+      if (titleEl) {
+        titleEl.textContent = range === 'week'
+          ? 'Aktivitas Pengunjung 7 Hari Terakhir'
+          : `Aktivitas Pengunjung Per Hari (${dailyList.length} Hari Terakhir)`;
+      }
+      let bestDay = null;
+      dailyList.forEach(d => {
+        if (!bestDay || Number(d.views || 0) > Number(bestDay.views || 0)) bestDay = d;
+      });
+      if (bestDay && Number(bestDay.views || 0) > 0) {
+        const dt = new Date(bestDay.date + 'T12:00:00+07:00');
+        const lbl = !Number.isNaN(dt.getTime())
+          ? dt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })
+          : bestDay.date;
+        peakEl.textContent = `Hari tersibuk: ${lbl} (${Number(bestDay.views).toLocaleString('id-ID')}x)`;
+      } else {
+        peakEl.textContent = 'Belum ada data';
+      }
+      renderDailyAreaChart(dailyList);
+    } else {
+      if (titleEl) {
+        titleEl.textContent = range === 'today'
+          ? 'Aktivitas Pengunjung Hari Ini (00–23 WIB)'
+          : `Aktivitas Pengunjung Per Jam · ${rangeLabel} (00–23 WIB)`;
+      }
+      if (peak.hour >= 0 && peak.count > 0) {
+        const hStart = String(peak.hour).padStart(2, '0') + ':00';
+        const hEnd = String((peak.hour + 1) % 24).padStart(2, '0') + ':00';
+        peakEl.textContent = `Paling ramai: ${hStart}–${hEnd} WIB (${peak.count}x)`;
+      } else {
+        peakEl.textContent = 'Belum ada data';
+      }
+      renderAreaChart(hourly, hourlyDev, peak);
+    }
 
     const chart = $('adm-hourly-chart');
     chart.innerHTML = hourly.map((val, h) => {
@@ -625,7 +1190,7 @@
     dl.innerHTML = items.map(it => `<div class="adm-diag-item"><dt>${esc(it.k)}</dt><dd class="${esc(it.cls)}">${esc(it.v)}</dd></div>`).join('');
   }
 
-  function paintWasmerBox() {
+  function paintWasmerBox(skipAnim = false) {
     const box = $('adm-wasmer-box');
     const w = state.wasmerData;
     if (!box || !w) return;
@@ -661,7 +1226,8 @@
     </div>`;
 
     const boxW = Math.max(480, (box.clientWidth || 1000) - 32);
-    const chartHtml = renderWasmerSeriesChart(m.series || [], active, boxW);
+    const chartRes = renderWasmerSeriesChart(m.series || [], active, boxW, skipAnim);
+    const chartHtml = chartRes.html;
     const fmtVer = v => { const s = String(v || '—').trim(); return s.startsWith('v') ? s : 'v' + s; };
     const versions = Array.isArray(w.versions) ? w.versions : [];
     const vList = versions.length
@@ -676,10 +1242,14 @@
       <div class="adm-diag-item"><dt>URL Live</dt><dd>${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color:var(--accent-strong);text-decoration:none">${esc(safeUrl)}</a>` : '—'}</dd></div>
     </dl>${vList}`;
 
+    if (chartRes.config) {
+      attachInteractiveChart($('adm-wm-chart-host'), chartRes.config);
+    }
+
     box.querySelectorAll('[data-wm-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.wasmerTab = btn.dataset.wmTab || 'requests';
-        paintWasmerBox();
+        paintWasmerBox(false);
       });
     });
   }
@@ -710,7 +1280,7 @@
         return;
       }
       state.wasmerData = w;
-      paintWasmerBox();
+      paintWasmerBox(silent);
     } catch (err) {
       if (!silent) box.innerHTML = `<p class="adm-error" style="margin:0">${esc(err.message)}</p>`;
     }
@@ -976,8 +1546,8 @@
       const st = c.stats || null;
       let statsHtml = '';
       if (st) {
-        const langColor = { java: '#f59e0b', cpp: '#38bdf8', python: '#34d399', sql: '#a78bfa' };
-        const langLabel = { java: 'Java', cpp: 'C++', python: 'Python', sql: 'SQL (SQLite)' };
+        const langColor = { java: '#f59e0b', cpp: '#38bdf8', python: '#34d399', sql: '#a78bfa', rust: '#f97316' };
+        const langLabel = { java: 'Java', cpp: 'C++', python: 'Python', sql: 'SQL (SQLite)', rust: 'Rust' };
         const daily = Array.isArray(st.daily) ? st.daily : [];
         const maxD = Math.max(1, ...daily.map(d => (d.success || 0) + (d.error || 0)));
         const bars = daily.map((d, i) => {
@@ -1341,14 +1911,45 @@
     document.querySelectorAll('[data-an-range]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.analyticsRange = btn.dataset.anRange || 'today';
+        state.chartGranularity = naturalGranularityForRange(state.analyticsRange);
         document.querySelectorAll('[data-an-range]').forEach(b => {
           const active = b === btn;
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-selected', active ? 'true' : 'false');
         });
+        syncMonthsPickerUI();
         renderAnalytics();
       });
     });
+
+    const applyCustomMonths = val => {
+      const m = Math.max(1, Math.min(36, parseInt(String(val || '6'), 10) || 6));
+      state.customMonths = m;
+      try { localStorage.setItem(MONTHS_KEY, String(m)); } catch {}
+      syncMonthsPickerUI();
+      renderAnalytics();
+    };
+
+    document.querySelectorAll('[data-mp-val]').forEach(ch => {
+      ch.addEventListener('click', () => applyCustomMonths(ch.dataset.mpVal));
+    });
+
+    $('adm-months-input')?.addEventListener('change', e => applyCustomMonths(e.target.value));
+    $('adm-months-input')?.addEventListener('input', e => {
+      const raw = parseInt(e.target.value, 10);
+      if (Number.isFinite(raw) && raw >= 1 && raw <= 36) {
+        applyCustomMonths(raw);
+      }
+    });
+
+    document.querySelectorAll('[data-gran]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.chartGranularity = btn.dataset.gran || 'daily';
+        renderAnalytics();
+      });
+    });
+
+    syncMonthsPickerUI();
   }
 
   bindEvents();

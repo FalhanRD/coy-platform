@@ -43,7 +43,7 @@ $asset = 'coy_asset';
   <section id="adm-login-view" class="adm-auth-wrap" <?= (!$adminConfigured || $adminLoggedIn) ? 'hidden' : '' ?>>
     <div class="adm-glass adm-auth-card">
       <div class="adm-login-brand">
-        <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="48" height="32" alt="AC">
+        <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="36" height="36" alt="COY Control">
         <span>COY Control</span>
       </div>
       <h1>Masuk ke Dashboard</h1>
@@ -68,7 +68,7 @@ $asset = 'coy_asset';
     <!-- Left Sidebar -->
     <aside class="adm-sidebar" id="adm-sidebar">
       <a href="/admin" class="adm-brand">
-        <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="42" height="28" alt="AC">
+        <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="32" height="32" alt="COY Control">
         <div>
           <strong>COY Control</strong>
           <span>Admin Console</span>
@@ -152,10 +152,25 @@ $asset = 'coy_asset';
 
       <!-- Filter Pills Row -->
       <div class="adm-pills-row">
-        <div class="adm-pill-group" role="tablist" aria-label="Rentang waktu statistik">
-          <button type="button" class="adm-pill is-active" role="tab" aria-selected="true" data-an-range="today">Hari Ini</button>
-          <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="week">7 Hari</button>
-          <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="all">Semua</button>
+        <div class="adm-range-bar">
+          <div class="adm-pill-group" role="tablist" aria-label="Rentang waktu statistik">
+            <button type="button" class="adm-pill is-active" role="tab" aria-selected="true" data-an-range="today">Hari Ini</button>
+            <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="week">7 Hari</button>
+            <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="months" id="adm-pill-months"><span id="adm-months-pill-lbl">6 Bulan</span></button>
+            <button type="button" class="adm-pill" role="tab" aria-selected="false" data-an-range="all">Semua</button>
+          </div>
+          <div class="adm-months-picker" id="adm-months-picker" hidden aria-label="Custom jumlah bulan terakhir">
+            <div class="adm-mp-presets">
+              <button type="button" class="adm-mp-chip" data-mp-val="3">3B</button>
+              <button type="button" class="adm-mp-chip is-active" data-mp-val="6">6B</button>
+              <button type="button" class="adm-mp-chip" data-mp-val="12">12B</button>
+              <button type="button" class="adm-mp-chip" data-mp-val="24">24B</button>
+            </div>
+            <label class="adm-mp-custom" title="Ketik jumlah bulan terakhir (1–36)">
+              <input type="number" id="adm-months-input" min="1" max="36" value="6" aria-label="Jumlah bulan terakhir">
+              <span>bln</span>
+            </label>
+          </div>
         </div>
         <button type="button" id="adm-save-btn-top" class="adm-btn adm-btn-accent adm-btn-sm">
           <i data-lucide="save"></i><span>Simpan Pengaturan</span>
@@ -239,8 +254,14 @@ $asset = 'coy_asset';
         <div class="adm-glass adm-chart-card">
           <div class="adm-card-top adm-chart-header">
             <div>
-              <h3>Aktivitas Pengunjung Per Jam (00–23 WIB)</h3>
+              <h3 id="adm-chart-title">Aktivitas Pengunjung Per Jam (00–23 WIB)</h3>
               <span id="adm-peak-badge" class="adm-peak-pill">Belum ada data</span>
+              <div id="adm-chart-gran" class="adm-gran-tabs" role="tablist" aria-label="Mode Grafik" hidden>
+                <button type="button" class="adm-gran-btn" data-gran="yearly">Per Tahun</button>
+                <button type="button" class="adm-gran-btn" data-gran="monthly">Per Bulan</button>
+                <button type="button" class="adm-gran-btn is-active" data-gran="daily">Per Hari</button>
+                <button type="button" class="adm-gran-btn" data-gran="hourly">Per Jam</button>
+              </div>
             </div>
             <div class="adm-chart-legend-inline">
               <span><i class="adm-dot adm-c-desk"></i>Desktop <b id="adm-ov-desk-pct">0%</b></span>
