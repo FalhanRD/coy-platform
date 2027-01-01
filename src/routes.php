@@ -103,8 +103,12 @@ function coy_dispatch(): void {
         return;
     }
 
-    // ---- Panel Kontrol Admin (/admin) — selalu bisa diakses meski mode pemeliharaan aktif ----
-    if ($first === 'admin' && count($parts) === 1) {
+    // ---- Panel Kontrol Admin (slug dapat diubah via env COY_ADMIN_PATH) ----
+    $adminSlug = trim(strtolower(SiteConfig::envValue('COY_ADMIN_PATH')), "/ \t");
+    if ($adminSlug === '' || !preg_match('/^[a-z0-9][a-z0-9\-_]{1,40}$/', $adminSlug)) {
+        $adminSlug = 'admin';
+    }
+    if ($first === $adminSlug && count($parts) === 1) {
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store');
         header('X-Content-Type-Options: nosniff');

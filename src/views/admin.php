@@ -67,7 +67,7 @@ $asset = 'coy_asset';
 
     <!-- Left Sidebar -->
     <aside class="adm-sidebar" id="adm-sidebar">
-      <a href="/admin" class="adm-brand">
+      <a href="" class="adm-brand">
         <img src="<?= $asset('assets/img/admin-icon.svg') ?>" width="32" height="32" alt="COY Control">
         <div>
           <strong>COY Control</strong>
