@@ -1,84 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 36" width="54" height="36" role="img" aria-label="AC — Admin COY">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" role="img" aria-label="COY Control">
   <defs>
-    <filter id="acShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="-0.25" dy="0.55" stdDeviation="0.45" flood-color="#000000" flood-opacity="0.24"/>
-    </filter>
-    <filter id="acDiamond" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0.35" stdDeviation="0.35" flood-color="#000000" flood-opacity="0.24"/>
+    <linearGradient id="coyStarGrad" x1="18%" y1="90%" x2="88%" y2="18%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="48%" stop-color="#E9D5E8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <filter id="coyStarGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2"/>
     </filter>
   </defs>
 
   <style>
-    .ac-a {
-      animation: acFloatA 3.8s ease-in-out infinite;
-      transform-origin: 14px 18px;
+    .sa-main, .sa-glow, .sa-hi {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: saSilkFlow 6.2s cubic-bezier(0.32, 0.02, 0.18, 1) infinite;
     }
-    .ac-c {
-      animation: acFloatC 3.8s ease-in-out 0.35s infinite;
-      transform-origin: 38px 18px;
-    }
-    .ac-diamond {
-      animation: acPulse 3.8s ease-in-out infinite;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .ac-peak {
-      animation: acShine 3.8s ease-in-out infinite;
-    }
+    .sa-hi { animation-delay: 0.08s; }
 
-    @keyframes acFloatA {
-      0%, 62%, 100% { transform: translateY(0px); }
-      74%           { transform: translateY(-1.8px); }
-      86%           { transform: translateY(0.5px); }
-    }
-    @keyframes acFloatC {
-      0%, 62%, 100% { transform: translate(24.5px, 2.2px) scale(0.96); }
-      74%           { transform: translate(24.5px, 0.5px) scale(0.96); }
-      86%           { transform: translate(24.5px, 2.7px) scale(0.96); }
-    }
-    @keyframes acPulse {
-      0%, 58%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-      70%           { transform: scale(1.22) rotate(12deg); opacity: 0.92; }
-      82%           { transform: scale(0.96) rotate(-4deg); opacity: 1; }
-    }
-    @keyframes acShine {
-      0%, 58%, 100% { opacity: 1; }
-      72%           { opacity: 0.72; }
+    @keyframes saSilkFlow {
+      0%   { stroke-dashoffset: 1; opacity: 0.25; }
+      6%   { opacity: 1; }
+      38%  { stroke-dashoffset: 0; opacity: 1; }
+      76%  { stroke-dashoffset: 0; opacity: 1; }
+      94%  { stroke-dashoffset: -1; opacity: 0.9; }
+      100% { stroke-dashoffset: -1; opacity: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ac-a, .ac-c, .ac-diamond, .ac-peak { animation: none; }
+      .sa-main, .sa-glow, .sa-hi {
+        animation: none;
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
     }
   </style>
 
-  <!-- Huruf A (Isometric faceted — ungu tema Admin Panel, sejajar tinggi dengan C) -->
-  <g class="ac-a">
-    <polygon points="12.2,5.6 16.0,5.6 8.2,29.6 3.4,29.6"
-             fill="#C9A7C7"
-             filter="url(#acShadow)"/>
-    <polygon points="12.2,5.6 17.0,5.6 24.8,29.6 19.8,29.6"
-             fill="#9A6FA0"
-             filter="url(#acShadow)"/>
-    <polygon class="ac-peak" points="12.2,5.6 17.0,5.6 14.6,12.8"
-             fill="#DFC1DF"/>
-    <polygon points="9.1,20.0 19.9,20.0 21.1,24.0 7.9,24.0"
-             fill="#6F4B75"
-             filter="url(#acShadow)"/>
-  </g>
-
-  <!-- Huruf C (Persis gaya & warna logo COY, dengan jarak lega dari A) -->
-  <g class="ac-c" transform="translate(24.5, 2.2) scale(0.96)">
-    <polygon points="6,6.5 15,2.9 29,8.5 20,12.1"
-             fill="#3BC2A5"
-             filter="url(#acShadow)"/>
-    <path fill="#1B8674" fill-rule="evenodd" filter="url(#acShadow)"
-          d="M 3,7.5 L 11.5,10.9 L 11.5,21.1 L 3,24.5 Z
-             M 5.5,12 L 9,13.4 L 9,18.6 L 5.5,20 Z"/>
-    <polygon points="6,25.5 20,19.9 29,23.5 15,29.1"
-             fill="#0F6358"
-             filter="url(#acShadow)"/>
-    <polygon class="ac-diamond" points="18.5,13.8 24,16 18.5,18.2 13,16"
-             fill="#C51E78"
-             filter="url(#acDiamond)"/>
-  </g>
+  <!-- Subtle ghost rail agar bentuk Star-A tetap terbaca lembut antar siklus -->
+  <path d="M 21 88 C 22 60 33 32 47 12 C 56 26 64 56 72 84 C 61 73 51 64 41 55 C 56 51 72 47 87 44"
+        stroke="rgba(233,213,232,0.16)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Soft ambient violet glow -->
+  <path class="sa-glow" pathLength="1" filter="url(#coyStarGlow)" opacity="0.42"
+        d="M 21 88 C 22 60 33 32 47 12 C 56 26 64 56 72 84 C 61 73 51 64 41 55 C 56 51 72 47 87 44"
+        stroke="#C084FC" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Main metallic lilac Star-A stroke (kiri bawah -> puncak -> kanan bawah -> dalam -> silang kanan) -->
+  <path class="sa-main" pathLength="1"
+        d="M 21 88 C 22 60 33 32 47 12 C 56 26 64 56 72 84 C 61 73 51 64 41 55 C 56 51 72 47 87 44"
+        stroke="url(#coyStarGrad)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Crisp inner silk highlight -->
+  <path class="sa-hi" pathLength="1"
+        d="M 21 88 C 22 60 33 32 47 12 C 56 26 64 56 72 84 C 61 73 51 64 41 55 C 56 51 72 47 87 44"
+        stroke="rgba(255,255,255,0.48)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
