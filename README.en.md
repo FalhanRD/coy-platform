@@ -51,7 +51,7 @@ An interactive learning & CBT exam simulation platform for multiple subjects, fr
 
 | Course / Track | Modules | Video Lessons | Status |
 | :--- | :--- | :--- | :--- |
-| **Discrete Math** | 12 topics + 6 Visual Labs | None yet | `Live` |
+| **Discrete Math** | 12 topics + 6 Visual Labs | Coming soon | `Live` |
 | **Java** | 18 modules (Basics & OOP) | 18 / 18 modules (`Kelas Terbuka`, `PZN`, `Bro Code`) | `Live` |
 | **Python** | 15 modules (Basics to File I/O) | 15 / 15 modules (`Kelas Terbuka`, `PZN`) | `Live` |
 | **Rust** | 23 modules (Basics to Smart Pointers) | 23 / 23 chapters (`Programmer Zaman Now`) | `Live` |

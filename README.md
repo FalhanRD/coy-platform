@@ -51,7 +51,7 @@ Platform belajar interaktif & simulasi ujian CBT untuk berbagai mata kuliah, mul
 
 | Kursus / Track | Jumlah Modul | Video Pembelajaran | Status |
 | :--- | :--- | :--- | :--- |
-| **Matematika Diskrit** | 12 topik + 6 Visual Lab | Belum ada | `Live` |
+| **Matematika Diskrit** | 12 topik + 6 Visual Lab | Segera menyusul | `Live` |
 | **Java** | 18 modul (Dasar & OOP) | 18 / 18 modul (`Kelas Terbuka`, `PZN`, `Bro Code`) | `Live` |
 | **Python** | 15 modul (Dasar sampai File I/O) | 15 / 15 modul (`Kelas Terbuka`, `PZN`) | `Live` |
 | **Rust** | 23 modul (Dasar sampai Smart Pointers) | 23 / 23 bab (`Programmer Zaman Now`) | `Live` |
