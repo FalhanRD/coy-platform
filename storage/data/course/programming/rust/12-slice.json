@@ -1,0 +1,162 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "slice",
+    "order": 12,
+    "title": "Slices",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p><b>Slice</b> adalah pinjaman (<i>reference</i>) ke sebagian elemen berurutan dari koleksi tanpa menyalin datanya dan tanpa memiliki ownership. Dua jenis yang paling sering dipakai adalah <b>string slice</b> (<code>&amp;str</code>) dan <b>array/vector slice</b> (<code>&amp;[T]</code>).</p>",
+        "analogy": "Slice seperti **menunjuk halaman 3 sampai 5 di buku teman** — kamu bisa baca bagian itu tanpa perlu memfotokopi atau merobek halamannya.",
+        "when": [
+            "Mengambil potongan kata dari `String` atau sub-bagian dari array/`Vec` tanpa alokasi memori baru.",
+            "Menulis fungsi fleksibel berparameter `&[i32]` yang bisa menerima baik array maupun `Vec<i32>`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Rentang slice yang umum digunakan:",
+        "head": [
+            "Sintaks",
+            "Artinya"
+        ],
+        "rows": [
+            [
+                "`&s[0..4]` atau `&s[..4]`",
+                "Dari indeks 0 sampai sebelum 4"
+            ],
+            [
+                "`&s[5..]`",
+                "Dari indeks 5 sampai akhir"
+            ],
+            [
+                "`&s[..]`",
+                "Seluruh isi sebagai slice"
+            ],
+            [
+                "`fn total(data: &[i32])`",
+                "Menerima `&[i32; N]` maupun `&Vec<i32>` sekaligus"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "String Slice & Array Slice",
+            "caption": "Memotong sebagian teks dan array tanpa menyalin memori.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let s = String::from(\"Halo Rust\");",
+                "    let depan = &s[..4];",
+                "    let belakang = &s[5..];",
+                "    println!(\"{depan} | {belakang}\");",
+                "",
+                "    let angka = [10, 20, 30, 40, 50];",
+                "    let tengah = &angka[1..4];",
+                "    println!(\"Tengah: {:?}\", tengah);",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Fungsi dengan Parameter &[i32]",
+            "caption": "Satu fungsi bisa dipakai untuk array penuh, potongan array, maupun `Vec`.",
+            "language": "rust",
+            "code": [
+                "fn jumlah(data: &[i32]) -> i32 {",
+                "    let mut total = 0;",
+                "    for &x in data { total += x; }",
+                "    total",
+                "}",
+                "",
+                "fn main() {",
+                "    let arr = [1, 2, 3, 4, 5];",
+                "    println!(\"Semua: {}\", jumlah(&arr));",
+                "    println!(\"3 awal: {}\", jumlah(&arr[..3]));",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengubah `String` saat slice masih dipakai",
+            "wrong": {
+                "code": [
+                    "let mut s = String::from(\"halo dunia\");",
+                    "let kata = &s[..4];",
+                    "s.clear();",
+                    "println!(\"{kata}\");"
+                ],
+                "note": "Compile error: *cannot borrow `s` as mutable because it is also borrowed as immutable*."
+            },
+            "right": {
+                "code": [
+                    "let mut s = String::from(\"halo dunia\");",
+                    "let kata = &s[..4];",
+                    "println!(\"{kata}\");",
+                    "s.clear();"
+                ],
+                "note": "Selesaikan pemakaian slice sebelum mengubah data sumbernya."
+            },
+            "why": "Borrow checker melindungi agar slice tidak pernah menunjuk ke data yang sudah dihapus (*dangling slice*)."
+        }
+    ],
+    "challenge": {
+        "prompt": "Dari `let angka = [5, 10, 15, 20, 25];`, ambil slice `[10, 15, 20]` lalu cetak dengan `{:?}`.",
+        "hint": "Gunakan `&angka[1..4]`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let angka = [5, 10, 15, 20, 25];",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let angka = [5, 10, 15, 20, 25];",
+            "    let potongan = &angka[1..4];",
+            "    println!(\"{:?}\", potongan);",
+            "}"
+        ],
+        "explanation": "Indeks `1..4` mencakup indeks 1 (`10`), 2 (`15`), dan 3 (`20`)."
+    },
+    "tips": [
+        "Slice pada `String` memakai indeks *byte* — pastikan titik potong berada di batas karakter UTF-8 (aman untuk ASCII)."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Apakah slice menyalin data elemen ke memori baru?",
+            "options": [
+                "Ya, selalu menyalin",
+                "Tidak, hanya meminjam pointer + panjang",
+                "Ya, khusus array",
+                "Tergantung ukuran"
+            ],
+            "answerKey": "Tidak, hanya meminjam pointer + panjang"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Tipe slice untuk potongan <code>[i32; 5]</code> adalah ...",
+            "options": [
+                "&[i32]",
+                "Slice<i32>",
+                "Vec<i32>",
+                "*i32"
+            ],
+            "answerKey": "&[i32]"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Hasil <code>&amp;[10, 20, 30, 40][..2]</code> adalah ...",
+            "options": [
+                "[10, 20]",
+                "[10, 20, 30]",
+                "[20, 30]",
+                "[30, 40]"
+            ],
+            "answerKey": "[10, 20]"
+        }
+    ]
+}

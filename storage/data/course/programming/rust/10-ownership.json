@@ -1,0 +1,154 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "ownership",
+    "order": 10,
+    "title": "Ownership & Move",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p><b>Ownership</b> adalah fitur paling khas Rust yang menjamin keamanan memori saat compile time tanpa garbage collector. Tiga aturannya: (1) setiap nilai punya tepat <b>satu pemilik (owner)</b>, (2) hanya ada satu pemilik dalam satu waktu, (3) saat pemilik keluar dari scope, memori otomatis dibebaskan (<i>drop</i>).</p>",
+        "analogy": "Bayangkan kamu punya **satu kunci motor asli**. Kalau kuncinya kamu kasih ke teman (`let s2 = s1`), sekarang temanmu yang pegang — kamu tidak bisa pakai lagi kecuali bikin kunci duplikat (`.clone()`).",
+        "when": [
+            "Memahami mengapa tipe heap (`String`, `Vec`) berpindah kepemilikan (*move*) saat di-assign atau dikirim ke fungsi.",
+            "Memilih antara *move*, `.clone()`, atau *borrowing* (modul berikutnya)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Perilaku assignment di Rust (Stack vs Heap):",
+        "head": [
+            "Ekspresi",
+            "Apa yang Terjadi"
+        ],
+        "rows": [
+            [
+                "`let b = a;` (tipe `Copy`: `i32`, `bool`, `f64`, tuple `Copy`)",
+                "Nilai disalin di stack — `a` tetap valid"
+            ],
+            [
+                "`let s2 = s1;` (tipe heap: `String`, `Vec`)",
+                "Ownership **dipindah (move)** — `s1` tidak valid lagi"
+            ],
+            [
+                "`let s2 = s1.clone();`",
+                "Deep copy data heap — `s1` dan `s2` keduanya valid"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Copy vs Move vs Clone",
+            "caption": "Tipe primitif otomatis di-copy; `String` mengalami move kecuali di-`.clone()`.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let a = 10;",
+                "    let b = a; // Copy (stack)",
+                "    println!(\"a={a}, b={b}\");",
+                "",
+                "    let s1 = String::from(\"Halo\");",
+                "    let s2 = s1.clone(); // duplikasi heap",
+                "    println!(\"s1={s1}, s2={s2}\");",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Ownership di Fungsi",
+            "caption": "Mengirim `String` ke fungsi memindahkan ownership; fungsi bisa mengembalikannya lagi.",
+            "language": "rust",
+            "code": [
+                "fn ambil_dan_kembalikan(s: String) -> String {",
+                "    println!(\"Dipakai di fungsi: {s}\");",
+                "    s // ownership dikembalikan",
+                "}",
+                "",
+                "fn main() {",
+                "    let teks = String::from(\"Rust\");",
+                "    let teks = ambil_dan_kembalikan(teks);",
+                "    println!(\"Masih bisa dipakai: {teks}\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai variabel setelah ownership pindah (use after move)",
+            "wrong": {
+                "code": [
+                    "let s1 = String::from(\"Rust\");",
+                    "let s2 = s1;",
+                    "println!(\"{s1}\");"
+                ],
+                "note": "Compile error: *borrow of moved value: `s1`*."
+            },
+            "right": {
+                "code": [
+                    "let s1 = String::from(\"Rust\");",
+                    "let s2 = s1.clone();",
+                    "println!(\"{s1} & {s2}\");"
+                ],
+                "note": "Gunakan `.clone()` atau pinjam dengan `&s1`."
+            },
+            "why": "Mencegah *double free* — dua variabel tidak boleh membebaskan alamat memori heap yang sama."
+        }
+    ],
+    "challenge": {
+        "prompt": "Duplikasi `s1 = String::from(\"Rust\")` ke `s2` memakai `.clone()`, lalu cetak `s1` dan `s2` dalam satu baris.",
+        "hint": "Gunakan `let s2 = s1.clone();`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let s1 = String::from(\"Rust\");",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let s1 = String::from(\"Rust\");",
+            "    let s2 = s1.clone();",
+            "    println!(\"{s1} {s2}\");",
+            "}"
+        ],
+        "explanation": "`.clone()` membuat salinan terpisah di heap sehingga `s1` tidak terkena move."
+    },
+    "tips": [
+        "Jangan terlalu sering memakai `.clone()` hanya untuk membungkam compiler — biasanya *borrowing* (`&T`) di modul berikutnya adalah solusi yang lebih efisien."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Apa yang terjadi saat <code>let s2 = s1;</code> untuk tipe <code>String</code>?",
+            "options": [
+                "s1 disalin otomatis",
+                "Ownership berpindah (move) ke s2",
+                "Keduanya menunjuk memori sama",
+                "s2 jadi null"
+            ],
+            "answerKey": "Ownership berpindah (move) ke s2"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Tipe data yang otomatis disalin (trait <code>Copy</code>) saat di-assign adalah ...",
+            "options": [
+                "String",
+                "Vec<i32>",
+                "i32",
+                "HashMap"
+            ],
+            "answerKey": "i32"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kapan memori milik sebuah variabel otomatis dibebaskan (drop)?",
+            "options": [
+                "Saat garbage collector berjalan",
+                "Saat pemiliknya keluar dari scope",
+                "Saat program ditutup saja",
+                "Harus dipanggil free()"
+            ],
+            "answerKey": "Saat pemiliknya keluar dari scope"
+        }
+    ]
+}

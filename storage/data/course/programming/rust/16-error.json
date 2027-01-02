@@ -1,0 +1,175 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "error",
+    "order": 16,
+    "title": "Error Handling & Operator ?",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p>Rust memisahkan error menjadi dua kategori: <b>unrecoverable</b> (<code>panic!</code>, bug fatal yang menghentikan program) dan <b>recoverable</b> (<code>Result&lt;T, E&gt;</code>). Untuk meneruskan error ke pemanggil tanpa <code>match</code> bertingkat, gunakan <b>operator <code>?</code></b>.</p>",
+        "analogy": "Operator `?` seperti **aturan kerja berurutan**: kalau langkah 1 berhasil, lanjut ke langkah 2; tapi begitu ada satu langkah gagal, langsung berhenti dan lapor error ke pemanggil.",
+        "when": [
+            "Menyusun beberapa operasi yang sama-sama bisa gagal (parse input, baca file, validasi) agar kode tetap bersih.",
+            "Membuat `fn main() -> Result<(), Box<dyn std::error::Error>>` untuk aplikasi CLI."
+        ]
+    },
+    "anatomy": {
+        "intro": "Alat error handling di Rust:",
+        "head": [
+            "Sintaks",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`panic!(\"pesan\")`",
+                "Menghentikan program langsung (khusus error yang tak mungkin dipulihkan)"
+            ],
+            [
+                "`.expect(\"pesan\")`",
+                "Seperti `.unwrap()`, tetapi dengan pesan error kustom yang jelas"
+            ],
+            [
+                "`ekspresi?`",
+                "Jika `Ok(v)` kembalikan `v`; jika `Err(e)` langsung `return Err(e.into())`"
+            ],
+            [
+                "`.map_err(\\|e\\| ...)`",
+                "Mengubah tipe error agar seragam sebelum memakai `?`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Propagasi Error dengan Operator ?",
+            "caption": "Mengubah dua teks menjadi angka lalu menjumlahkannya tanpa `match` bersarang.",
+            "language": "rust",
+            "code": [
+                "use std::num::ParseIntError;",
+                "",
+                "fn tambah_teks(a: &str, b: &str) -> Result<i32, ParseIntError> {",
+                "    let x: i32 = a.trim().parse()?;",
+                "    let y: i32 = b.trim().parse()?;",
+                "    Ok(x + y)",
+                "}",
+                "",
+                "fn main() {",
+                "    println!(\"Valid: {:?}\", tambah_teks(\"15\", \"27\"));",
+                "    println!(\"Invalid: {:?}\", tambah_teks(\"15\", \"abc\"));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Custom Error & .map_err()",
+            "caption": "Menggabungkan jenis error berbeda menjadi satu pesan `String`.",
+            "language": "rust",
+            "code": [
+                "fn hitung_diskon(harga_str: &str, persen: i32) -> Result<i32, String> {",
+                "    let harga: i32 = harga_str.parse().map_err(|_| String::from(\"Harga bukan angka\"))?;",
+                "    if !(0..=100).contains(&persen) {",
+                "        return Err(String::from(\"Persen harus 0..100\"));",
+                "    }",
+                "    Ok(harga - (harga * persen / 100))",
+                "}",
+                "",
+                "fn main() {",
+                "    println!(\"{:?}\", hitung_diskon(\"20000\", 25));",
+                "    println!(\"{:?}\", hitung_diskon(\"dua\", 25));",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai `?` di dalam fungsi yang tidak mengembalikan `Result`/`Option`",
+            "wrong": {
+                "code": [
+                    "fn main() {",
+                    "    let n: i32 = \"42\".parse()?;",
+                    "}"
+                ],
+                "note": "Compile error: *the `?` operator can only be used in a function that returns `Result` or `Option`*."
+            },
+            "right": {
+                "code": [
+                    "fn main() -> Result<(), std::num::ParseIntError> {",
+                    "    let n: i32 = \"42\".parse()?;",
+                    "    println!(\"{n}\");",
+                    "    Ok(())",
+                    "}"
+                ],
+                "note": "Ubah signature `main` (atau fungsi pembantu) agar mengembalikan `Result`."
+            },
+            "why": "Operator `?` melakukan early `return Err(...)`, sehingga fungsi pemanggil wajib bertipe `Result` atau `Option`."
+        }
+    ],
+    "challenge": {
+        "prompt": "Lengkapi fungsi `parse_ganda(s: &str) -> Result<i32, std::num::ParseIntError>` memakai operator `?` untuk mem-parse `s` lalu mengembalikan `Ok(n * 2)`, dan cetak hasilnya untuk `\"21\"`.",
+        "hint": "Tulis `let n: i32 = s.parse()?; Ok(n * 2)`.",
+        "language": "rust",
+        "starter": [
+            "use std::num::ParseIntError;",
+            "",
+            "fn parse_ganda(s: &str) -> Result<i32, ParseIntError> {",
+            "    ",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{:?}\", parse_ganda(\"21\"));",
+            "}"
+        ],
+        "solution": [
+            "use std::num::ParseIntError;",
+            "",
+            "fn parse_ganda(s: &str) -> Result<i32, ParseIntError> {",
+            "    let n: i32 = s.parse()?;",
+            "    Ok(n * 2)",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{:?}\", parse_ganda(\"21\"));",
+            "}"
+        ],
+        "explanation": "Operator `?` otomatis meneruskan `ParseIntError` bila input tidak valid, atau membuka angka `n` bila valid."
+    },
+    "tips": [
+        "Saat ingin prototipe cepat, `.expect(\"penjelasan\")` selalu lebih baik daripada `.unwrap()` karena pesan panic-nya langsung memberi petunjuk konteks."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Fungsi utama operator <code>?</code> pada <code>Result</code> adalah ...",
+            "options": [
+                "Mengubah ke bool",
+                "Meneruskan Err ke pemanggil secara otomatis",
+                "Menghapus error",
+                "Membuat nilai null"
+            ],
+            "answerKey": "Meneruskan Err ke pemanggil secara otomatis"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Macro untuk error fatal yang langsung menghentikan program adalah ...",
+            "options": [
+                "throw!",
+                "panic!",
+                "crash!",
+                "abort_err!"
+            ],
+            "answerKey": "panic!"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Beda <code>.expect(\"msg\")</code> dengan <code>.unwrap()</code> adalah ...",
+            "options": [
+                "expect tidak pernah panic",
+                "expect menampilkan pesan kustom saat panic",
+                "expect hanya untuk Option",
+                "Tidak ada beda"
+            ],
+            "answerKey": "expect menampilkan pesan kustom saat panic"
+        }
+    ]
+}

@@ -1,0 +1,185 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "struct",
+    "order": 13,
+    "title": "Struct & Method",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p>Rust tidak memakai <code>class</code> seperti Java, melainkan <b><code>struct</code></b> untuk mendefinisikan struktur data dan blok <b><code>impl</code></b> untuk menambahkan method serta <i>associated function</i> (seperti constructor <code>new</code>).</p>",
+        "analogy": "`struct` adalah **format data** (misal data sebuah persegi punya panjang sisi), sedangkan blok `impl` adalah **daftar aksi** yang bisa dilakukan data itu (misal hitung luas atau perbesar sisi).",
+        "when": [
+            "Memodelkan entitas nyata seperti `Mahasiswa`, `Produk`, atau `Persegi`.",
+            "Mengelompokkan perilaku yang terkait erat dengan data melalui `&self` dan `&mut self`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Jenis receiver pada blok `impl`:",
+        "head": [
+            "Receiver",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "Tanpa `self` (`fn new(...) -> Self`)",
+                "Associated function / constructor, dipanggil via `Tipe::new(...)`"
+            ],
+            [
+                "`&self`",
+                "Method hanya baca (tidak mengubah field)"
+            ],
+            [
+                "`&mut self`",
+                "Method yang mengubah field milik struct"
+            ],
+            [
+                "`#[derive(Debug)]`",
+                "Atribut agar struct otomatis bisa dicetak memakai `{:?}`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Struct, Constructor & Method",
+            "caption": "Membuat `Persegi` dengan `new`, `&self`, dan `&mut self`.",
+            "language": "rust",
+            "code": [
+                "#[derive(Debug)]",
+                "struct Persegi {",
+                "    sisi: u32,",
+                "}",
+                "",
+                "impl Persegi {",
+                "    fn new(sisi: u32) -> Self {",
+                "        Self { sisi }",
+                "    }",
+                "    fn luas(&self) -> u32 {",
+                "        self.sisi * self.sisi",
+                "    }",
+                "    fn perbesar(&mut self, tambah: u32) {",
+                "        self.sisi += tambah;",
+                "    }",
+                "}",
+                "",
+                "fn main() {",
+                "    let mut p = Persegi::new(4);",
+                "    p.perbesar(2);",
+                "    println!(\"{:?} -> luas = {}\", p, p.luas());",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Struct Update Syntax & Tuple Struct",
+            "caption": "Menyalin field yang sama memakai `..lain` dan membuat tipe pembungkus ringan.",
+            "language": "rust",
+            "code": [
+                "#[derive(Debug)]",
+                "struct Warna(u8, u8, u8);",
+                "",
+                "#[derive(Debug)]",
+                "struct User { nama: String, aktif: bool, level: u8 }",
+                "",
+                "fn main() {",
+                "    let merah = Warna(255, 0, 0);",
+                "    let u1 = User { nama: String::from(\"Ali\"), aktif: true, level: 1 };",
+                "    let u2 = User { nama: String::from(\"Budi\"), ..u1 };",
+                "    println!(\"{:?} | {:?}\", merah, u2);",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memanggil method `&mut self` pada variabel non-mut",
+            "wrong": {
+                "code": [
+                    "let p = Persegi::new(4);",
+                    "p.perbesar(1);"
+                ],
+                "note": "Compile error: *cannot borrow `p` as mutable*."
+            },
+            "right": {
+                "code": [
+                    "let mut p = Persegi::new(4);",
+                    "p.perbesar(1);"
+                ],
+                "note": "Deklarasikan `let mut p`."
+            },
+            "why": "Di Rust, mutabilitas berlaku untuk seluruh instance struct, bukan per field."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat struct `PersegiPanjang { p: u32, l: u32 }` dengan method `luas(&self) -> u32`, lalu cetak luas untuk `p = 8, l = 5` (`40`).",
+        "hint": "Kembalikan `self.p * self.l` di dalam `impl PersegiPanjang`.",
+        "language": "rust",
+        "starter": [
+            "struct PersegiPanjang {",
+            "    p: u32,",
+            "    l: u32,",
+            "}",
+            "",
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "struct PersegiPanjang {",
+            "    p: u32,",
+            "    l: u32,",
+            "}",
+            "",
+            "impl PersegiPanjang {",
+            "    fn luas(&self) -> u32 {",
+            "        self.p * self.l",
+            "    }",
+            "}",
+            "",
+            "fn main() {",
+            "    let pp = PersegiPanjang { p: 8, l: 5 };",
+            "    println!(\"{}\", pp.luas());",
+            "}"
+        ],
+        "explanation": "Blok `impl` memasangkan method `luas(&self)` ke `PersegiPanjang` tanpa mengambil ownership."
+    },
+    "tips": [
+        "Tambahkan `#[derive(Debug, Clone)]` di atas `struct` saat belajar agar mudah dicetak dengan `{:?}` dan diduplikasi bila perlu."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Blok untuk mendefinisikan method milik sebuah <code>struct</code> adalah ...",
+            "options": [
+                "class",
+                "impl",
+                "methods",
+                "extend"
+            ],
+            "answerKey": "impl"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Receiver method yang boleh mengubah nilai field struct adalah ...",
+            "options": [
+                "&self",
+                "&mut self",
+                "const self",
+                "this"
+            ],
+            "answerKey": "&mut self"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Atribut agar struct bisa dicetak memakai <code>{:?}</code> adalah ...",
+            "options": [
+                "#[print]",
+                "#[derive(Debug)]",
+                "#[to_string]",
+                "#[show]"
+            ],
+            "answerKey": "#[derive(Debug)]"
+        }
+    ]
+}

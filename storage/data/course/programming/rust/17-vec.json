@@ -1,0 +1,155 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "vec",
+    "order": 17,
+    "title": "Koleksi: Vec & HashMap",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p>Berbeda dengan array yang ukurannya tetap di stack, koleksi standar Rust menyimpan data dinamis di <b>heap</b>: <b><code>Vec&lt;T&gt;</code></b> adalah daftar berurutan yang bisa tumbuh/menyusut, dan <b><code>HashMap&lt;K, V&gt;</code></b> menyimpan pasangan kunci-nilai untuk pencarian super cepat.</p>",
+        "analogy": "`Vec` seperti **daftar belanja yang bisa terus ditambah** sewaktu-waktu, sedangkan `HashMap` seperti **kamus** — kamu langsung cari nilai lewat kata kuncinya tanpa mengecek satu per satu.",
+        "when": [
+            "Memakai `Vec<T>` saat jumlah elemen baru diketahui saat program berjalan.",
+            "Memakai `HashMap<K, V>` untuk menghitung frekuensi, cache, atau lookup berdasarkan ID/nama."
+        ]
+    },
+    "anatomy": {
+        "intro": "Operasi umum pada `Vec` dan `HashMap`:",
+        "head": [
+            "Koleksi",
+            "Operasi Utama"
+        ],
+        "rows": [
+            [
+                "`Vec<T>`",
+                "`vec![1, 2]`, `.push(x)`, `.pop()`, `.get(i)`, `.len()`"
+            ],
+            [
+                "`HashMap<K, V>`",
+                "`use std::collections::HashMap;`, `.insert(k, v)`, `.get(&k)`"
+            ],
+            [
+                "Entry API",
+                "`map.entry(k).or_insert(0)` untuk menambah atau memperbarui nilai sekaligus"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Vec<T>: push, pop & iterasi",
+            "caption": "Menambah dan mengubah elemen `Vec` secara dinamis.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let mut angka = vec![10, 20, 30];",
+                "    angka.push(40);",
+                "    for x in &mut angka {",
+                "        *x += 5;",
+                "    }",
+                "    println!(\"Vec: {:?}, pop: {:?}\", angka, angka.pop());",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "HashMap & Entry API (Hitung Kata)",
+            "caption": "Pola idiomatik Rust menghitung frekuensi kata dengan `.entry(...).or_insert(0)`.",
+            "language": "rust",
+            "code": [
+                "use std::collections::HashMap;",
+                "",
+                "fn main() {",
+                "    let kalimat = \"rust cepat rust aman cepat\";",
+                "    let mut hitung = HashMap::new();",
+                "    for kata in kalimat.split_whitespace() {",
+                "        *hitung.entry(kata).or_insert(0) += 1;",
+                "    }",
+                "    println!(\"Frekuensi: {:?}\", hitung);",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengubah `Vec` sambil mengiterasinya",
+            "wrong": {
+                "code": [
+                    "let mut v = vec![1, 2, 3];",
+                    "let pertama = &v[0];",
+                    "v.push(4);",
+                    "println!(\"{pertama}\");"
+                ],
+                "note": "Compile error: `push` bisa merealokasi memori `Vec` sehingga `pertama` menjadi invalid."
+            },
+            "right": {
+                "code": [
+                    "let mut v = vec![1, 2, 3];",
+                    "let pertama = v[0]; // Copy i32",
+                    "v.push(4);",
+                    "println!(\"{pertama}\");"
+                ],
+                "note": "Salin nilai atau selesaikan pemakaian reference sebelum `.push()`."
+            },
+            "why": "Saat kapasitas `Vec` penuh, `.push()` memindahkan seluruh buffer ke alamat heap baru — borrow checker mencegah *dangling pointer*."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat `let mut v = vec![1, 2, 3];`, tambahkan `4` dengan `.push(4)`, lalu cetak panjangnya (`4`).",
+        "hint": "Gunakan `v.push(4); println!(\"{}\", v.len());`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let mut v = vec![1, 2, 3];",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let mut v = vec![1, 2, 3];",
+            "    v.push(4);",
+            "    println!(\"{}\", v.len());",
+            "}"
+        ],
+        "explanation": "`.push(4)` menambah elemen di akhir vector sehingga `v.len()` menjadi `4`."
+    },
+    "tips": [
+        "Jika tahu perkiraan jumlah elemen sejak awal, gunakan `Vec::with_capacity(n)` agar mengurangi realokasi memori."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Macro untuk membuat <code>Vec</code> dengan nilai awal adalah ...",
+            "options": [
+                "list![]",
+                "vec![]",
+                "array![]",
+                "new_vec![]"
+            ],
+            "answerKey": "vec![]"
+        },
+        {
+            "type": "mcq",
+            "prompt": "<code>HashMap</code> diimpor dari modul ...",
+            "options": [
+                "std::map",
+                "std::collections::HashMap",
+                "std::hash",
+                "std::dict"
+            ],
+            "answerKey": "std::collections::HashMap"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method <code>map.entry(k).or_insert(0)</code> berguna untuk ...",
+            "options": [
+                "Menghapus key",
+                "Mengambil mutable reference nilai atau menyisipkan 0 jika belum ada",
+                "Mengurutkan HashMap",
+                "Menyalin seluruh map"
+            ],
+            "answerKey": "Mengambil mutable reference nilai atau menyisipkan 0 jika belum ada"
+        }
+    ]
+}

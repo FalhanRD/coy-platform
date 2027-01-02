@@ -1,0 +1,156 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "closure",
+    "order": 21,
+    "title": "Closures & Iterators",
+    "level": "Lanjut",
+    "concept": {
+        "summary": "<p><b>Closure</b> adalah fungsi anonim ringkas (<code>|x| x * 2</code>) yang dapat menangkap variabel dari lingkungan sekitarnya. Dipadukan dengan <b>Iterator</b> (<code>.iter()</code>, <code>.map()</code>, <code>.filter()</code>, <code>.collect()</code>), Rust memungkinkan pemrosesan data bergaya fungsional yang tetap <b>secepat loop manual</b>.</p>",
+        "analogy": "Iterator (`filter`, `map`, `collect`) seperti **mengolah daftar nilai secara bertahap**: saring dulu yang lulus, ubah angkanya, lalu kumpulkan jadi daftar baru — lebih ringkas daripada nulis loop panjang.",
+        "when": [
+            "Mengubah, menyaring, atau menjumlahkan isi `Vec` secara deklaratif dan ringkas.",
+            "Mengirim callback kustom ke fungsi seperti `.sort_by(...)` atau `.retain(...)`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Kombinator iterator yang paling sering dipakai:",
+        "head": [
+            "Method",
+            "Fungsi"
+        ],
+        "rows": [
+            [
+                "`|a, b| a + b`",
+                "Sintaks closure (tipe otomatis di-infer)"
+            ],
+            [
+                "`.iter()` / `.into_iter()`",
+                "Meminjam elemen (`&T`) vs mengambil ownership (`T`)"
+            ],
+            [
+                "`.filter(\\|&&x\\| ...)`",
+                "Menyaring elemen yang memenuhi syarat"
+            ],
+            [
+                "`.map(\\|x\\| ...)`",
+                "Mengubah setiap elemen"
+            ],
+            [
+                "`.collect::<Vec<_>>()` / `.sum()`",
+                "Mengeksekusi iterator (*consumer*) menjadi hasil akhir"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Closure & Menangkap Lingkungan",
+            "caption": "Closure dapat membaca variabel `faktor` dari scope luar.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let faktor = 3;",
+                "    let kali = |x: i32| x * faktor;",
+                "    println!(\"5 x 3 = {}\", kali(5));",
+                "    println!(\"8 x 3 = {}\", kali(8));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Pipeline filter -> map -> collect & sum",
+            "caption": "Ambil bilangan genap, kalikan 10, lalu kumpulkan dan jumlahkan.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let nums = vec![1, 2, 3, 4, 5, 6];",
+                "    let hasil: Vec<i32> = nums.iter()",
+                "        .filter(|&&x| x % 2 == 0)",
+                "        .map(|&x| x * 10)",
+                "        .collect();",
+                "    let total: i32 = hasil.iter().sum();",
+                "    println!(\"Hasil: {:?}, Total: {total}\", hasil);",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa memanggil consumer (`.collect()` / `.sum()`)",
+            "wrong": {
+                "code": [
+                    "let v = vec![1, 2, 3];",
+                    "v.iter().map(|x| x + 1);"
+                ],
+                "note": "Warning: iterator bersifat *lazy* sehingga tidak melakukan apa-apa!"
+            },
+            "right": {
+                "code": [
+                    "let v = vec![1, 2, 3];",
+                    "let baru: Vec<i32> = v.iter().map(|x| x + 1).collect();"
+                ],
+                "note": "Akhiri rantai dengan consumer seperti `.collect()` atau `.sum()`."
+            },
+            "why": "Adaptor seperti `.map()` dan `.filter()` baru dieksekusi saat ditarik oleh consumer."
+        }
+    ],
+    "challenge": {
+        "prompt": "Dari `let v = vec![1, 2, 3, 4];`, kalikan semua elemen dengan `2` lalu hitung totalnya memakai `.iter().map(...).sum::<i32>()` dan cetak (`20`).",
+        "hint": "Tulis `let total: i32 = v.iter().map(|x| x * 2).sum();`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let v = vec![1, 2, 3, 4];",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let v = vec![1, 2, 3, 4];",
+            "    let total: i32 = v.iter().map(|x| x * 2).sum();",
+            "    println!(\"{total}\");",
+            "}"
+        ],
+        "explanation": "`[1,2,3,4]` dikali 2 menjadi `[2,4,6,8]` yang jumlahnya `20`."
+    },
+    "tips": [
+        "Iterator di Rust adalah *zero-cost abstraction* — compiler mengoptimalkannya ke kode mesin setara loop `for` manual."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Mengapa <code>v.iter().map(|x| x * 2);</code> tidak langsung berjalan?",
+            "options": [
+                "Karena syntax salah",
+                "Karena iterator di Rust bersifat lazy",
+                "Karena butuh mut",
+                "Karena map hanya untuk String"
+            ],
+            "answerKey": "Karena iterator di Rust bersifat lazy"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method untuk mengubah hasil iterator kembali menjadi <code>Vec</code> adalah ...",
+            "options": [
+                ".to_list()",
+                ".collect()",
+                ".build()",
+                ".finish()"
+            ],
+            "answerKey": ".collect()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Bentuk penulisan closure yang menerima satu parameter <code>x</code> adalah ...",
+            "options": [
+                "(x) => x + 1",
+                "|x| x + 1",
+                "lambda x: x + 1",
+                "fn(x) { x + 1 }"
+            ],
+            "answerKey": "|x| x + 1"
+        }
+    ]
+}

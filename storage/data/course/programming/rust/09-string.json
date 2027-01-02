@@ -1,0 +1,156 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "string",
+    "order": 5,
+    "title": "String & Teks",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Rust memisahkan dua jenis teks utama: <b><code>&amp;str</code></b> (<i>string slice</i>, teks tetap / pinjaman yang ringan) dan <b><code>String</code></b> (teks milik sendiri di <b>heap</b> yang bisa tumbuh dan diubah). Keduanya selalu valid <b>UTF-8</b>, sehingga aman untuk emoji dan aksara internasional.</p>",
+        "analogy": "`&str` seperti **teks yang cuma dibaca** (misal tulisan di spanduk), sedangkan `String` seperti **catatan di buku sendiri** yang bebas kamu tambah atau ubah isinya.",
+        "when": [
+            "Memakai `&str` untuk teks literal (`\"Halo\"`) dan parameter fungsi yang hanya membaca teks.",
+            "Memakai `String` saat perlu menggabungkan, memodifikasi, atau menyimpan teks dinamis."
+        ]
+    },
+    "anatomy": {
+        "intro": "Operasi teks yang paling sering dipakai:",
+        "head": [
+            "Operasi",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Buat `String`",
+                "`String::from(\"Halo\")` atau `\"Halo\".to_string()`"
+            ],
+            [
+                "Tambah teks",
+                "`s.push_str(\" Rust\")` atau `s.push('!')`"
+            ],
+            [
+                "Gabung tanpa move",
+                "`format!(\"{a} {b}\")`"
+            ],
+            [
+                "Cek & ubah",
+                "`s.len()`, `s.contains(\"Ru\")`, `s.to_uppercase()`, `s.replace(\"a\", \"o\")`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "String vs &str",
+            "caption": "Mengubah `String` dengan `push_str` dan meneruskannya ke fungsi berparameter `&str`.",
+            "language": "rust",
+            "code": [
+                "fn sapa(nama: &str) {",
+                "    println!(\"Halo, {nama}!\");",
+                "}",
+                "",
+                "fn main() {",
+                "    let literal: &str = \"Dunia\";",
+                "    let mut teks = String::from(\"Belajar\");",
+                "    teks.push_str(\" Rust\");",
+                "    sapa(literal);",
+                "    sapa(&teks); // &String otomatis dikonversi ke &str",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "format!, Method & Iterasi .chars()",
+            "caption": "Gunakan `.chars()` untuk menelusuri karakter UTF-8 dengan aman.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let a = String::from(\"COY\");",
+                "    let b = \"Platform\";",
+                "    let gabung = format!(\"{a} - {b}\");",
+                "    println!(\"Gabung: {gabung}\");",
+                "    println!(\"Besar: {}\", gabung.to_uppercase());",
+                "    println!(\"Jumlah char: {}\", gabung.chars().count());",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengindeks `String` dengan `s[0]`",
+            "wrong": {
+                "code": [
+                    "let s = String::from(\"Halo\");",
+                    "let c = s[0];"
+                ],
+                "note": "Compile error: *`String` cannot be indexed by `{integer}`*."
+            },
+            "right": {
+                "code": [
+                    "let s = String::from(\"Halo\");",
+                    "let c = s.chars().next().unwrap();"
+                ],
+                "note": "Gunakan `.chars()` untuk mengambil karakter."
+            },
+            "why": "Karena UTF-8 panjang tiap karakternya bervariasi (1–4 byte), indeks byte langsung bisa memotong karakter di tengah."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat `let mut s = String::from(\"COY\");`, tambahkan `\" Platform\"` dengan `push_str`, lalu cetak.",
+        "hint": "Panggil `s.push_str(\" Platform\");` sebelum `println!(\"{s}\");`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let mut s = String::from(\"COY\");",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let mut s = String::from(\"COY\");",
+            "    s.push_str(\" Platform\");",
+            "    println!(\"{s}\");",
+            "}"
+        ],
+        "explanation": "`push_str` menyambungkan `&str` langsung ke akhir `String` yang mutable."
+    },
+    "tips": [
+        "Di parameter fungsi, pilih `&str` daripada `&String` — fungsi tersebut bisa menerima baik `&String` maupun literal `\"teks\"`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Tipe teks yang datanya dialokasikan di heap dan bisa diubah panjangnya adalah ...",
+            "options": [
+                "&str",
+                "String",
+                "char",
+                "str"
+            ],
+            "answerKey": "String"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Mengapa <code>s[0]</code> tidak diizinkan pada <code>String</code> di Rust?",
+            "options": [
+                "String tidak punya karakter",
+                "UTF-8 berpanjang byte variabel",
+                "Harus pakai mut",
+                "String hanya untuk angka"
+            ],
+            "answerKey": "UTF-8 berpanjang byte variabel"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Cara paling aman menggabungkan beberapa teks tanpa memindahkan ownership adalah ...",
+            "options": [
+                "format!(...)",
+                "concat!",
+                "join_all()",
+                "merge()"
+            ],
+            "answerKey": "format!(...)"
+        }
+    ]
+}
