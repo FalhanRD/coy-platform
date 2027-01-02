@@ -1,0 +1,155 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "func",
+    "order": 9,
+    "level": "Dasar",
+    "title": "Fungsi",
+    "concept": {
+        "summary": "<p>Fungsi di Python didefinisikan dengan <b><code>def</code></b> dan mengembalikan nilai memakai <code>return</code> (jika tanpa <code>return</code>, otomatis mengembalikan <code>None</code>). Python mendukung <b>default parameter</b>, <b>keyword argument</b>, dan <code>*args</code> / <code>**kwargs</code>.</p>",
+        "analogy": "Fungsi adalah **potongan kode bernama** yang bisa dipanggil ulang kapan saja. Dengan nilai default di parameter, kamu bisa memanggilnya secara singkat atau mengirim argumen tambahan bila perlu.",
+        "when": [
+            "Memecah program menjadi fungsi-fungsi kecil yang mudah diuji dan dipakai ulang.",
+            "Mengembalikan beberapa hasil sekaligus sebagai tuple: `return hasil, sisa`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Anatomi `def kuadrat(x: int) -> int:`:",
+        "head": [
+            "Bagian",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`def nama(param=default):`",
+                "Definisi fungsi; nilai default membuat argumen opsional"
+            ],
+            [
+                "`return nilai`",
+                "Mengirim hasil ke pemanggil (bisa banyak nilai: `return a, b`)"
+            ],
+            [
+                "`*args`",
+                "Menangkap jumlah argumen posisi tak terbatas sebagai tuple"
+            ],
+            [
+                "Type hints (`x: int -> int`)",
+                "Opsional untuk dokumentasi & bantuan editor"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Parameter Default & Return Banyak Nilai",
+            "caption": "Fungsi dengan nilai default dan return tuple.",
+            "language": "python",
+            "code": [
+                "def sapa(nama, salam=\"Halo\"):",
+                "    print(f\"{salam}, {nama}!\")",
+                "",
+                "def bagi_sisa(a, b):",
+                "    return a // b, a % b",
+                "",
+                "sapa(\"COY\")",
+                "sapa(\"Budi\", salam=\"Selamat pagi\")",
+                "h, s = bagi_sisa(17, 5)",
+                "print(f\"17 / 5 = {h} sisa {s}\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "*args & Rekursi",
+            "caption": "Menerima banyak argumen sekaligus dan contoh fungsi rekursif.",
+            "language": "python",
+            "code": [
+                "def jumlahkan(*angka):",
+                "    return sum(angka)",
+                "",
+                "def faktorial(n):",
+                "    return 1 if n <= 1 else n * faktorial(n - 1)",
+                "",
+                "print(\"Jumlah:\", jumlahkan(10, 20, 30, 40))",
+                "print(\"5! =\", faktorial(5))"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai list kosong `[]` sebagai default parameter",
+            "wrong": {
+                "code": [
+                    "def tambah(x, daftar=[]):",
+                    "    daftar.append(x)",
+                    "    return daftar"
+                ],
+                "note": "List default yang sama dipakai ulang di setiap panggilan!"
+            },
+            "right": {
+                "code": [
+                    "def tambah(x, daftar=None):",
+                    "    if daftar is None: daftar = []",
+                    "    daftar.append(x)",
+                    "    return daftar"
+                ],
+                "note": "Gunakan `None` lalu buat list baru di dalam fungsi."
+            },
+            "why": "Default parameter di Python dievaluasi **sekali** saat `def` didefinisikan, bukan setiap fungsi dipanggil."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat fungsi `kali(a, b)` yang mengembalikan `a * b`, lalu cetak `kali(6, 7)` (`42`).",
+        "hint": "Tulis `def kali(a, b): return a * b`.",
+        "language": "python",
+        "starter": [
+            "# buat fungsi kali di sini",
+            ""
+        ],
+        "solution": [
+            "def kali(a, b):",
+            "    return a * b",
+            "",
+            "print(kali(6, 7))"
+        ],
+        "explanation": "`return a * b` mengirim hasil perkalian kembali ke `print(...)`."
+    },
+    "tips": [
+        "Tulis docstring `\"\"\"Penjelasan singkat\"\"\"` di baris pertama fungsi agar dokumentasi terbaca otomatis oleh `help()`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Nilai yang dikembalikan fungsi Python jika tidak memiliki statement <code>return</code> adalah ...",
+            "options": [
+                "0",
+                "\"\"",
+                "None",
+                "Error"
+            ],
+            "answerKey": "None"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci untuk mendefinisikan fungsi di Python adalah ...",
+            "options": [
+                "fn",
+                "func",
+                "def",
+                "function"
+            ],
+            "answerKey": "def"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Parameter <code>*args</code> mengumpulkan argumen ke dalam tipe ...",
+            "options": [
+                "list",
+                "tuple",
+                "dict",
+                "set"
+            ],
+            "answerKey": "tuple"
+        }
+    ]
+}

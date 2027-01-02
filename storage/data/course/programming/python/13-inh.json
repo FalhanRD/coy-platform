@@ -1,0 +1,169 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "inh",
+    "order": 13,
+    "level": "Menengah",
+    "title": "Inheritance & Polymorphism",
+    "concept": {
+        "summary": "<p><b>Inheritance (pewarisan)</b> memungkinkan class anak mewarisi atribut dan method class induk dengan sintaks <code>class Anak(Induk):</code> serta memanggil constructor induk lewat <code>super().__init__(...)</code>. <b>Polymorphism</b> memungkinkan objek berbeda merespons method bernama sama secara berbeda (<i>overriding</i> &amp; <i>duck typing</i>).</p>",
+        "analogy": "Pewarisan seperti **anak yang mewarisi sifat dasar dari induknya**, lalu mengubah bagian tertentu sesuai kebutuhannya sendiri (misalnya `Kucing` dan `Anjing` sama-sama `Hewan`, tapi suaranya beda).",
+        "when": [
+            "Menghindari duplikasi kode antar class yang berbagi sifat dasar yang sama.",
+            "Memproses koleksi objek berbeda secara seragam dalam satu loop."
+        ]
+    },
+    "anatomy": {
+        "intro": "Sintaks pewarisan di Python:",
+        "head": [
+            "Sintaks",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`class Kucing(Hewan):`",
+                "`Kucing` mewarisi semua atribut/method `Hewan`"
+            ],
+            [
+                "`super().__init__(nama)`",
+                "Memanggil constructor milik class induk"
+            ],
+            [
+                "Method override",
+                "Menulis ulang method dengan nama sama di class anak"
+            ],
+            [
+                "`isinstance(obj, Hewan)`",
+                "Mengecek apakah objek merupakan turunan `Hewan`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Inheritance, super() & Override",
+            "caption": "Class anak memanggil `super().__init__` dan menimpa method `suara()`.",
+            "language": "python",
+            "code": [
+                "class Hewan:",
+                "    def __init__(self, nama):",
+                "        self.nama = nama",
+                "    def suara(self):",
+                "        return \"...\"",
+                "",
+                "class Kucing(Hewan):",
+                "    def suara(self):",
+                "        return \"Meong\"",
+                "",
+                "class Anjing(Hewan):",
+                "    def suara(self):",
+                "        return \"Guk\"",
+                "",
+                "for h in [Kucing(\"Milo\"), Anjing(\"Rex\")]:",
+                "    print(f\"{h.nama}: {h.suara()}\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Duck Typing (Polymorphism Khas Python)",
+            "caption": "Tidak perlu mewarisi class yang sama — asal punya method `luas()`, bisa diproses bersama.",
+            "language": "python",
+            "code": [
+                "class Lingkaran:",
+                "    def __init__(self, r): self.r = r",
+                "    def luas(self): return 3.14 * self.r * self.r",
+                "",
+                "class Kotak:",
+                "    def __init__(self, s): self.s = s",
+                "    def luas(self): return self.s * self.s",
+                "",
+                "for b in [Lingkaran(2), Kotak(5)]:",
+                "    print(f\"Luas = {b.luas():.2f}\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa memanggil `super().__init__` saat override `__init__`",
+            "wrong": {
+                "code": [
+                    "class Anak(Induk):",
+                    "    def __init__(self, nama, kelas):",
+                    "        self.kelas = kelas  # self.nama tidak pernah dibuat!"
+                ],
+                "note": "AttributeError saat mengakses `self.nama`."
+            },
+            "right": {
+                "code": [
+                    "class Anak(Induk):",
+                    "    def __init__(self, nama, kelas):",
+                    "        super().__init__(nama)",
+                    "        self.kelas = kelas"
+                ],
+                "note": "Panggil `super().__init__(...)` agar inisialisasi induk tetap berjalan."
+            },
+            "why": "Di Python, mendefinisikan `__init__` di anak tidak otomatis memanggil `__init__` milik induk."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat `class Burung(Hewan)` yang menimpa `suara(self)` mengembalikan `\"Cuit\"`, lalu cetak `Burung(\"Pipit\").suara()`.",
+        "hint": "Warisi `Hewan` lalu definisikan `def suara(self): return \"Cuit\"`.",
+        "language": "python",
+        "starter": [
+            "class Hewan:",
+            "    def __init__(self, nama): self.nama = nama",
+            "    def suara(self): return \"...\"",
+            ""
+        ],
+        "solution": [
+            "class Hewan:",
+            "    def __init__(self, nama): self.nama = nama",
+            "    def suara(self): return \"...\"",
+            "",
+            "class Burung(Hewan):",
+            "    def suara(self): return \"Cuit\"",
+            "",
+            "print(Burung(\"Pipit\").suara())"
+        ],
+        "explanation": "Method `suara()` pada `Burung` menimpa implementasi bawaan dari `Hewan`."
+    },
+    "tips": [
+        "Gunakan komposisi (*has-a*) jika hubungan antar class bukan *is-a* yang kuat — lebih fleksibel daripada pewarisan terlalu dalam."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Cara memanggil constructor class induk dari class anak di Python adalah ...",
+            "options": [
+                "parent.__init__()",
+                "super().__init__()",
+                "base()",
+                "Induk.new()"
+            ],
+            "answerKey": "super().__init__()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi bawaan untuk mengecek apakah <code>obj</code> adalah instance dari class <code>A</code> adalah ...",
+            "options": [
+                "typeof(obj, A)",
+                "isinstance(obj, A)",
+                "is_a(obj, A)",
+                "obj instanceof A"
+            ],
+            "answerKey": "isinstance(obj, A)"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Menulis ulang method milik class induk di class anak disebut ...",
+            "options": [
+                "Overloading",
+                "Overriding",
+                "Shadowing",
+                "Casting"
+            ],
+            "answerKey": "Overriding"
+        }
+    ]
+}

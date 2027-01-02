@@ -1,0 +1,170 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "oop",
+    "order": 12,
+    "level": "Menengah",
+    "title": "OOP: Class & Object",
+    "concept": {
+        "summary": "<p>Pemrograman Berorientasi Objek di Python menggunakan <b><code>class</code></b>. Constructor ditulis dengan method khusus <b><code>__init__(self, ...)</code></b>, dan setiap method instance wajib menerima <code>self</code> sebagai parameter pertama (sepadan dengan <code>this</code> di Java/C++ atau <code>&amp;self</code> di Rust).</p>",
+        "analogy": "**Class** adalah rancangan dasarnya (misal rancangan objek Persegi), **object** adalah hasil jadinya, dan `__init__` adalah langkah awal untuk mengisi nilai saat objek baru dibuat.",
+        "when": [
+            "Mengelompokkan data (atribut) dan perilaku (method) dalam satu entitas.",
+            "Membuat representasi string yang rapi menggunakan `__str__`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Komponen utama class di Python:",
+        "head": [
+            "Bagian",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`class Persegi:`",
+                "Definisi kelas (konvensi `PascalCase`)"
+            ],
+            [
+                "`def __init__(self, sisi):`",
+                "Constructor otomatis dipanggil saat `Persegi(5)` dibuat"
+            ],
+            [
+                "`self.sisi = sisi`",
+                "Atribut milik instance tersebut"
+            ],
+            [
+                "`def __str__(self):`",
+                "Mengatur tampilan saat objek dicetak dengan `print(obj)`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Class, __init__ & Method",
+            "caption": "Membuat class `Persegi` yang sebanding dengan `struct Persegi` di Rust dan class di Java.",
+            "language": "python",
+            "code": [
+                "class Persegi:",
+                "    def __init__(self, sisi):",
+                "        self.sisi = sisi",
+                "",
+                "    def luas(self):",
+                "        return self.sisi * self.sisi",
+                "",
+                "    def __str__(self):",
+                "        return f\"Persegi(sisi={self.sisi})\"",
+                "",
+                "p = Persegi(6)",
+                "print(p, \"-> luas =\", p.luas())"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Encapsulation & @property",
+            "caption": "Menjaga validitas saldo memakai atribut `_saldo` dan properti.",
+            "language": "python",
+            "code": [
+                "class Dompet:",
+                "    def __init__(self, saldo=0):",
+                "        self._saldo = max(0, saldo)",
+                "",
+                "    @property",
+                "    def saldo(self):",
+                "        return self._saldo",
+                "",
+                "    def setor(self, jumlah):",
+                "        if jumlah > 0:",
+                "            self._saldo += jumlah",
+                "",
+                "d = Dompet(10000)",
+                "d.setor(5000)",
+                "print(\"Saldo:\", d.saldo)"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa menulis `self` di parameter method",
+            "wrong": {
+                "code": [
+                    "class A:",
+                    "    def halo():",
+                    "        print(\"Hi\")",
+                    "A().halo()"
+                ],
+                "note": "TypeError: *takes 0 positional arguments but 1 was given*."
+            },
+            "right": {
+                "code": [
+                    "class A:",
+                    "    def halo(self):",
+                    "        print(\"Hi\")",
+                    "A().halo()"
+                ],
+                "note": "Sertakan `self` sebagai parameter pertama setiap method instance."
+            },
+            "why": "Python otomatis mengirim instance `obj` sebagai argumen pertama saat `obj.halo()` dipanggil."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat class `PersegiPanjang` dengan `__init__(self, p, l)` dan method `luas(self)`, lalu cetak luas untuk `p=8, l=5` (`40`).",
+        "hint": "Simpan `self.p = p` dan `self.l = l`, lalu kembalikan `self.p * self.l`.",
+        "language": "python",
+        "starter": [
+            "class PersegiPanjang:",
+            "    pass",
+            ""
+        ],
+        "solution": [
+            "class PersegiPanjang:",
+            "    def __init__(self, p, l):",
+            "        self.p = p",
+            "        self.l = l",
+            "    def luas(self):",
+            "        return self.p * self.l",
+            "",
+            "print(PersegiPanjang(8, 5).luas())"
+        ],
+        "explanation": "`__init__` menyimpan panjang dan lebar di instance agar bisa dihitung oleh `luas()`."
+    },
+    "tips": [
+        "Untuk class yang hanya menyimpan data, Python menyediakan `@dataclass` (dari modul `dataclasses`) yang otomatis membuat `__init__` dan `__repr__`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Nama method constructor pada class Python adalah ...",
+            "options": [
+                "constructor",
+                "__init__",
+                "new",
+                "create"
+            ],
+            "answerKey": "__init__"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Parameter pertama yang wajib ada pada method instance di Python adalah ...",
+            "options": [
+                "this",
+                "self",
+                "me",
+                "obj"
+            ],
+            "answerKey": "self"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method khusus untuk mengatur teks output saat objek dicetak dengan <code>print()</code> adalah ...",
+            "options": [
+                "__print__",
+                "__str__",
+                "toString",
+                "__show__"
+            ],
+            "answerKey": "__str__"
+        }
+    ]
+}

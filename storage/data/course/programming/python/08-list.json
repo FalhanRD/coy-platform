@@ -1,0 +1,145 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "list",
+    "order": 8,
+    "level": "Dasar",
+    "title": "List & Tuple",
+    "concept": {
+        "summary": "<p><b>List (<code>[...]</code>)</b> adalah kumpulan elemen berurutan yang <b>mutable</b> (bisa ditambah, dihapus, dan diubah) dengan ukuran dinamis — setara gabungan Array + ArrayList di Java. <b>Tuple (<code>(...)</code>)</b> mirip list tetapi bersifat <b>immutable</b> sehingga cocok untuk data tetap atau return banyak nilai.</p>",
+        "analogy": "**List** seperti daftar belanja yang bebas kamu tambah, ubah, atau hapus isinya. **Tuple** mirip list, tapi isinya dikunci supaya tidak sengaja berubah.",
+        "when": [
+            "Menyimpan daftar data yang jumlahnya berubah-ubah (`list`).",
+            "Mengelompokkan koordinat `(x, y)` atau mengembalikan beberapa nilai dari fungsi (`tuple`)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Operasi utama pada List dan Tuple:",
+        "head": [
+            "Operasi",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Buat & akses",
+                "`a = [10, 20, 30]`, `a[0]`, `a[-1]`, `a[1:3]`"
+            ],
+            [
+                "Tambah & hapus",
+                "`a.append(40)`, `a.pop()`, `a.remove(20)`"
+            ],
+            [
+                "Urut & agregat",
+                "`a.sort()`, `len(a)`, `sum(a)`, `min(a)`, `max(a)`"
+            ],
+            [
+                "Tuple unpacking",
+                "`x, y = (10, 20)`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "List: append, pop, sort & slicing",
+            "caption": "Memodifikasi dan mengurutkan daftar nilai.",
+            "language": "python",
+            "code": [
+                "nilai = [80, 95, 70]",
+                "nilai.append(90)",
+                "nilai.sort()",
+                "print(\"Terurut:\", nilai)",
+                "print(\"Tertinggi:\", nilai[-1], \"| Total:\", sum(nilai))"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Tuple & Unpacking",
+            "caption": "Membongkar elemen tuple langsung ke beberapa variabel.",
+            "language": "python",
+            "code": [
+                "profil = (\"Dina\", 21, 3.92)",
+                "nama, umur, ipk = profil",
+                "print(f\"{nama}, {umur} tahun, IPK {ipk}\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Menyalin list dengan `b = a` (bukan salinan terpisah)",
+            "wrong": {
+                "code": [
+                    "a = [1, 2, 3]",
+                    "b = a",
+                    "b.append(4)",
+                    "print(a)  # ikut jadi [1, 2, 3, 4]!"
+                ],
+                "note": "`a` dan `b` menunjuk ke objek list yang sama."
+            },
+            "right": {
+                "code": [
+                    "a = [1, 2, 3]",
+                    "b = a.copy()",
+                    "b.append(4)",
+                    "print(a, b)"
+                ],
+                "note": "Gunakan `.copy()` atau `a[:]` untuk membuat salinan independen."
+            },
+            "why": "Assignment list hanya menyalin referensi, bukan isinya."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat `angka = [4, 8, 12, 16]`, tambahkan `20` dengan `.append(20)`, lalu cetak elemen pertama dan terakhir dalam format `4 dan 20`.",
+        "hint": "Gunakan `angka[0]` dan `angka[-1]`.",
+        "language": "python",
+        "starter": [
+            "angka = [4, 8, 12, 16]",
+            ""
+        ],
+        "solution": [
+            "angka = [4, 8, 12, 16]",
+            "angka.append(20)",
+            "print(f\"{angka[0]} dan {angka[-1]}\")"
+        ],
+        "explanation": "`.append(20)` menambah di akhir sehingga `angka[-1]` menjadi `20`."
+    },
+    "tips": [
+        "Tuple satu elemen wajib memakai koma di belakang: `t = (5,)` — tanpa koma `(5)` hanya dianggap angka `5`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Perbedaan utama List dan Tuple di Python adalah ...",
+            "options": [
+                "List mutable, Tuple immutable",
+                "Tuple mutable, List immutable",
+                "List hanya untuk angka",
+                "Tuple tidak bisa diindeks"
+            ],
+            "answerKey": "List mutable, Tuple immutable"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method untuk menambahkan elemen di akhir List adalah ...",
+            "options": [
+                ".push()",
+                ".add()",
+                ".append()",
+                ".insert_end()"
+            ],
+            "answerKey": ".append()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Cara membuat salinan terpisah dari list <code>a</code> adalah ...",
+            "options": [
+                "b = a",
+                "b = a.copy()",
+                "b = clone(a)",
+                "b = new(a)"
+            ],
+            "answerKey": "b = a.copy()"
+        }
+    ]
+}

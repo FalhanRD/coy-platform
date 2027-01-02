@@ -1,0 +1,151 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "var",
+    "order": 2,
+    "level": "Dasar",
+    "title": "Variabel & Tipe Data",
+    "concept": {
+        "summary": "<p>Python bersifat <b>dynamically typed</b>: kamu cukup menulis <code>nama = \"COY\"</code> tanpa menyebutkan tipe data di depan. Tipe dasar utama meliputi <code>int</code> (bilangan bulat), <code>float</code> (desimal), <code>str</code> (teks), <code>bool</code> (<code>True</code>/<code>False</code>), dan <code>None</code>.</p>",
+        "analogy": "Variabel di Python seperti **stiker nama** yang ditempel ke sebuah nilai. Kamu tidak perlu menyebutkan tipenya di depan, Python otomatis tahu apakah itu angka, teks, atau boolean.",
+        "when": [
+            "Menyimpan data angka, teks, dan status dengan cepat.",
+            "Memeriksa tipe data saat runtime memakai `type(x)` atau mengonversi memakai `int()`, `float()`, `str()`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Tipe data dasar di Python:",
+        "head": [
+            "Tipe",
+            "Contoh",
+            "Catatan"
+        ],
+        "rows": [
+            [
+                "`int`",
+                "`umur = 20`",
+                "Ukuran bilangan bulat tak terbatas (tidak overflow)"
+            ],
+            [
+                "`float`",
+                "`ipk = 3.85`",
+                "Bilangan desimal"
+            ],
+            [
+                "`str`",
+                "`nama = \"Ani\"`",
+                "Teks dengan kutip tunggal atau ganda"
+            ],
+            [
+                "`bool`",
+                "`lulus = True`",
+                "Huruf awal **wajib kapital**: `True` / `False`"
+            ],
+            [
+                "`None`",
+                "`hasil = None`",
+                "Menandakan belum ada nilai"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Deklarasi & type()",
+            "caption": "Python otomatis mengenali tipe dari nilai yang diberikan.",
+            "language": "python",
+            "code": [
+                "nama = \"Budi\"",
+                "umur = 20",
+                "ipk = 3.9",
+                "aktif = True",
+                "print(nama, type(nama).__name__)",
+                "print(umur, ipk, aktif)"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Konversi Tipe (Type Casting)",
+            "caption": "Mengubah string angka menjadi `int` atau `float` sebelum dihitung.",
+            "language": "python",
+            "code": [
+                "teks = \"25\"",
+                "angka = int(teks) + 5",
+                "desimal = float(angka)",
+                "print(f\"Angka: {angka}, Desimal: {desimal}\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Menulis `true` / `false` huruf kecil",
+            "wrong": {
+                "code": [
+                    "aktif = true"
+                ],
+                "note": "NameError: `true` tidak dikenal."
+            },
+            "right": {
+                "code": [
+                    "aktif = True"
+                ],
+                "note": "Gunakan `True` dan `False` dengan huruf awal besar."
+            },
+            "why": "Di Python, boolean literal bersifat case-sensitive: `True` dan `False`."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat variabel `angka = 7`, tambahkan `3`, lalu cetak nilainya (`10`).",
+        "hint": "Gunakan `angka = 7`, lalu `angka += 3`, lalu `print(angka)`.",
+        "language": "python",
+        "starter": [
+            "angka = 7",
+            ""
+        ],
+        "solution": [
+            "angka = 7",
+            "angka += 3",
+            "print(angka)"
+        ],
+        "explanation": "Variabel di Python secara default bisa diubah nilainya (mutable) tanpa kata kunci tambahan."
+    },
+    "tips": [
+        "Gunakan penamaan `snake_case` untuk variabel (`total_nilai`, `nama_depan`) sesuai standar PEP 8."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Penulisan nilai boolean yang benar di Python adalah ...",
+            "options": [
+                "true / false",
+                "TRUE / FALSE",
+                "True / False",
+                "1 / 0 saja"
+            ],
+            "answerKey": "True / False"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi untuk mengubah string <code>\"42\"</code> menjadi bilangan bulat adalah ...",
+            "options": [
+                "parseInt(\"42\")",
+                "int(\"42\")",
+                "to_int(\"42\")",
+                "num(\"42\")"
+            ],
+            "answerKey": "int(\"42\")"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>type(3.14)</code> adalah ...",
+            "options": [
+                "int",
+                "float",
+                "double",
+                "str"
+            ],
+            "answerKey": "float"
+        }
+    ]
+}

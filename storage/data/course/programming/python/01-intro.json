@@ -1,0 +1,133 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "intro",
+    "order": 1,
+    "level": "Dasar",
+    "title": "Pengantar Python",
+    "concept": {
+        "summary": "<p><b>Python</b> adalah bahasa pemrograman berorientasi keterbacaan dengan sintaks ringkas. Tidak perlu <code>class Main</code>, titik koma (<code>;</code>), atau kurung kurawal (<code>{}</code>) — struktur blok kode ditentukan oleh <b>indentasi</b> (umumnya 4 spasi).</p>",
+        "analogy": "Menulis Python mirip menulis **langkah-langkah di kertas catatan**: tidak perlu banyak simbol kurung atau titik koma, cukup rapikan barisnya dengan spasi.",
+        "when": [
+            "Membuat skrip cepat, automasi, backend web, data science, dan AI.",
+            "Mempelajari logika pemrograman tanpa terbebani sintaks panjang."
+        ]
+    },
+    "anatomy": {
+        "intro": "Elemen dasar program pertama Python:",
+        "head": [
+            "Bagian",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`print(\"...\")`",
+                "Mencetak teks atau nilai ke terminal + baris baru"
+            ],
+            [
+                "`# komentar`",
+                "Komentar satu baris yang diabaikan interpreter"
+            ],
+            [
+                "Indentasi (4 spasi)",
+                "Menentukan blok kode (pengganti `{ ... }` di Java/C++/Rust)"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Hello World",
+            "caption": "Cukup satu baris `print()` tanpa kerangka `main`.",
+            "language": "python",
+            "code": [
+                "print(\"Halo, Python!\")",
+                "print(\"Belajar dasar di COY\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "sep, end & Komentar",
+            "caption": "Mengatur pemisah (`sep`) dan akhiran (`end`) pada `print()`.",
+            "language": "python",
+            "code": [
+                "# end=\"\" membuat print berikutnya tetap di baris yang sama",
+                "print(\"Python\", end=\" \")",
+                "print(\"itu\", \"ringkas!\", sep=\" -> \")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Indentasi tidak rata (IndentationError)",
+            "wrong": {
+                "code": [
+                    "print(\"Baris 1\")",
+                    "  print(\"Baris 2\")"
+                ],
+                "note": "Error: *IndentationError: unexpected indent*."
+            },
+            "right": {
+                "code": [
+                    "print(\"Baris 1\")",
+                    "print(\"Baris 2\")"
+                ],
+                "note": "Baris selevel wajib rata di kolom yang sama."
+            },
+            "why": "Python memakai spasi di awal baris untuk membaca struktur blok program."
+        }
+    ],
+    "challenge": {
+        "prompt": "Cetak 2 baris: baris pertama `Halo Python!` dan baris kedua `Saya siap belajar.`.",
+        "hint": "Gunakan dua `print(...)`.",
+        "language": "python",
+        "starter": [
+            "# tulis kodemu di sini",
+            ""
+        ],
+        "solution": [
+            "print(\"Halo Python!\")",
+            "print(\"Saya siap belajar.\")"
+        ],
+        "explanation": "Setiap pemanggilan `print()` otomatis diakhiri baris baru (`\\n`)."
+    },
+    "tips": [
+        "Selalu gunakan 4 spasi (jangan campur Tab dan Spasi) agar tidak terkena `TabError`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Pengganti kurung kurawal <code>{}</code> untuk menandai blok kode di Python adalah ...",
+            "options": [
+                "Titik koma",
+                "Indentasi (spasi)",
+                "Tanda kutip",
+                "begin/end"
+            ],
+            "answerKey": "Indentasi (spasi)"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Simbol komentar satu baris di Python adalah ...",
+            "options": [
+                "//",
+                "#",
+                "--",
+                "/*"
+            ],
+            "answerKey": "#"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi bawaan untuk menampilkan output ke terminal adalah ...",
+            "options": [
+                "echo()",
+                "println!()",
+                "print()",
+                "console.log()"
+            ],
+            "answerKey": "print()"
+        }
+    ]
+}

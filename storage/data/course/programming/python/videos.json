@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "channel": "Kelas Terbuka & Programmer Zaman Now",
+  "modules": {
+    "intro": [
+      {
+        "title": "Apa Itu Python?",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=iA8lLwmtKQM",
+        "videoId": "iA8lLwmtKQM",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 01"
+      }
+    ],
+    "var": [
+      {
+        "title": "Mengenal Variabel",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=gxmTFXfrMzk",
+        "videoId": "gxmTFXfrMzk",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 04"
+      }
+    ],
+    "input": [
+      {
+        "title": "Mengambil Input Data dari User",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=Ar1xxIsyuvI",
+        "videoId": "Ar1xxIsyuvI",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 07"
+      }
+    ],
+    "op": [
+      {
+        "title": "Operasi Aritmatika",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=RoDGGTWbKK4",
+        "videoId": "RoDGGTWbKK4",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 08"
+      }
+    ],
+    "str": [
+      {
+        "title": "Operasi dan Manipulasi String (Part 1)",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=MPvC9uWATLI",
+        "videoId": "MPvC9uWATLI",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 16"
+      }
+    ],
+    "if": [
+      {
+        "title": "IF dan ELSE Statement",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=rF8rh40z_X0",
+        "videoId": "rF8rh40z_X0",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 21"
+      }
+    ],
+    "loop": [
+      {
+        "title": "For Loop (Perulangan)",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=Z4qfMhx4XzQ",
+        "videoId": "Z4qfMhx4XzQ",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 24"
+      }
+    ],
+    "list": [
+      {
+        "title": "Manipulasi List",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=Xqvui6Bmrj0",
+        "videoId": "Xqvui6Bmrj0",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 30"
+      },
+      {
+        "title": "List, Tuple, Set & Dictionary",
+        "channel": "Alfian Learning Center",
+        "url": "https://www.youtube.com/watch?v=BfGO_qXIO9M",
+        "videoId": "BfGO_qXIO9M",
+        "start": 0,
+        "end": 0,
+        "label": "Ringkasan"
+      }
+    ],
+    "func": [
+      {
+        "title": "Pengenalan Fungsi",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=ywE2eqG3-kc",
+        "videoId": "ywE2eqG3-kc",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 44"
+      }
+    ],
+    "dict": [
+      {
+        "title": "Latihan Dictionary Part 1",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=WLHNJCW62qo",
+        "videoId": "WLHNJCW62qo",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 43a"
+      }
+    ],
+    "comp": [
+      {
+        "title": "Anonymous dan Lambda Function",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=pZye35-Nx4o",
+        "videoId": "pZye35-Nx4o",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 52"
+      }
+    ],
+    "oop": [
+      {
+        "title": "Pengenalan OOP",
+        "channel": "Programmer Zaman Now · Python OOP",
+        "url": "https://www.youtube.com/watch?v=OZei4JKgfFw&t=89s",
+        "videoId": "OZei4JKgfFw",
+        "start": 89,
+        "end": 638,
+        "label": "01:29",
+        "endLabel": "10:38"
+      },
+      {
+        "title": "Class dan Object",
+        "channel": "Programmer Zaman Now · Python OOP",
+        "url": "https://www.youtube.com/watch?v=OZei4JKgfFw&t=818s",
+        "videoId": "OZei4JKgfFw",
+        "start": 818,
+        "end": 2018,
+        "label": "13:38",
+        "endLabel": "33:38"
+      },
+      {
+        "title": "Constructor & Special Methods",
+        "channel": "Programmer Zaman Now · Python OOP",
+        "url": "https://www.youtube.com/watch?v=OZei4JKgfFw&t=2018s",
+        "videoId": "OZei4JKgfFw",
+        "start": 2018,
+        "end": 2692,
+        "label": "33:38",
+        "endLabel": "44:52"
+      }
+    ],
+    "inh": [
+      {
+        "title": "Inheritance",
+        "channel": "Programmer Zaman Now · Python OOP",
+        "url": "https://www.youtube.com/watch?v=OZei4JKgfFw&t=4318s",
+        "videoId": "OZei4JKgfFw",
+        "start": 4318,
+        "end": 5922,
+        "label": "01:11:58",
+        "endLabel": "01:38:42"
+      },
+      {
+        "title": "Polymorphism",
+        "channel": "Programmer Zaman Now · Python OOP",
+        "url": "https://www.youtube.com/watch?v=OZei4JKgfFw&t=5922s",
+        "videoId": "OZei4JKgfFw",
+        "start": 5922,
+        "end": 7222,
+        "label": "01:38:42",
+        "endLabel": "02:00:22"
+      }
+    ],
+    "error": [
+      {
+        "title": "Exception Handling",
+        "channel": "Programmer Zaman Now · Python OOP",
+        "url": "https://www.youtube.com/watch?v=OZei4JKgfFw&t=7222s",
+        "videoId": "OZei4JKgfFw",
+        "start": 7222,
+        "end": 8032,
+        "label": "02:00:22",
+        "endLabel": "02:13:52"
+      },
+      {
+        "title": "Try and Exception",
+        "channel": "Kelas Terbuka · Belajar Python",
+        "url": "https://www.youtube.com/watch?v=WSCQt2x1bcU",
+        "videoId": "WSCQt2x1bcU",
+        "start": 0,
+        "end": 0,
+        "label": "Praktik #35"
+      }
+    ],
+    "file": [
+      {
+        "title": "Read External File (Open & With)",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=9xiuFrL0wSw",
+        "videoId": "9xiuFrL0wSw",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 64"
+      },
+      {
+        "title": "Write External File",
+        "channel": "Kelas Terbuka · Belajar Python [Dasar]",
+        "url": "https://www.youtube.com/watch?v=3FfNwPIAtNw",
+        "videoId": "3FfNwPIAtNw",
+        "start": 0,
+        "end": 0,
+        "label": "Ep. 65"
+      }
+    ]
+  }
+}

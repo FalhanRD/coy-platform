@@ -1,0 +1,147 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "loop",
+    "order": 7,
+    "level": "Dasar",
+    "title": "Perulangan (Loops)",
+    "concept": {
+        "summary": "<p>Python memiliki <b><code>for</code></b> (untuk mengiterasi <code>range()</code>, string, atau koleksi secara langsung) dan <b><code>while</code></b> (berulang selama kondisi <code>True</code>). Gunakan <code>break</code> untuk berhenti lebih awal dan <code>continue</code> untuk melompati satu iterasi.</p>",
+        "analogy": "Perulangan seperti **mengulang lagu di playlist**: `for` dipakai saat kamu sudah tahu daftar atau jumlah putarannya (`range`), sedangkan `while` terus berulang selama kondisinya masih `True`.",
+        "when": [
+            "Mengulang aksi sejumlah tertentu dengan `range(start, stop, step)`.",
+            "Menelusuri elemen sekaligus nomor indeksnya memakai `enumerate(koleksi)`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Pola `range()` dan loop di Python:",
+        "head": [
+            "Sintaks",
+            "Hasil"
+        ],
+        "rows": [
+            [
+                "`range(5)`",
+                "`0, 1, 2, 3, 4` (batas akhir tidak ikut)"
+            ],
+            [
+                "`range(1, 6)`",
+                "`1, 2, 3, 4, 5`"
+            ],
+            [
+                "`range(10, 0, -2)`",
+                "`10, 8, 6, 4, 2` (langkah mundur)"
+            ],
+            [
+                "`for idx, val in enumerate(daftar):`",
+                "Mendapat indeks dan nilai sekaligus"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "for & range()",
+            "caption": "Mengulang maju dan mundur dengan `range()`.",
+            "language": "python",
+            "code": [
+                "for i in range(1, 4):",
+                "    print(f\"Maju: {i}\")",
+                "for i in range(3, 0, -1):",
+                "    print(f\"Mundur: {i}\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "while, continue & enumerate()",
+            "caption": "Melewati bilangan genap dan menampilkan indeks + isi list.",
+            "language": "python",
+            "code": [
+                "n = 0",
+                "while n < 6:",
+                "    n += 1",
+                "    if n % 2 == 0:",
+                "        continue",
+                "    print(\"Ganjil:\", n)",
+                "",
+                "for i, bahasa in enumerate([\"Java\", \"Python\", \"Rust\"], start=1):",
+                "    print(f\"{i}. {bahasa}\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengira `range(1, 5)` menyertakan angka `5`",
+            "wrong": {
+                "code": [
+                    "for i in range(1, 5):",
+                    "    print(i)  # hanya 1..4"
+                ],
+                "note": "Angka 5 tidak tercetak."
+            },
+            "right": {
+                "code": [
+                    "for i in range(1, 6):",
+                    "    print(i)  # 1..5"
+                ],
+                "note": "Batas akhir `range` selalu eksklusif (`stop - 1`)."
+            },
+            "why": "Sama seperti `1..5` di Rust, batas akhir `range(a, b)` berhenti sebelum `b`."
+        }
+    ],
+    "challenge": {
+        "prompt": "Hitung jumlah angka dari `1` sampai `5` memakai `for` dan `range`, lalu cetak hasilnya (`15`).",
+        "hint": "Gunakan `for i in range(1, 6): total += i`.",
+        "language": "python",
+        "starter": [
+            "total = 0",
+            ""
+        ],
+        "solution": [
+            "total = 0",
+            "for i in range(1, 6):",
+            "    total += i",
+            "print(total)"
+        ],
+        "explanation": "`range(1, 6)` menghasilkan `1, 2, 3, 4, 5` sehingga totalnya `15`."
+    },
+    "tips": [
+        "Untuk menjumlahkan rentang secara singkat, Python juga punya fungsi bawaan `sum(range(1, 6))`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Angka yang dihasilkan oleh <code>range(1, 4)</code> adalah ...",
+            "options": [
+                "1, 2, 3, 4",
+                "1, 2, 3",
+                "0, 1, 2, 3",
+                "2, 3, 4"
+            ],
+            "answerKey": "1, 2, 3"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi bawaan untuk mendapatkan indeks dan elemen sekaligus saat iterasi adalah ...",
+            "options": [
+                "index()",
+                "enumerate()",
+                "zip()",
+                "count()"
+            ],
+            "answerKey": "enumerate()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci untuk langsung melompat ke iterasi berikutnya adalah ...",
+            "options": [
+                "skip",
+                "next",
+                "continue",
+                "pass"
+            ],
+            "answerKey": "continue"
+        }
+    ]
+}

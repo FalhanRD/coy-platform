@@ -1,0 +1,145 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "input",
+    "order": 3,
+    "level": "Dasar",
+    "title": "Input & Output Terminal",
+    "concept": {
+        "summary": "<p>Untuk menampilkan teks berformat secara bersih, Python menyediakan <b>f-string</b> (<code>f\"Halo {nama}\"</code>). Untuk membaca masukan pengguna dari keyboard/stdin, gunakan fungsi <b><code>input()</code></b> — hasilnya selalu bertipe <code>str</code> sehingga perlu dikonversi dengan <code>int()</code> atau <code>float()</code> jika ingin dihitung.</p>",
+        "analogy": "`input()` selalu menerima ketikan pengguna sebagai **teks mentah**, jadi kalau mau dihitung harus diubah dulu ke `int()` atau `float()`. Untuk mencetak rapi, tinggal pakai f-string `f\"Halo {nama}\"`.",
+        "when": [
+            "Menampilkan angka desimal rapi (`f\"{nilai:.2f}\"`) di terminal.",
+            "Membaca input baris demi baris pada program interaktif atau soal coding."
+        ]
+    },
+    "anatomy": {
+        "intro": "Format output dan pola membaca input:",
+        "head": [
+            "Sintaks",
+            "Fungsi"
+        ],
+        "rows": [
+            [
+                "`f\"Halo, {nama}!\"`",
+                "f-string: menyisipkan ekspresi/variabel langsung di dalam string"
+            ],
+            [
+                "`f\"{x:.2f}\"`",
+                "Format bilangan float 2 angka di belakang koma"
+            ],
+            [
+                "`s = input()`",
+                "Membaca satu baris input sebagai `str`"
+            ],
+            [
+                "`n = int(input())`",
+                "Membaca satu baris lalu mengubahnya ke `int`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "f-string & Format Angka",
+            "caption": "Menyisipkan variabel, ekspresi, dan pembulatan desimal.",
+            "language": "python",
+            "code": [
+                "kota = \"Jakarta\"",
+                "tahun = 2026",
+                "ipk = 3.876",
+                "print(f\"Kota: {kota}, Tahun: {tahun}\")",
+                "print(f\"IPK: {ipk:.2f}, 2+3 = {2 + 3}\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Membaca Input Aman",
+            "caption": "Membaca teks dari stdin dengan fallback jika stdin kosong.",
+            "language": "python",
+            "code": [
+                "import sys",
+                "baris = sys.stdin.readline().strip()",
+                "nama = baris if baris else \"Tamu\"",
+                "print(f\"Selamat datang, {nama}!\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Menjumlahkan hasil `input()` tanpa konversi `int()`",
+            "wrong": {
+                "code": [
+                    "a = \"5\"  # misal dari input()",
+                    "b = \"3\"",
+                    "print(a + b)  # hasil \"53\", bukan 8!"
+                ],
+                "note": "Operator `+` pada `str` menggabungkan teks, bukan menjumlahkan angka."
+            },
+            "right": {
+                "code": [
+                    "a = int(\"5\")",
+                    "b = int(\"3\")",
+                    "print(a + b)  # 8"
+                ],
+                "note": "Konversi dulu ke `int()` atau `float()`."
+            },
+            "why": "`input()` selalu mengembalikan `str`."
+        }
+    ],
+    "challenge": {
+        "prompt": "Cetak `Kota: Jakarta, Tahun: 2026` menggunakan f-string dan variabel `kota` serta `tahun`.",
+        "hint": "Gunakan `print(f\"Kota: {kota}, Tahun: {tahun}\")`.",
+        "language": "python",
+        "starter": [
+            "kota = \"Jakarta\"",
+            "tahun = 2026",
+            ""
+        ],
+        "solution": [
+            "kota = \"Jakarta\"",
+            "tahun = 2026",
+            "print(f\"Kota: {kota}, Tahun: {tahun}\")"
+        ],
+        "explanation": "Huruf `f` di depan tanda kutip mengaktifkan interpolasi variabel di dalam `{...}`."
+    },
+    "tips": [
+        "Gunakan `f\"{x=}\"` (Python 3.8+) untuk debugging cepat — langsung mencetak `x=42`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Tipe data yang selalu dikembalikan oleh <code>input()</code> adalah ...",
+            "options": [
+                "int",
+                "str",
+                "float",
+                "bool"
+            ],
+            "answerKey": "str"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Cara memformat <code>ipk = 3.876</code> menjadi 2 angka desimal dengan f-string adalah ...",
+            "options": [
+                "f\"{ipk:2}\"",
+                "f\"{ipk:.2f}\"",
+                "f\"{ipk%2}\"",
+                "f\"{round2(ipk)}\""
+            ],
+            "answerKey": "f\"{ipk:.2f}\""
+        },
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>\"5\" + \"3\"</code> di Python adalah ...",
+            "options": [
+                "8",
+                "\"53\"",
+                "Error",
+                "53.0"
+            ],
+            "answerKey": "\"53\""
+        }
+    ]
+}

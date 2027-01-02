@@ -1,0 +1,132 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "dict",
+    "order": 10,
+    "level": "Menengah",
+    "title": "Dictionary & Set",
+    "concept": {
+        "summary": "<p><b>Dictionary (<code>dict</code>)</b> menyimpan pasangan <b>key-value</b> (mirip <code>HashMap</code> di Java/Rust) untuk pencarian cepat berdasarkan kunci. <b>Set (<code>set</code>)</b> adalah kumpulan elemen <b>unik tanpa duplikat</b> yang mendukung operasi himpunan (irisan, gabungan, selisih).</p>",
+        "analogy": "`dict` seperti **buku kontak**: kamu cari nomor langsung lewat namanya (key), bukan menelusuri dari atas. `set` seperti **daftar hadir unik** — nama yang muncul dua kali tetap dihitung satu.",
+        "when": [
+            "Menyimpan data berstruktur seperti profil user, konfigurasi, atau frekuensi kata (`dict`).",
+            "Menghapus duplikat dari list atau mencari irisan dua kelompok data (`set`)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Operasi utama Dictionary dan Set:",
+        "head": [
+            "Tipe",
+            "Operasi"
+        ],
+        "rows": [
+            [
+                "`dict`",
+                "`d = {\"a\": 1}`, `d.get(\"b\", 0)`, `d.items()`, `d.keys()`, `d.values()`"
+            ],
+            [
+                "`set`",
+                "`s = {1, 2, 3}`, `s.add(4)`, `a & b` (irisan), `a | b` (gabungan), `a - b` (selisih)"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Dictionary & Hitung Frekuensi",
+            "caption": "Menggunakan `.get(k, 0)` agar tidak terkena `KeyError`.",
+            "language": "python",
+            "code": [
+                "kata = \"python cepat python mudah cepat\".split()",
+                "hitung = {}",
+                "for k in kata:",
+                "    hitung[k] = hitung.get(k, 0) + 1",
+                "for k, v in hitung.items():",
+                "    print(f\"{k}: {v}\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Set: Hapus Duplikat & Operasi Himpunan",
+            "caption": "Irisan (`&`) dan gabungan (`|`) dua himpunan.",
+            "language": "python",
+            "code": [
+                "a = {\"Java\", \"Python\", \"Rust\"}",
+                "b = {\"Python\", \"C++\", \"Rust\"}",
+                "print(\"Sama-sama ada:\", sorted(a & b))",
+                "print(\"Gabungan:\", sorted(a | b))"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Membuat set kosong dengan `{}`",
+            "wrong": {
+                "code": [
+                    "s = {}  # ini membuat dict kosong, bukan set!"
+                ],
+                "note": "`type({})` adalah `dict`."
+            },
+            "right": {
+                "code": [
+                    "s = set()"
+                ],
+                "note": "Gunakan `set()` untuk membuat set kosong."
+            },
+            "why": "Kurung kurawal kosong `{}` di Python selalu diprioritaskan untuk dictionary."
+        }
+    ],
+    "challenge": {
+        "prompt": "Dari `nilai = {\"Ani\": 90, \"Budi\": 85}`, ambil nilai `\"Citra\"` memakai `.get(\"Citra\", 0)` lalu cetak (`0`).",
+        "hint": "Gunakan `print(nilai.get(\"Citra\", 0))`.",
+        "language": "python",
+        "starter": [
+            "nilai = {\"Ani\": 90, \"Budi\": 85}",
+            ""
+        ],
+        "solution": [
+            "nilai = {\"Ani\": 90, \"Budi\": 85}",
+            "print(nilai.get(\"Citra\", 0))"
+        ],
+        "explanation": "`.get(key, default)` mengembalikan nilai cadangan `0` tanpa memicu `KeyError`."
+    },
+    "tips": [
+        "Cek keberadaan kunci `if \"Ani\" in nilai:` di `dict`/`set` berjalan dalam waktu rata-rata $O(1)$, jauh lebih cepat daripada di `list`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Cara aman mengambil nilai key yang mungkin tidak ada di <code>dict</code> adalah ...",
+            "options": [
+                "d[k]",
+                "d.get(k, default)",
+                "d.find(k)",
+                "d.take(k)"
+            ],
+            "answerKey": "d.get(k, default)"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Cara membuat <code>set</code> kosong di Python adalah ...",
+            "options": [
+                "{}",
+                "set()",
+                "[]",
+                "empty_set()"
+            ],
+            "answerKey": "set()"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Operator irisan (intersection) untuk dua set <code>a</code> dan <code>b</code> adalah ...",
+            "options": [
+                "a + b",
+                "a & b",
+                "a | b",
+                "a / b"
+            ],
+            "answerKey": "a & b"
+        }
+    ]
+}

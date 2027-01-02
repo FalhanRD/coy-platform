@@ -1,49 +1,129 @@
 {
-  "schema": 2,
-  "course": "programming",
-  "lang": "python",
-  "title": "Materi Python",
-  "description": "Bahasa dengan sintaks ringkas yang ramah pemula: variabel, percabangan dan perulangan, list dan dictionary, fungsi, serta penanganan error.",
-  "modules": [
-    {
-      "slug": "syntax",
-      "title": "Sintaks Dasar",
-      "level": "Dasar",
-      "group": "Dasar",
-      "file": "01-syntax.json",
-      "order": 1
-    },
-    {
-      "slug": "flow",
-      "title": "Percabangan & Perulangan",
-      "level": "Dasar",
-      "group": "Dasar",
-      "file": "02-flow.json",
-      "order": 2
-    },
-    {
-      "slug": "collection",
-      "title": "List & Dictionary",
-      "level": "Dasar",
-      "group": "Dasar",
-      "file": "03-collection.json",
-      "order": 3
-    },
-    {
-      "slug": "func",
-      "title": "Fungsi",
-      "level": "Menengah",
-      "group": "Menengah",
-      "file": "04-func.json",
-      "order": 4
-    },
-    {
-      "slug": "error",
-      "title": "Error Handling",
-      "level": "Menengah",
-      "group": "Menengah",
-      "file": "05-error.json",
-      "order": 5
-    }
-  ]
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "title": "Materi Python",
+    "description": "Bahasa ringkas dan ekspresif: dari sintaks dasar, operator, string, list/tuple, dan fungsi, hingga dictionary/set, list comprehension, OOP, error handling, dan file I/O.",
+    "modules": [
+        {
+            "slug": "intro",
+            "title": "Pengantar Python",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "01-intro.json",
+            "order": 1
+        },
+        {
+            "slug": "var",
+            "title": "Variabel & Tipe Data",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "02-var.json",
+            "order": 2
+        },
+        {
+            "slug": "input",
+            "title": "Input & Output Terminal",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "03-input.json",
+            "order": 3
+        },
+        {
+            "slug": "op",
+            "title": "Operator & Ekspresi",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "04-op.json",
+            "order": 4
+        },
+        {
+            "slug": "str",
+            "title": "String & Teks",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "05-str.json",
+            "order": 5
+        },
+        {
+            "slug": "if",
+            "title": "Percabangan: if, elif & else",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "06-if.json",
+            "order": 6
+        },
+        {
+            "slug": "loop",
+            "title": "Perulangan (Loops)",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "07-loop.json",
+            "order": 7
+        },
+        {
+            "slug": "list",
+            "title": "List & Tuple",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "08-list.json",
+            "order": 8
+        },
+        {
+            "slug": "func",
+            "title": "Fungsi",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "09-func.json",
+            "order": 9
+        },
+        {
+            "slug": "dict",
+            "title": "Dictionary & Set",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "10-dict.json",
+            "order": 10
+        },
+        {
+            "slug": "comp",
+            "title": "List Comprehension & Lambda",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "11-comp.json",
+            "order": 11
+        },
+        {
+            "slug": "oop",
+            "title": "OOP: Class & Object",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "12-oop.json",
+            "order": 12
+        },
+        {
+            "slug": "inh",
+            "title": "Inheritance & Polymorphism",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "13-inh.json",
+            "order": 13
+        },
+        {
+            "slug": "error",
+            "title": "Error Handling (try / except)",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "14-error.json",
+            "order": 14
+        },
+        {
+            "slug": "file",
+            "title": "Modul & File I/O",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "15-file.json",
+            "order": 15
+        }
+    ]
 }
