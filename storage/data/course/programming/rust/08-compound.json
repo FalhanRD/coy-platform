@@ -1,0 +1,154 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "compound",
+    "order": 8,
+    "title": "Tuple & Array",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Rust punya dua tipe <i>compound</i> berukuran tetap yang disimpan cepat di <b>stack</b>: <b>Tuple</b> mengelompokkan beberapa nilai dengan tipe yang boleh berbeda, sedangkan <b>Array</b> menyimpan kumpulan nilai bertipe <b>sama</b> dengan panjang tetap (<code>[T; N]</code>).</p>",
+        "analogy": "**Tuple** seperti satu baris data mahasiswa (nama, umur, IPK — tipenya beda-beda), sedangkan **Array** seperti deretan loker bernomor yang semua isinya satu tipe dan jumlahnya tetap.",
+        "when": [
+            "Memakai tuple untuk mengembalikan beberapa nilai dari fungsi sekaligus.",
+            "Memakai array untuk daftar tetap seperti 7 nama hari atau koordinat 3D `[f64; 3]`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Sintaks dasar Tuple dan Array:",
+        "head": [
+            "Tipe",
+            "Contoh",
+            "Cara Akses"
+        ],
+        "rows": [
+            [
+                "Tuple",
+                "`let mhs: (&str, i32, f64) = (\"Ani\", 20, 3.9);`",
+                "`mhs.0`, `mhs.1` atau destructuring `let (n, u, ipk) = mhs;`"
+            ],
+            [
+                "Array",
+                "`let skor: [i32; 4] = [80, 85, 90, 95];`",
+                "`skor[0]`, panjang dengan `skor.len()`"
+            ],
+            [
+                "Array isi sama",
+                "`let nol = [0; 5];`",
+                "Membuat `[0, 0, 0, 0, 0]`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Tuple & Destructuring",
+            "caption": "Mengelompokkan tipe berbeda dan membongkarnya ke variabel terpisah.",
+            "language": "rust",
+            "code": [
+                "fn bagi_sisa(a: i32, b: i32) -> (i32, i32) {",
+                "    (a / b, a % b)",
+                "}",
+                "",
+                "fn main() {",
+                "    let profil = (\"Dina\", 21, true);",
+                "    println!(\"Nama: {}, Umur: {}\", profil.0, profil.1);",
+                "    let (hasil, sisa) = bagi_sisa(17, 5);",
+                "    println!(\"17 / 5 = {hasil} sisa {sisa}\");",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Array & Iterasi",
+            "caption": "Menjumlahkan elemen array memakai `for` agar aman dari indeks keluar batas.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let nilai = [80, 90, 75, 95];",
+                "    let mut total = 0;",
+                "    for n in nilai {",
+                "        total += n;",
+                "    }",
+                "    println!(\"Jumlah elemen: {}, Total: {total}\", nilai.len());",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengakses indeks array di luar batas",
+            "wrong": {
+                "code": [
+                    "let a = [10, 20, 30];",
+                    "println!(\"{}\", a[5]);"
+                ],
+                "note": "Runtime panic: *index out of bounds*."
+            },
+            "right": {
+                "code": [
+                    "let a = [10, 20, 30];",
+                    "println!(\"{:?}\", a.get(5)); // None"
+                ],
+                "note": "Gunakan `.get(idx)` atau iterasi `for` agar tidak panic."
+            },
+            "why": "Berbeda dari C/C++ yang membaca memori liar, Rust memeriksa batas array dan langsung menghentikan program jika melampaui batas."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat array `angka = [4, 8, 12, 16]`, lalu cetak elemen pertama (`4`) dan elemen terakhir (`16`) dalam format `4 dan 16`.",
+        "hint": "Elemen pertama `angka[0]`, elemen terakhir `angka[angka.len() - 1]`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let angka = [4, 8, 12, 16];",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let angka = [4, 8, 12, 16];",
+            "    println!(\"{} dan {}\", angka[0], angka[angka.len() - 1]);",
+            "}"
+        ],
+        "explanation": "Indeks array dimulai dari `0`, sehingga elemen terakhir berada di `len() - 1`."
+    },
+    "tips": [
+        "Jika jumlah data perlu bertambah atau berkurang saat runtime, gunakan `Vec<T>` (dibahas di modul Koleksi) alih-alih array."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Cara mengakses elemen kedua dari tuple <code>let t = (\"A\", 99);</code> adalah ...",
+            "options": [
+                "t[1]",
+                "t.1",
+                "t(1)",
+                "t->1"
+            ],
+            "answerKey": "t.1"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Ekspresi <code>[7; 3]</code> menghasilkan array ...",
+            "options": [
+                "[3, 3, 3, 3, 3, 3, 3]",
+                "[7, 7, 7]",
+                "[7, 3]",
+                "Error"
+            ],
+            "answerKey": "[7, 7, 7]"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Perbedaan utama Tuple dan Array di Rust adalah ...",
+            "options": [
+                "Tuple boleh beda tipe, Array harus satu tipe sama",
+                "Array boleh beda tipe",
+                "Tuple panjangnya dinamis",
+                "Tidak ada bedanya"
+            ],
+            "answerKey": "Tuple boleh beda tipe, Array harus satu tipe sama"
+        }
+    ]
+}

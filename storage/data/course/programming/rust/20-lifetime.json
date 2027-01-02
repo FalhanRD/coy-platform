@@ -1,0 +1,161 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "lifetime",
+    "order": 20,
+    "title": "Lifetimes",
+    "level": "Lanjut",
+    "concept": {
+        "summary": "<p><b>Lifetime (<code>'a</code>)</b> adalah anotasi untuk memberi tahu compiler seberapa lama sebuah reference tetap valid, sehingga Rust dapat mencegah <b>dangling reference</b> (reference yang menunjuk ke data yang sudah di-drop) sejak compile time.</p>",
+        "analogy": "Lifetime itu sekadar **aturan akal sehat saat meminjam barang**: barang pinjaman tidak boleh tetap dipakai kalau barang aslinya sudah dikembalikan atau dibuang.",
+        "when": [
+            "Fungsi menerima lebih dari satu reference dan mengembalikan salah satu reference tersebut.",
+            "Membuat `struct` yang menyimpan field berupa reference (`struct Kutipan<'a> { teks: &'a str }`)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Anotasi lifetime yang paling sering dijumpai:",
+        "head": [
+            "Sintaks",
+            "Makna"
+        ],
+        "rows": [
+            [
+                "`fn terpanjang<'a>(x: &'a str, y: &'a str) -> &'a str`",
+                "Hasil hidup paling tidak selama irisan terpendek dari `x` dan `y`"
+            ],
+            [
+                "`struct Info<'a> { judul: &'a str }`",
+                "Instance `Info` tidak boleh hidup lebih lama dari string yang dipinjamnya"
+            ],
+            [
+                "`&'static str`",
+                "Berlaku sepanjang seluruh durasi program (contoh: string literal `\"halo\"`)"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Fungsi dengan Lifetime 'a",
+            "caption": "Compiler tahu reference kembalian terikat pada lifetime terpendek antara `a` dan `b`.",
+            "language": "rust",
+            "code": [
+                "fn terpanjang<'a>(a: &'a str, b: &'a str) -> &'a str {",
+                "    if a.len() >= b.len() { a } else { b }",
+                "}",
+                "",
+                "fn main() {",
+                "    let s1 = String::from(\"Rustacean\");",
+                "    let s2 = \"COY\";",
+                "    println!(\"Terpanjang: {}\", terpanjang(&s1, s2));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Struct yang Menyimpan Reference",
+            "caption": "Struct ber-reference wajib mendeklarasikan parameter lifetime `<'a>`.",
+            "language": "rust",
+            "code": [
+                "struct Kutipan<'a> {",
+                "    bagian: &'a str,",
+                "}",
+                "",
+                "fn main() {",
+                "    let novel = String::from(\"Rust itu cepat. Belajar setiap hari.\");",
+                "    let kalimat_awal = novel.split('.').next().unwrap();",
+                "    let k = Kutipan { bagian: kalimat_awal };",
+                "    println!(\"Kutipan: {}\", k.bagian);",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengembalikan reference ke variabel lokal yang langsung di-drop",
+            "wrong": {
+                "code": [
+                    "fn buat() -> &String {",
+                    "    let s = String::from(\"lokal\");",
+                    "    &s // s hancur saat fungsi selesai!",
+                    "}"
+                ],
+                "note": "Compile error: *returns a reference to data owned by the current function*."
+            },
+            "right": {
+                "code": [
+                    "fn buat() -> String {",
+                    "    String::from(\"lokal\")",
+                    "}"
+                ],
+                "note": "Kembalikan nilai ber-ownership (`String`), bukan `&String`."
+            },
+            "why": "Variabel `s` dibebaskan begitu keluar dari fungsi; mengembalikan alamatnya akan menghasilkan *dangling pointer*."
+        }
+    ],
+    "challenge": {
+        "prompt": "Lengkapi fungsi `pilih_pertama<'a>(a: &'a str, _b: &'a str) -> &'a str` yang mengembalikan `a`, lalu cetak hasilnya untuk `\"Rust\"` dan `\"Java\"`.",
+        "hint": "Isi body fungsi cukup `a`.",
+        "language": "rust",
+        "starter": [
+            "fn pilih_pertama<'a>(a: &'a str, _b: &'a str) -> &'a str {",
+            "    ",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{}\", pilih_pertama(\"Rust\", \"Java\"));",
+            "}"
+        ],
+        "solution": [
+            "fn pilih_pertama<'a>(a: &'a str, _b: &'a str) -> &'a str {",
+            "    a",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{}\", pilih_pertama(\"Rust\", \"Java\"));",
+            "}"
+        ],
+        "explanation": "Anotasi `'a` menjamin reference kembalian tetap valid selama reference masukan masih hidup."
+    },
+    "tips": [
+        "Lifetime **tidak mengubah** berapa lama suatu nilai hidup — ia hanya mendeskripsikan relasi antar reference untuk diperiksa compiler.",
+        "Untuk kasus sederhana (1 input reference), Rust otomatis menerapkan *lifetime elision* sehingga kamu tidak perlu menulis `'a`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Tujuan utama lifetime di Rust adalah mencegah ...",
+            "options": [
+                "Syntax error",
+                "Dangling reference",
+                "Infinite loop",
+                "Overflow"
+            ],
+            "answerKey": "Dangling reference"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Lifetime khusus untuk data yang hidup sepanjang seluruh eksekusi program adalah ...",
+            "options": [
+                "'global",
+                "'forever",
+                "'static",
+                "'main"
+            ],
+            "answerKey": "'static"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Apakah anotasi lifetime <code>'a</code> memperpanjang umur variabel di memori?",
+            "options": [
+                "Ya, otomatis diperpanjang",
+                "Tidak, hanya mendeskripsikan relasi ke compiler",
+                "Ya, khusus String",
+                "Hanya di heap"
+            ],
+            "answerKey": "Tidak, hanya mendeskripsikan relasi ke compiler"
+        }
+    ]
+}

@@ -1,0 +1,178 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "enum",
+    "order": 14,
+    "title": "Enum & Pattern Matching",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p><b><code>enum</code></b> di Rust jauh lebih kuat dibanding bahasa lain karena setiap variannya bisa membawa <b>data berbeda-beda</b>. Dipadukan dengan <b><code>match</code></b>, compiler memaksa kita menangani <b>semua kemungkinan varian</b> (<i>exhaustive</i>) sehingga tidak ada kasus yang terlewat.</p>",
+        "analogy": "`enum` seperti **pilihan menu yang terbatas**, dan `match` memaksa kamu menuliskan respons untuk setiap pilihan agar tidak ada kasus yang kelupaan.",
+        "when": [
+            "Memodelkan state atau perintah yang punya beberapa varian (misal `Pesan::Teks(String)`, `Pesan::Keluar`).",
+            "Menggantikan `switch` atau rantai `if / else if` yang rawan lupa cabang."
+        ]
+    },
+    "anatomy": {
+        "intro": "Pola `enum`, `match`, dan `if let`:",
+        "head": [
+            "Fitur",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Enum berdata",
+                "`enum Bentuk { Lingkaran(f64), Persegi(f64) }`"
+            ],
+            [
+                "`match` lengkap",
+                "`match b { Bentuk::Lingkaran(r) => ..., Bentuk::Persegi(s) => ... }`"
+            ],
+            [
+                "Wildcard `_`",
+                "`_ => println!(\"Lainnya\")` menangani sisa kasus"
+            ],
+            [
+                "`if let`",
+                "`if let Pesan::Teks(t) = p { ... }` saat hanya peduli 1 varian"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Enum dengan Data & match",
+            "caption": "Setiap varian membawa data berbeda dan dibongkar rapi oleh `match`.",
+            "language": "rust",
+            "code": [
+                "enum Perintah {",
+                "    Salam(String),",
+                "    Hitung { a: i32, b: i32 },",
+                "    Keluar,",
+                "}",
+                "",
+                "fn jalankan(p: Perintah) {",
+                "    match p {",
+                "        Perintah::Salam(nama) => println!(\"Halo, {nama}!\"),",
+                "        Perintah::Hitung { a, b } => println!(\"Hasil = {}\", a + b),",
+                "        Perintah::Keluar => println!(\"Sampai jumpa.\"),",
+                "    }",
+                "}",
+                "",
+                "fn main() {",
+                "    jalankan(Perintah::Salam(String::from(\"COY\")));",
+                "    jalankan(Perintah::Hitung { a: 4, b: 6 });",
+                "    jalankan(Perintah::Keluar);",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "match Rentang & if let",
+            "caption": "`match` mendukung rentang `..=` dan `if let` menyingkat pencocokan 1 varian.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let nilai = 88;",
+                "    let huruf = match nilai {",
+                "        90..=100 => \"A\",",
+                "        80..=89 => \"B\",",
+                "        70..=79 => \"C\",",
+                "        _ => \"D\",",
+                "    };",
+                "    println!(\"Nilai {nilai} = {huruf}\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa menangani salah satu varian di `match`",
+            "wrong": {
+                "code": [
+                    "enum Lampu { Merah, Kuning, Hijau }",
+                    "match l {",
+                    "    Lampu::Merah => println!(\"Berhenti\"),",
+                    "}"
+                ],
+                "note": "Compile error: *non-exhaustive patterns*."
+            },
+            "right": {
+                "code": [
+                    "match l {",
+                    "    Lampu::Merah => println!(\"Berhenti\"),",
+                    "    _ => println!(\"Hati-hati / Jalan\"),",
+                    "}"
+                ],
+                "note": "Tangani semua varian atau tambahkan cabang `_`."
+            },
+            "why": "Sifat *exhaustive* menjamin kode tidak pernah menghadapi state tak terduga saat runtime."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat `enum Arah { Utara, Selatan }` dan fungsi `teks(a: Arah) -> &'static str` yang mengembalikan `\"Naik\"` untuk `Utara` dan `\"Turun\"` untuk `Selatan`, lalu cetak `teks(Arah::Utara)`.",
+        "hint": "Gunakan `match a { Arah::Utara => \"Naik\", Arah::Selatan => \"Turun\" }`.",
+        "language": "rust",
+        "starter": [
+            "enum Arah { Utara, Selatan }",
+            "",
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "enum Arah { Utara, Selatan }",
+            "",
+            "fn teks(a: Arah) -> &'static str {",
+            "    match a {",
+            "        Arah::Utara => \"Naik\",",
+            "        Arah::Selatan => \"Turun\",",
+            "    }",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{}\", teks(Arah::Utara));",
+            "}"
+        ],
+        "explanation": "`match` langsung berfungsi sebagai expression untuk mengembalikan nilai string slice."
+    },
+    "tips": [
+        "Sama seperti `struct`, `enum` juga boleh memiliki blok `impl` sendiri untuk menaruh method."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Sifat <code>match</code> yang mewajibkan semua kemungkinan ditangani disebut ...",
+            "options": [
+                "Dynamic",
+                "Exhaustive",
+                "Recursive",
+                "Optional"
+            ],
+            "answerKey": "Exhaustive"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Pola wildcard untuk menangkap semua kasus yang tersisa di <code>match</code> adalah ...",
+            "options": [
+                "default",
+                "*",
+                "_",
+                "else"
+            ],
+            "answerKey": "_"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Sintaks ringkas bila hanya ingin mencocokkan satu varian enum adalah ...",
+            "options": [
+                "if let",
+                "try match",
+                "case of",
+                "only"
+            ],
+            "answerKey": "if let"
+        }
+    ]
+}

@@ -1,42 +1,33 @@
-# Kebijakan Keamanan COY
+# Security Policy
 
-## Melaporkan kerentanan
-Jangan membuka issue publik untuk celah keamanan. Kirim laporan privat ke pemelihara proyek (isi kontak di repositori Anda)
-dengan langkah reproduksi, versi, dan dampak. Kami berusaha menanggapi dalam 7 hari.
+🇮🇩 **Bahasa Indonesia** · [🇬🇧 English](SECURITY.en.md)
 
-## Model ancaman
-COY menjalankan kode yang ditulis pengguna (Java, Python, C++, SQL) di server. Anggap setiap kode sebagai **tidak tepercaya**.
+Terima kasih sudah ikut menjaga COY tetap aman.
 
-Terminal "Try it Yourself" mengirim kode ke layanan pihak ketiga **OnlineCompiler.io** (kode, stdin, dan output tercatat di riwayat akun pemilik API key). Endpoint ini dibatasi: POST saja, cek Origin/Referer (bisa dipalsukan klien non-browser), kode maksimal 15 KB, 20 permintaan per menit per IP. `COMPILER_API_KEY` hanya ada di server.
+## Cara Lapor Celah Keamanan
 
-Lapisan runner lokal (`src/services/LocalRunner.php`; dipakai Quiz Mode dan fallback):
-1. Batas panjang kode (20.000 karakter), jumlah input, dan ukuran output.
-2. Timeout eksekusi 4 detik, ditambah `prlimit` (CPU, memori, ukuran file) bila tersedia.
-3. Blocklist API berbahaya per bahasa (proses OS, jaringan, file di luar folder kerja, refleksi, `#include` berkas).
-4. Folder kerja unik di `storage/temp/` yang selalu dihapus (plus pembersihan folder basi).
-5. Rate limit 40 permintaan per menit per IP (Quiz Mode).
+**Jangan buka public issue** untuk masalah keamanan.  
+Silakan kirim laporan secara privat lewat **GitHub Security Advisories** di tab **Security -> Report a vulnerability** pada repositori ini (boleh pakai **Bahasa Indonesia** atau **English**). Sertakan:
 
-Request tanpa `source: "terminal"` memakai jalur Quiz Mode, jadi runner lokal tetap bisa dipanggil langsung; amankan seperti di bawah.
+1. Penjelasan singkat celahnya dan bagian yang terdampak.
+2. Langkah reproduksi sejelas mungkin (atau PoC sederhana).
+3. Perkiraan dampaknya.
 
-**Blocklist bukan sandbox.** Penyaring berbasis pola dapat dilewati oleh penyerang yang gigih. Untuk produksi publik wajib:
-- jalankan di container non-root (lihat `Dockerfile`) dengan sistem berkas read-only kecuali `storage/temp`,
-- batasi jaringan keluar dari container (egress deny, kecuali `api.onlinecompiler.io` dan penyedia AI) dan batasi CPU/memori/PID dari sisi orkestrator,
-- set `COY_TOKEN` bila backend tidak untuk umum,
-- pertimbangkan layanan eksekusi terpisah (gVisor, Firecracker, atau Judge0) bila sasaran Anda adalah pengguna anonim.
+Laporan bakal dicoba ditanggapi maksimal dalam 7 hari.
 
-## Endpoint konten
-`/api/content` hanya melayani `.json` dari `storage/data/` dengan whitelist path (huruf, angka, `-`, `_`, `/`) dan pengecekan
-`realpath` terhadap folder induk, sehingga `..`, path absolut, dan symlink keluar tidak dapat dibaca.
+## Prinsip Keamanan COY
 
-## API key AI
-Kunci milik pengguna disimpan di `localStorage` browser dan hanya diteruskan lewat `/api/ai` ke penyedia yang dipilih; server tidak
-menyimpannya. Konten yang dirender dari AI melewati DOMPurify sebelum masuk ke DOM.
+- **Tidak ada secret di repo:** Semua password, token, dan API key server disimpan lewat file `.env` (di luar web root dan di-ignore Git) atau environment variable hosting.
+- **BYOK untuk AI Tutor:** API key AI milik pengguna hanya disimpan di `localStorage` browser masing-masing dan tidak pernah disimpan di server. Output AI dibersihkan lewat DOMPurify sebelum masuk ke DOM.
+- **Eksekusi kode dianggap tidak tepercaya:** Terminal menjalankan kode lewat sandbox eksternal; runner lokal cadangan dilengkapi batas panjang kode, timeout eksekusi singkat, rate limit per IP, blocklist dasar, dan folder kerja sementara yang otomatis dibersihkan.
+- **Akses file konten ketat:** Pembacaan konten JSON dibatasi whitelist path dan dicek dengan `realpath` agar tidak bisa keluar dari folder data.
+- **Tanpa database SQL:** Aplikasi tidak memakai server SQL eksternal untuk menyimpan akun atau konfigurasi, sehingga risiko SQL injection pada sisi backend tidak berlaku.
+- **Admin terkunci & bisa dipindah:** Area kontrol admin wajib autentikasi, memakai rate limit ketat, pengecekan `Origin`, serta mendukung custom path lewat environment variable `COY_ADMIN_PATH`.
 
-## Daftar periksa deploy
-- Document root = `public/` (jangan arahkan ke akar proyek).
-- `.env` berada di akar proyek, bukan di `public/`, dan tidak di-commit.
-- HTTPS aktif; header keamanan di `public/.htaccess` (atau padanannya di Nginx) terpasang.
-- `COMPILER_API_KEY` diisi di `.env` atau environment variable server.
-- Di belakang reverse proxy/CDN, pastikan `REMOTE_ADDR` berisi IP asli pengunjung (mis. `mod_remoteip`), agar rate limit tidak dibagi semua orang.
-- `storage/ratelimit/` dapat ditulis oleh user server web.
-- `storage/temp/` dapat ditulis oleh user server web dan tidak dapat diakses dari browser.
+## Catatan untuk Self-Host / Deploy
+
+- Pastikan document root server mengarah ke folder **`public/`**, bukan root proyek.
+- Jangan pernah menaruh atau meng-commit file `.env` ke repositori.
+- Wajib jalankan di balik **HTTPS** dan aktifkan proxy/rate limit di sisi CDN atau reverse proxy.
+- Gunakan password admin yang panjang dan acak, lalu atur `COY_ADMIN_PATH` ke slug privat kalau repo bersifat publik.
+- Untuk runner lokal di server publik, jalankan container sebagai non-root (lihat `Dockerfile`) dan batasi akses jaringan keluar.

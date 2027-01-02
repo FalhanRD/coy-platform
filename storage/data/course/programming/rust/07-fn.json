@@ -1,0 +1,172 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "fn",
+    "order": 9,
+    "title": "Fungsi & Return",
+    "level": "Dasar",
+    "concept": {
+        "summary": "<p>Fungsi di Rust didefinisikan dengan <code>fn</code> menggunakan gaya penamaan <i>snake_case</i>. Setiap parameter <b>wajib mencantumkan tipe data</b>, dan tipe kembalian ditulis setelah <code>-&gt;</code>. Baris terakhir tanpa titik koma (<code>;</code>) otomatis menjadi nilai kembalian (<i>implicit return</i>).</p>",
+        "analogy": "Fungsi adalah **potongan tugas kecil yang bisa dipanggil berkali-kali**: kamu kasih bahan masuk (parameter), fungsi mengolahnya, lalu mengembalikan hasilnya.",
+        "when": [
+            "Memecah logika program menjadi bagian kecil yang mudah diuji dan dipakai ulang.",
+            "Mengembalikan lebih dari satu nilai sekaligus dengan tuple, misal `-> (i32, i32)`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Anatomi `fn kuadrat(x: i32) -> i32 { x * x }`:",
+        "head": [
+            "Bagian",
+            "Isi",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "Kata kunci",
+                "`fn`",
+                "Mendefinisikan fungsi"
+            ],
+            [
+                "Nama",
+                "`kuadrat`",
+                "Konvensi `snake_case`"
+            ],
+            [
+                "Parameter",
+                "`x: i32`",
+                "Tipe parameter wajib ditulis eksplisit"
+            ],
+            [
+                "Return type",
+                "`-> i32`",
+                "Opsional; jika kosong berarti mengembalikan unit `()`"
+            ],
+            [
+                "Implicit return",
+                "`x * x`",
+                "Ekspresi terakhir tanpa `;` langsung dikembalikan"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Fungsi & Implicit Return",
+            "caption": "Baris terakhir tanpa titik koma otomatis menjadi return value.",
+            "language": "rust",
+            "code": [
+                "fn sapa(nama: &str) {",
+                "    println!(\"Halo, {nama}!\");",
+                "}",
+                "",
+                "fn kuadrat(x: i32) -> i32 {",
+                "    x * x // tanpa titik koma!",
+                "}",
+                "",
+                "fn main() {",
+                "    sapa(\"COY\");",
+                "    println!(\"5^2 = {}\", kuadrat(5));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Early Return & Rekursi",
+            "caption": "Gunakan `return` untuk keluar lebih awal di tengah fungsi.",
+            "language": "rust",
+            "code": [
+                "fn faktorial(n: u64) -> u64 {",
+                "    if n <= 1 {",
+                "        return 1;",
+                "    }",
+                "    n * faktorial(n - 1)",
+                "}",
+                "",
+                "fn main() {",
+                "    println!(\"5! = {}\", faktorial(5));",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Menambahkan `;` pada baris return terakhir",
+            "wrong": {
+                "code": [
+                    "fn tambah(a: i32, b: i32) -> i32 {",
+                    "    a + b;",
+                    "}"
+                ],
+                "note": "Compile error: *expected `i32`, found `()`*."
+            },
+            "right": {
+                "code": [
+                    "fn tambah(a: i32, b: i32) -> i32 {",
+                    "    a + b",
+                    "}"
+                ],
+                "note": "Hapus `;` (atau tulis `return a + b;`)."
+            },
+            "why": "Menambah `;` mengubah expression menjadi statement yang bernilai unit `()`."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat fungsi `kali(a: i32, b: i32) -> i32` lalu cetak hasil `kali(6, 7)` (`42`).",
+        "hint": "Isi fungsi cukup `a * b` tanpa titik koma.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn kali(a: i32, b: i32) -> i32 {",
+            "    a * b",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{}\", kali(6, 7));",
+            "}"
+        ],
+        "explanation": "Ekspresi `a * b` tanpa `;` langsung dikembalikan sebagai `i32`."
+    },
+    "tips": [
+        "Di Rust, posisi fungsi bebas: `fn pembantu()` boleh ditulis di atas maupun di bawah `fn main()`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Apa yang terjadi jika baris terakhir fungsi bertipe <code>-> i32</code> diberi titik koma <code>;</code>?",
+            "options": [
+                "Tetap mengembalikan i32",
+                "Berubah jadi statement bernilai () dan gagal compile",
+                "Mengembalikan 0",
+                "Menjadi warning saja"
+            ],
+            "answerKey": "Berubah jadi statement bernilai () dan gagal compile"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Konvensi penamaan fungsi di Rust adalah ...",
+            "options": [
+                "camelCase",
+                "PascalCase",
+                "snake_case",
+                "kebab-case"
+            ],
+            "answerKey": "snake_case"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Tipe parameter fungsi di Rust bersifat ...",
+            "options": [
+                "Opsional",
+                "Wajib ditulis eksplisit",
+                "Selalu i32",
+                "Otomatis infer"
+            ],
+            "answerKey": "Wajib ditulis eksplisit"
+        }
+    ]
+}

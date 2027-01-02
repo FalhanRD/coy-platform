@@ -1,0 +1,163 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "smartptr",
+    "order": 23,
+    "title": "Smart Pointers & Concurrency",
+    "level": "Lanjut",
+    "concept": {
+        "summary": "<p>Untuk struktur data lanjutan dan pemrograman paralel yang aman (<i>fearless concurrency</i>), Rust menyediakan smart pointer: <b><code>Box&lt;T&gt;</code></b> (alokasi heap), <b><code>Rc&lt;T&gt;</code></b> / <b><code>Arc&lt;T&gt;</code></b> (<i>shared ownership</i>), serta <b><code>Mutex&lt;T&gt;</code></b> untuk berbagi state secara aman antar <code>std::thread</code>.</p>",
+        "analogy": "`Box` dipakai saat data perlu ditaruh di heap. Untuk multi-thread, `Arc` memungkinkan beberapa thread ikut pegang data yang sama, sementara `Mutex` memastikan mereka bergantian saat mengubah isinya agar tidak tabrakan.",
+        "when": [
+            "Memakai `Box<T>` untuk tipe rekursif (linked list / tree) atau trait object (`Box<dyn Trait>`).",
+            "Memakai `std::thread` bersama `Arc<Mutex<T>>` atau channel (`mpsc`) untuk kerja paralel bebas *data race*."
+        ]
+    },
+    "anatomy": {
+        "intro": "Smart pointer & primitif concurrency utama:",
+        "head": [
+            "Tipe / Fungsi",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`Box::new(val)`",
+                "Simpan data di heap dengan ownership tunggal"
+            ],
+            [
+                "`Arc::clone(&data)`",
+                "Shared ownership yang **thread-safe** (atomic reference counting)"
+            ],
+            [
+                "`Mutex::new(val)`",
+                "Kunci eksklusif (`.lock()`) agar bebas *data race*"
+            ],
+            [
+                "`thread::spawn(move \\|\\| ...)`",
+                "Menjalankan closure di thread baru (`move` memindahkan ownership)"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Box<T> & Channel (mpsc)",
+            "caption": "Alokasi heap dengan `Box` dan mengirim pesan antar thread lewat channel.",
+            "language": "rust",
+            "code": [
+                "use std::sync::mpsc;",
+                "use std::thread;",
+                "",
+                "fn main() {",
+                "    let kotak = Box::new(42);",
+                "    println!(\"Isi Box: {kotak}\");",
+                "",
+                "    let (tx, rx) = mpsc::channel();",
+                "    thread::spawn(move || {",
+                "        tx.send(\"Pesan dari worker thread!\").unwrap();",
+                "    });",
+                "    println!(\"Diterima: {}\", rx.recv().unwrap());",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Multi-thread Counter dengan Arc<Mutex<T>>",
+            "caption": "4 thread menambah counter yang sama secara aman tanpa data race.",
+            "language": "rust",
+            "code": [
+                "use std::sync::{Arc, Mutex};",
+                "use std::thread;",
+                "",
+                "fn main() {",
+                "    let counter = Arc::new(Mutex::new(0));",
+                "    let mut handles = vec![];",
+                "    for _ in 0..4 {",
+                "        let c = Arc::clone(&counter);",
+                "        handles.push(thread::spawn(move || {",
+                "            *c.lock().unwrap() += 1;",
+                "        }));",
+                "    }",
+                "    for h in handles { h.join().unwrap(); }",
+                "    println!(\"Counter akhir: {}\", *counter.lock().unwrap());",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai `Rc<T>` di dalam `thread::spawn`",
+            "wrong": {
+                "code": [
+                    "let r = std::rc::Rc::new(1);",
+                    "std::thread::spawn(move || println!(\"{r}\"));"
+                ],
+                "note": "Compile error: *`Rc<i32>` cannot be sent between threads safely*."
+            },
+            "right": {
+                "code": [
+                    "let r = std::sync::Arc::new(1);",
+                    "std::thread::spawn(move || println!(\"{r}\"));"
+                ],
+                "note": "Gunakan `Arc` (Atomic RC) untuk multi-thread."
+            },
+            "why": "Compiler Rust memeriksa trait `Send` dan `Sync` sehingga *data race* dicegah sebelum program dijalankan."
+        }
+    ],
+    "challenge": {
+        "prompt": "Simpan angka `42` di heap menggunakan `let b = Box::new(42);` lalu cetak nilainya.",
+        "hint": "Gunakan `println!(\"{b}\");`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let b = Box::new(42);",
+            "    println!(\"{b}\");",
+            "}"
+        ],
+        "explanation": "`Box<T>` mengalokasikan nilai di heap dan otomatis membebaskannya saat keluar scope."
+    },
+    "tips": [
+        "Kunci dari `Mutex::lock()` otomatis dilepas saat *MutexGuard* keluar dari scope — kamu tidak perlu memanggil `unlock()` manual."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Smart pointer shared ownership yang aman dipakai lintas thread adalah ...",
+            "options": [
+                "Box<T>",
+                "Rc<T>",
+                "Arc<T>",
+                "Cell<T>"
+            ],
+            "answerKey": "Arc<T>"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Tipe yang memastikan hanya satu thread mengakses data pada satu waktu adalah ...",
+            "options": [
+                "Mutex<T>",
+                "Vec<T>",
+                "Option<T>",
+                "String"
+            ],
+            "answerKey": "Mutex<T>"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method untuk menunggu thread selesai dieksekusi adalah ...",
+            "options": [
+                ".wait()",
+                ".join()",
+                ".stop()",
+                ".end()"
+            ],
+            "answerKey": ".join()"
+        }
+    ]
+}

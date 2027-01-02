@@ -1,0 +1,165 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "borrow",
+    "order": 11,
+    "title": "Borrowing & References",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p><b>Borrowing</b> memungkinkan kode memakai nilai <b>tanpa mengambil ownership</b> menggunakan reference. Aturan emas borrow checker: dalam satu scope aktif, kamu boleh punya <b>banyak <code>&amp;T</code> (read-only)</b> ATAU <b>tepat satu <code>&amp;mut T</code> (read-write)</b> — tidak boleh keduanya bersamaan!</p>",
+        "analogy": "Borrowing itu seperti **meminjamkan buku catatan**: banyak teman boleh ikut membaca bareng (`&T`), tapi kalau ada satu orang yang mau ikut mencoret/mengedit (`&mut T`), tidak boleh ada yang lain pegang di saat bersamaan.",
+        "when": [
+            "Mengirim `String`, `Vec`, atau `struct` ke fungsi tanpa biaya `.clone()` dan tanpa kehilangan ownership.",
+            "Mengubah data secara langsung (*in-place*) memakai `&mut T`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Sintaks reference & aturan borrow checker:",
+        "head": [
+            "Sintaks",
+            "Aturan"
+        ],
+        "rows": [
+            [
+                "`&T`",
+                "Immutable reference — hanya baca, boleh banyak sekaligus"
+            ],
+            [
+                "`&mut T`",
+                "Mutable reference — boleh ubah, hanya **1** aktif dalam satu waktu"
+            ],
+            [
+                "`*r`",
+                "Dereference untuk mengakses/mengubah nilai yang ditunjuk reference"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Immutable & Mutable Borrow",
+            "caption": "Membaca dengan `&String` dan memodifikasi dengan `&mut String`.",
+            "language": "rust",
+            "code": [
+                "fn panjang(s: &String) -> usize {",
+                "    s.len()",
+                "}",
+                "",
+                "fn tambah_seru(s: &mut String) {",
+                "    s.push_str(\"!\");",
+                "}",
+                "",
+                "fn main() {",
+                "    let mut pesan = String::from(\"Halo Rust\");",
+                "    println!(\"Panjang awal: {}\", panjang(&pesan));",
+                "    tambah_seru(&mut pesan);",
+                "    println!(\"Sesudah diubah: {pesan}\");",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Dereference (*r) & Non-Lexical Lifetimes",
+            "caption": "Pinjaman `&` otomatis berakhir setelah terakhir dipakai, jadi `&mut` setelahnya sah.",
+            "language": "rust",
+            "code": [
+                "fn main() {",
+                "    let mut x = 10;",
+                "    let r1 = &x;",
+                "    let r2 = &x;",
+                "    println!(\"Baca bareng: {r1} dan {r2}\"); // r1 & r2 selesai di sini",
+                "",
+                "    let r3 = &mut x;",
+                "    *r3 += 5;",
+                "    println!(\"Nilai baru x: {x}\");",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Membuat dua `&mut` aktif bersamaan",
+            "wrong": {
+                "code": [
+                    "let mut s = String::from(\"hi\");",
+                    "let a = &mut s;",
+                    "let b = &mut s;",
+                    "println!(\"{a} {b}\");"
+                ],
+                "note": "Compile error: *cannot borrow `s` as mutable more than once*."
+            },
+            "right": {
+                "code": [
+                    "let mut s = String::from(\"hi\");",
+                    "{ let a = &mut s; a.push('!'); }",
+                    "let b = &mut s;",
+                    "println!(\"{b}\");"
+                ],
+                "note": "Selesaikan pemakaian pinjaman pertama sebelum membuat `&mut` baru."
+            },
+            "why": "Aturan ini mencegah *data race* sejak compile time."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat fungsi `gandakan(n: &mut i32)` yang mengalikan nilai yang ditunjuk dengan `2`, lalu panggil pada `let mut x = 21;` dan cetak `x` (`42`).",
+        "hint": "Di dalam fungsi, tulis `*n *= 2;`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let mut x = 21;",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn gandakan(n: &mut i32) {",
+            "    *n *= 2;",
+            "}",
+            "",
+            "fn main() {",
+            "    let mut x = 21;",
+            "    gandakan(&mut x);",
+            "    println!(\"{x}\");",
+            "}"
+        ],
+        "explanation": "`*n` melakukan dereference agar kita bisa memodifikasi nilai `x` secara langsung."
+    },
+    "tips": [
+        "Rust modern memakai *Non-Lexical Lifetimes (NLL)*: masa pinjaman berakhir di baris terakhir reference dipakai, bukan di akhir blok `}`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Berapa banyak <code>&amp;mut T</code> yang boleh aktif bersamaan untuk data yang sama?",
+            "options": [
+                "Tak terbatas",
+                "Maksimal 2",
+                "Hanya 1",
+                "0"
+            ],
+            "answerKey": "Hanya 1"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Operator untuk meminjam nilai tanpa memindahkan ownership adalah ...",
+            "options": [
+                "*",
+                "&",
+                "@",
+                "ref!"
+            ],
+            "answerKey": "&"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Apakah boleh memiliki <code>&amp;T</code> dan <code>&amp;mut T</code> aktif di waktu yang sama?",
+            "options": [
+                "Boleh",
+                "Tidak boleh",
+                "Boleh khusus String",
+                "Boleh jika pakai clone"
+            ],
+            "answerKey": "Tidak boleh"
+        }
+    ]
+}

@@ -1,0 +1,170 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "module",
+    "order": 18,
+    "title": "Modules, Crates & Cargo",
+    "level": "Lanjut",
+    "concept": {
+        "summary": "<p>Saat proyek Rust membesar, kode diorganisasi menggunakan <b>Crate</b> (unit kompilasi, diatur lewat <code>Cargo.toml</code>) dan <b>Module</b> (<code>mod</code>). Secara default, semua item di dalam module bersifat <b>private</b> — tambahkan <b><code>pub</code></b> agar bisa diakses dari luar, dan gunakan <b><code>use</code></b> untuk mempersingkat jalur impor.</p>",
+        "analogy": "`mod` itu seperti **memisahkan catatan ke beberapa map/folder** biar tidak menumpuk di satu tempat. Secara default isinya pribadi, dan kamu kasih label `pub` untuk bagian yang boleh dipakai dari luar.",
+        "when": [
+            "Memisahkan kode aplikasi ke beberapa modul/file (`src/math.rs`, `src/user.rs`).",
+            "Menambahkan library pihak ketiga dari `crates.io` (seperti `serde`, `rand`, `tokio`) di `Cargo.toml`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Kata kunci pengorganisasian kode di Rust:",
+        "head": [
+            "Kata Kunci",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`mod nama { ... }`",
+                "Mendefinisikan modul (inline atau memuat file `nama.rs`)"
+            ],
+            [
+                "`pub fn` / `pub struct`",
+                "Membuka visibilitas item agar bisa dipakai di luar modul"
+            ],
+            [
+                "`use crate::nama::item;`",
+                "Mengimpor item ke scope saat ini (boleh diberi alias `as`)"
+            ],
+            [
+                "`super::`",
+                "Merujuk ke modul induk (seperti `..` di path folder)"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "mod, pub & use",
+            "caption": "Membuat modul `matematika` dengan fungsi publik dan helper privat.",
+            "language": "rust",
+            "code": [
+                "mod matematika {",
+                "    fn valid(x: i32) -> bool { x >= 0 } // privat",
+                "",
+                "    pub fn kuadrat(x: i32) -> i32 {",
+                "        if valid(x) { x * x } else { 0 }",
+                "    }",
+                "}",
+                "",
+                "use matematika::kuadrat;",
+                "",
+                "fn main() {",
+                "    println!(\"6^2 = {}\", kuadrat(6));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Nested Module & Alias (as)",
+            "caption": "Modul bersarang dan mengimpor dengan nama alias agar tidak bentrok.",
+            "language": "rust",
+            "code": [
+                "mod app {",
+                "    pub mod auth {",
+                "        pub fn status() -> &'static str { \"Login OK\" }",
+                "    }",
+                "}",
+                "",
+                "use app::auth::status as cek_auth;",
+                "",
+                "fn main() {",
+                "    println!(\"{}\", cek_auth());",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mengakses fungsi/field struct dari modul lain tanpa `pub`",
+            "wrong": {
+                "code": [
+                    "mod util {",
+                    "    fn rahasia() -> i32 { 7 }",
+                    "}",
+                    "fn main() { println!(\"{}\", util::rahasia()); }"
+                ],
+                "note": "Compile error: *function `rahasia` is private*."
+            },
+            "right": {
+                "code": [
+                    "mod util {",
+                    "    pub fn rahasia() -> i32 { 7 }",
+                    "}",
+                    "fn main() { println!(\"{}\", util::rahasia()); }"
+                ],
+                "note": "Tambahkan `pub` pada fungsi (dan pada field struct jika diakses langsung)."
+            },
+            "why": "Enkapsulasi default di Rust memastikan detail internal modul tidak bocor ke luar secara tidak sengaja."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat modul `salam` berisi fungsi publik `pub fn halo() -> &'static str` yang mengembalikan `\"Halo dari modul!\"`, lalu panggil dan cetak di `main`.",
+        "hint": "Gunakan `mod salam { pub fn halo() -> &'static str { \"Halo dari modul!\" } }` lalu panggil `salam::halo()`.",
+        "language": "rust",
+        "starter": [
+            "// buat mod salam di sini",
+            "",
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "mod salam {",
+            "    pub fn halo() -> &'static str {",
+            "        \"Halo dari modul!\"",
+            "    }",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{}\", salam::halo());",
+            "}"
+        ],
+        "explanation": "Kata kunci `pub` mengizinkan `main` memanggil `salam::halo()` dari luar blok `mod`."
+    },
+    "tips": [
+        "Di proyek Cargo nyata, jalankan `cargo add serde` untuk otomatis menambahkan crate ke `Cargo.toml` tanpa edit manual."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Secara default, visibilitas fungsi di dalam <code>mod</code> adalah ...",
+            "options": [
+                "Public",
+                "Private",
+                "Protected",
+                "Global"
+            ],
+            "answerKey": "Private"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci untuk membuat fungsi di dalam modul dapat diakses dari luar adalah ...",
+            "options": [
+                "export",
+                "public",
+                "pub",
+                "open"
+            ],
+            "answerKey": "pub"
+        },
+        {
+            "type": "mcq",
+            "prompt": "File konfigurasi proyek & daftar dependency Cargo bernama ...",
+            "options": [
+                "package.json",
+                "Cargo.toml",
+                "rust.yaml",
+                "deps.ini"
+            ],
+            "answerKey": "Cargo.toml"
+        }
+    ]
+}

@@ -1,0 +1,180 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "testing",
+    "order": 22,
+    "title": "Testing & File I/O",
+    "level": "Lanjut",
+    "concept": {
+        "summary": "<p>Rust memiliki dukungan <b>unit testing bawaan</b> tanpa perlu install framework tambahan: cukup tambahkan atribut <code>#[test]</code> beserta macro <code>assert_eq!</code> dan jalankan <code>cargo test</code>. Untuk membaca dan menulis file, pustaka standar menyediakan modul <b><code>std::fs</code></b> yang langsung mengembalikan <code>Result</code>.</p>",
+        "analogy": "Unit test (`#[test]`) itu seperti **daftar cek cepat sebelum mengumpulkan tugas**: tiap kali kamu ubah kode, jalankan `cargo test` untuk memastikan fungsi lama tidak ikut rusak.",
+        "when": [
+            "Memastikan fungsi bisnis tetap benar saat melakukan refactor memakai `assert_eq!` dan `#[test]`.",
+            "Membaca file konfigurasi/teks (`fs::read_to_string`) atau menyimpan output ke file (`fs::write`)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Macro pengujian & fungsi `std::fs` yang paling sering dipakai:",
+        "head": [
+            "Macro / Fungsi",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`assert!(kondisi)`",
+                "Gagal test jika `kondisi` bernilai `false`"
+            ],
+            [
+                "`assert_eq!(kiri, kanan)`",
+                "Gagal test jika `kiri != kanan` (menampilkan nilai keduanya)"
+            ],
+            [
+                "`#[cfg(test)] mod tests { #[test] ... }`",
+                "Blok unit test yang hanya dikompilasi saat `cargo test`"
+            ],
+            [
+                "`std::fs::write(path, isi)`",
+                "Menulis teks/byte ke file (mengembalikan `io::Result<()>`)"
+            ],
+            [
+                "`std::fs::read_to_string(path)`",
+                "Membaca seluruh isi file teks menjadi `io::Result<String>`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Assertion & Pola Unit Test",
+            "caption": "Memverifikasi kebenaran fungsi dengan `assert_eq!` dan `assert!`.",
+            "language": "rust",
+            "code": [
+                "fn luas_segitiga(alas: f64, tinggi: f64) -> f64 {",
+                "    0.5 * alas * tinggi",
+                "}",
+                "",
+                "fn main() {",
+                "    assert_eq!(luas_segitiga(10.0, 4.0), 20.0);",
+                "    assert!(luas_segitiga(6.0, 2.0) > 0.0);",
+                "    println!(\"Semua pengecekan lulus!\");",
+                "}",
+                "",
+                "#[cfg(test)]",
+                "mod tests {",
+                "    use super::*;",
+                "    #[test]",
+                "    fn uji_luas() {",
+                "        assert_eq!(luas_segitiga(10.0, 4.0), 20.0);",
+                "    }",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Menulis & Membaca File (std::fs)",
+            "caption": "Menulis lalu membaca ulang file teks sementara secara aman dengan `Result`.",
+            "language": "rust",
+            "code": [
+                "use std::fs;",
+                "",
+                "fn main() -> std::io::Result<()> {",
+                "    let path = \"catatan_coy.txt\";",
+                "    fs::write(path, \"Halo dari Rust std::fs!\")?;",
+                "    let isi = fs::read_to_string(path)?;",
+                "    println!(\"Isi file: {isi}\");",
+                "    let _ = fs::remove_file(path);",
+                "    Ok(())",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa `use super::*;` di dalam `mod tests`",
+            "wrong": {
+                "code": [
+                    "fn tambah(a: i32, b: i32) -> i32 { a + b }",
+                    "#[cfg(test)] mod tests {",
+                    "    #[test] fn t() { assert_eq!(tambah(1, 2), 3); }",
+                    "}"
+                ],
+                "note": "Compile error: *cannot find function `tambah` in this scope*."
+            },
+            "right": {
+                "code": [
+                    "#[cfg(test)] mod tests {",
+                    "    use super::*;",
+                    "    #[test] fn t() { assert_eq!(tambah(1, 2), 3); }",
+                    "}"
+                ],
+                "note": "Impor item dari modul induk memakai `use super::*;`."
+            },
+            "why": "`mod tests` adalah child module terpisah, sehingga perlu `super::*` untuk mengakses fungsi induk (termasuk yang privat)."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat fungsi `is_genap(n: i32) -> bool`, lalu uji di `main` dengan `assert!(is_genap(4))` dan `assert!(!is_genap(7))`, kemudian cetak `\"Test OK\"`.",
+        "hint": "Kembalikan `n % 2 == 0` dari `is_genap`.",
+        "language": "rust",
+        "starter": [
+            "fn is_genap(n: i32) -> bool {",
+            "    ",
+            "}",
+            "",
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn is_genap(n: i32) -> bool {",
+            "    n % 2 == 0",
+            "}",
+            "",
+            "fn main() {",
+            "    assert!(is_genap(4));",
+            "    assert!(!is_genap(7));",
+            "    println!(\"Test OK\");",
+            "}"
+        ],
+        "explanation": "Jika salah satu `assert!` gagal, program akan panic dengan informasi baris yang salah."
+    },
+    "tips": [
+        "Kamu bisa menjalankan satu test spesifik saja dengan `cargo test nama_test`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Atribut untuk menandai sebuah fungsi sebagai unit test di Rust adalah ...",
+            "options": [
+                "#[unit]",
+                "#[test]",
+                "#[spec]",
+                "#[check]"
+            ],
+            "answerKey": "#[test]"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Macro untuk memastikan dua nilai sama persis saat pengujian adalah ...",
+            "options": [
+                "equal!",
+                "assert_eq!",
+                "check_same!",
+                "expect!"
+            ],
+            "answerKey": "assert_eq!"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi standar untuk membaca seluruh isi file teks menjadi <code>String</code> adalah ...",
+            "options": [
+                "fs::open_text",
+                "fs::read_to_string",
+                "io::load_file",
+                "file::get"
+            ],
+            "answerKey": "fs::read_to_string"
+        }
+    ]
+}

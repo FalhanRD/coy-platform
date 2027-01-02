@@ -3,7 +3,7 @@
     "course": "programming",
     "lang": "rust",
     "title": "Materi Rust",
-    "description": "Bahasa pemrograman sistem modern dari nol: pengantar & Cargo, variabel, input/output, operator, dan percabangan if/else.",
+    "description": "Bahasa pemrograman sistem modern dari nol sampai mahir: sintaks dasar, operator, tuple & array, ownership, borrowing, struct, enum, Option/Result, error handling, koleksi, modules, generics, lifetimes, closures, testing & file I/O, hingga concurrency.",
     "modules": [
         {
             "slug": "intro",
@@ -38,12 +38,156 @@
             "order": 4
         },
         {
+            "slug": "string",
+            "title": "String & Teks",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "09-string.json",
+            "order": 5
+        },
+        {
             "slug": "if",
             "title": "Percabangan: if & else",
             "level": "Dasar",
             "group": "Dasar",
             "file": "05-if.json",
-            "order": 5
+            "order": 6
+        },
+        {
+            "slug": "loop",
+            "title": "Perulangan (loop, while, for)",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "06-loop.json",
+            "order": 7
+        },
+        {
+            "slug": "compound",
+            "title": "Tuple & Array",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "08-compound.json",
+            "order": 8
+        },
+        {
+            "slug": "fn",
+            "title": "Fungsi & Return",
+            "level": "Dasar",
+            "group": "Dasar",
+            "file": "07-fn.json",
+            "order": 9
+        },
+        {
+            "slug": "ownership",
+            "title": "Ownership & Move",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "10-ownership.json",
+            "order": 10
+        },
+        {
+            "slug": "borrow",
+            "title": "Borrowing & References",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "11-borrow.json",
+            "order": 11
+        },
+        {
+            "slug": "slice",
+            "title": "Slices",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "12-slice.json",
+            "order": 12
+        },
+        {
+            "slug": "struct",
+            "title": "Struct & Method",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "13-struct.json",
+            "order": 13
+        },
+        {
+            "slug": "enum",
+            "title": "Enum & Pattern Matching",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "14-enum.json",
+            "order": 14
+        },
+        {
+            "slug": "option",
+            "title": "Option & Result",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "15-option.json",
+            "order": 15
+        },
+        {
+            "slug": "error",
+            "title": "Error Handling & Operator ?",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "16-error.json",
+            "order": 16
+        },
+        {
+            "slug": "vec",
+            "title": "Koleksi: Vec & HashMap",
+            "level": "Menengah",
+            "group": "Menengah",
+            "file": "17-vec.json",
+            "order": 17
+        },
+        {
+            "slug": "module",
+            "title": "Modules, Crates & Cargo",
+            "level": "Lanjut",
+            "group": "Lanjut",
+            "file": "18-module.json",
+            "order": 18
+        },
+        {
+            "slug": "generic",
+            "title": "Generics & Traits",
+            "level": "Lanjut",
+            "group": "Lanjut",
+            "file": "19-generic.json",
+            "order": 19
+        },
+        {
+            "slug": "lifetime",
+            "title": "Lifetimes",
+            "level": "Lanjut",
+            "group": "Lanjut",
+            "file": "20-lifetime.json",
+            "order": 20
+        },
+        {
+            "slug": "closure",
+            "title": "Closures & Iterators",
+            "level": "Lanjut",
+            "group": "Lanjut",
+            "file": "21-closure.json",
+            "order": 21
+        },
+        {
+            "slug": "testing",
+            "title": "Testing & File I/O",
+            "level": "Lanjut",
+            "group": "Lanjut",
+            "file": "22-testing.json",
+            "order": 22
+        },
+        {
+            "slug": "smartptr",
+            "title": "Smart Pointers & Concurrency",
+            "level": "Lanjut",
+            "group": "Lanjut",
+            "file": "23-smartptr.json",
+            "order": 23
         }
     ]
 }

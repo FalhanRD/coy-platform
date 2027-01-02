@@ -1,0 +1,164 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "option",
+    "order": 15,
+    "title": "Option & Result",
+    "level": "Menengah",
+    "concept": {
+        "summary": "<p>Rust <b>tidak memiliki <code>null</code></b>. Sebagai gantinya, pustaka standar menyediakan dua enum bawaan: <b><code>Option&lt;T&gt;</code></b> (<code>Some(T)</code> / <code>None</code>) untuk nilai yang mungkin kosong, dan <b><code>Result&lt;T, E&gt;</code></b> (<code>Ok(T)</code> / <code>Err(E)</code>) untuk operasi yang bisa gagal.</p>",
+        "analogy": "`Option` mirip **laci yang mungkin ada isinya (`Some`) atau kosong (`None`)**. Rust memaksa kita mengecek dulu apakah lacinya kosong sebelum mengambil isinya, supaya tidak ada error `null`.",
+        "when": [
+            "Mengembalikan hasil pencarian yang mungkin tidak ditemukan (`Option<T>`).",
+            "Mengembalikan hasil perhitungan/parsing yang mungkin gagal disertai pesan error (`Result<T, E>`)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Varian dan method praktis pada `Option` & `Result`:",
+        "head": [
+            "Method / Varian",
+            "Fungsi"
+        ],
+        "rows": [
+            [
+                "`Some(v)` / `None`",
+                "Varian `Option<T>`: ada nilai vs tidak ada"
+            ],
+            [
+                "`Ok(v)` / `Err(e)`",
+                "Varian `Result<T, E>`: berhasil vs gagal"
+            ],
+            [
+                "`.unwrap_or(default)`",
+                "Ambil isi nilai, atau pakai nilai cadangan jika `None`/`Err`"
+            ],
+            [
+                "`.map(|v| ...)`",
+                "Ubah nilai di dalam `Some`/`Ok` tanpa membongkarnya secara manual"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Option<T> & Result<T, E>",
+            "caption": "Menangani pembagian aman dan pencarian elemen tanpa `null`.",
+            "language": "rust",
+            "code": [
+                "fn bagi(a: f64, b: f64) -> Result<f64, String> {",
+                "    if b == 0.0 {",
+                "        Err(String::from(\"Tidak bisa membagi dengan nol\"))",
+                "    } else {",
+                "        Ok(a / b)",
+                "    }",
+                "}",
+                "",
+                "fn main() {",
+                "    let arr = [10, 20, 30];",
+                "    println!(\"Indeks 5: {}\", arr.get(5).unwrap_or(&0));",
+                "    match bagi(10.0, 2.0) {",
+                "        Ok(h) => println!(\"Hasil: {h}\"),",
+                "        Err(e) => println!(\"Error: {e}\"),",
+                "    }",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Kombinator .map & if let Some",
+            "caption": "Mengolah `Option` secara ringkas tanpa `match` panjang.",
+            "language": "rust",
+            "code": [
+                "fn cari_genap(nums: &[i32]) -> Option<i32> {",
+                "    for &n in nums {",
+                "        if n % 2 == 0 { return Some(n); }",
+                "    }",
+                "    None",
+                "}",
+                "",
+                "fn main() {",
+                "    let data = [3, 7, 12, 9];",
+                "    let ganda = cari_genap(&data).map(|x| x * 2);",
+                "    if let Some(v) = ganda {",
+                "        println!(\"Genap pertama x2 = {v}\");",
+                "    }",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai `.unwrap()` sembarangan pada data yang bisa `None`/`Err`",
+            "wrong": {
+                "code": [
+                    "let n: i32 = \"abc\".parse().unwrap();"
+                ],
+                "note": "Program langsung crash (`panic`) saat runtime!"
+            },
+            "right": {
+                "code": [
+                    "let n: i32 = \"abc\".parse().unwrap_or(0);"
+                ],
+                "note": "Gunakan `match`, `if let`, atau `.unwrap_or(...)`."
+            },
+            "why": "`.unwrap()` cocok untuk prototipe/tes, tetapi di aplikasi nyata bisa menghentikan program tiba-tiba."
+        }
+    ],
+    "challenge": {
+        "prompt": "Gunakan `.get(10)` pada `let v = [1, 2, 3];` dengan `.unwrap_or(&-1)` lalu cetak hasilnya (`-1`).",
+        "hint": "Tulis `println!(\"{}\", v.get(10).unwrap_or(&-1));`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    let v = [1, 2, 3];",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn main() {",
+            "    let v = [1, 2, 3];",
+            "    println!(\"{}\", v.get(10).unwrap_or(&-1));",
+            "}"
+        ],
+        "explanation": "`v.get(10)` mengembalikan `None`, sehingga `.unwrap_or(&-1)` memberi nilai cadangan `-1`."
+    },
+    "tips": [
+        "Karena `Option` dan `Result` adalah enum biasa, semua pola `match` dan `if let` berlaku penuh di sini."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Dua varian dari enum <code>Option&lt;T&gt;</code> adalah ...",
+            "options": [
+                "Ok dan Err",
+                "Some dan None",
+                "True dan False",
+                "Null dan Value"
+            ],
+            "answerKey": "Some dan None"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method aman untuk memberi nilai cadangan saat <code>Option</code> bernilai <code>None</code> adalah ...",
+            "options": [
+                ".unwrap()",
+                ".unwrap_or(val)",
+                ".panic()",
+                ".null()"
+            ],
+            "answerKey": ".unwrap_or(val)"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Apakah Rust memiliki nilai <code>null</code> seperti Java?",
+            "options": [
+                "Ya",
+                "Tidak, digantikan Option<T>",
+                "Hanya untuk String",
+                "Hanya di mode unsafe"
+            ],
+            "answerKey": "Tidak, digantikan Option<T>"
+        }
+    ]
+}

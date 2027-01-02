@@ -1,0 +1,168 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "rust",
+    "slug": "generic",
+    "order": 19,
+    "title": "Generics & Traits",
+    "level": "Lanjut",
+    "concept": {
+        "summary": "<p><b>Generics (<code>&lt;T&gt;</code>)</b> memungkinkan satu fungsi atau struct bekerja untuk banyak tipe data tanpa duplikasi kode. <b>Traits</b> (mirip <i>interface</i> di Java) mendefinisikan perilaku bersama yang bisa diimplementasikan oleh berbagai tipe, lalu dijadikan syarat (<i>trait bound</i>) pada generics.</p>",
+        "analogy": "Generics seperti **wadah serbaguna** yang bisa diisi angka maupun huruf tanpa perlu bikin fungsi kembar. Trait adalah **syarat kemampuan** (misal \"harus bisa dibandingkan\") supaya wadah itu tahu apa yang boleh dilakukan pada isinya.",
+        "when": [
+            "Menulis fungsi utilitas umum seperti mencari nilai terbesar (`T: PartialOrd`) tanpa menulis versi `i32` dan `f64` terpisah.",
+            "Membuat kontrak perilaku seragam untuk beberapa struct berbeda."
+        ]
+    },
+    "anatomy": {
+        "intro": "Sintaks Trait dan Trait Bound:",
+        "head": [
+            "Sintaks",
+            "Arti"
+        ],
+        "rows": [
+            [
+                "`trait Ringkas { fn ringkasan(&self) -> String; }`",
+                "Mendefinisikan kontrak method"
+            ],
+            [
+                "`impl Ringkas for Artikel { ... }`",
+                "Mengimplementasikan trait untuk sebuah struct"
+            ],
+            [
+                "`fn terbesar<T: PartialOrd + Copy>(s: &[T]) -> T`",
+                "Generic `T` dengan syarat trait bound"
+            ],
+            [
+                "`fn tampil(x: &impl Ringkas)`",
+                "Sintaks ringkas untuk parameter bertipe trait apa saja"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Fungsi Generic dengan Trait Bound",
+            "caption": "Satu fungsi `terbesar` bekerja untuk `&[i32]` maupun `&[char]`.",
+            "language": "rust",
+            "code": [
+                "fn terbesar<T: PartialOrd + Copy>(list: &[T]) -> T {",
+                "    let mut max = list[0];",
+                "    for &item in list {",
+                "        if item > max { max = item; }",
+                "    }",
+                "    max",
+                "}",
+                "",
+                "fn main() {",
+                "    println!(\"Max angka: {}\", terbesar(&[3, 9, 2, 7]));",
+                "    println!(\"Max huruf: {}\", terbesar(&['a', 'z', 'm']));",
+                "}"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Membuat Trait & Implementasi",
+            "caption": "Trait `Ringkas` diterapkan pada dua struct berbeda.",
+            "language": "rust",
+            "code": [
+                "trait Ringkas {",
+                "    fn ringkasan(&self) -> String;",
+                "}",
+                "",
+                "struct Buku { judul: String }",
+                "struct Video { durasi: u32 }",
+                "",
+                "impl Ringkas for Buku {",
+                "    fn ringkasan(&self) -> String { format!(\"Buku: {}\", self.judul) }",
+                "}",
+                "impl Ringkas for Video {",
+                "    fn ringkasan(&self) -> String { format!(\"Video {} menit\", self.durasi) }",
+                "}",
+                "",
+                "fn cetak(item: &impl Ringkas) { println!(\"{}\", item.ringkasan()); }",
+                "",
+                "fn main() {",
+                "    cetak(&Buku { judul: String::from(\"Rust 101\") });",
+                "    cetak(&Video { durasi: 15 });",
+                "}"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Membandingkan generic `T` tanpa trait bound `PartialOrd`",
+            "wrong": {
+                "code": [
+                    "fn lebih_besar<T>(a: T, b: T) -> bool { a > b }"
+                ],
+                "note": "Compile error: *binary operation `>` cannot be applied to type `T`*."
+            },
+            "right": {
+                "code": [
+                    "fn lebih_besar<T: PartialOrd>(a: T, b: T) -> bool { a > b }"
+                ],
+                "note": "Tambahkan trait bound `PartialOrd`."
+            },
+            "why": "Compiler harus yakin semua tipe `T` yang masuk memang mendukung operator perbandingan `>`."
+        }
+    ],
+    "challenge": {
+        "prompt": "Buat fungsi generic `pertama<T: Copy>(arr: &[T]) -> T` yang mengembalikan `arr[0]`, lalu cetak `pertama(&[100, 200])`.",
+        "hint": "Isi body fungsi cukup `arr[0]`.",
+        "language": "rust",
+        "starter": [
+            "fn main() {",
+            "    ",
+            "}"
+        ],
+        "solution": [
+            "fn pertama<T: Copy>(arr: &[T]) -> T {",
+            "    arr[0]",
+            "}",
+            "",
+            "fn main() {",
+            "    println!(\"{}\", pertama(&[100, 200]));",
+            "}"
+        ],
+        "explanation": "Bound `Copy` memungkinkan `arr[0]` dikembalikan sebagai nilai tanpa memindahkan ownership dari slice."
+    },
+    "tips": [
+        "Rust melakukan *monomorphization* saat compile, sehingga generics di Rust **zero-cost** (kecepatannya sama dengan menulis fungsi khusus per tipe)."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Konsep Rust yang paling mirip dengan <code>interface</code> di Java adalah ...",
+            "options": [
+                "struct",
+                "trait",
+                "macro",
+                "mod"
+            ],
+            "answerKey": "trait"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Trait yang dibutuhkan agar tipe generic <code>T</code> bisa dibandingkan dengan <code>&gt;</code> adalah ...",
+            "options": [
+                "Debug",
+                "Clone",
+                "PartialOrd",
+                "Default"
+            ],
+            "answerKey": "PartialOrd"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Apakah penggunaan generics di Rust memperlambat kecepatan runtime?",
+            "options": [
+                "Ya, signifikan",
+                "Tidak, dioptimalkan saat compile (monomorphization)",
+                "Ya, khusus struct",
+                "Hanya pada loop"
+            ],
+            "answerKey": "Tidak, dioptimalkan saat compile (monomorphization)"
+        }
+    ]
+}
