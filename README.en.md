@@ -182,4 +182,4 @@ coy-platform/
 Pull requests and bug reports are welcome via the `staging` branch before merging into `main`.  
 For security vulnerabilities, please read [SECURITY.en.md](SECURITY.en.md) and **do not** open a public issue.
 
-Released under the [MIT License](LICENSE) · Built by [@FalhanRD](https://github.com/FalhanRD).
+Released under the [MIT License](LICENSE).

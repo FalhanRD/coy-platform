@@ -182,4 +182,4 @@ coy-platform/
 Pull request dan laporan bug selalu terbuka lewat branch `staging` sebelum masuk ke `main`.  
 Untuk laporan celah keamanan, baca dulu [SECURITY.md](SECURITY.md) dan **jangan** buka issue publik.
 
-Dirilis di bawah lisensi [MIT](LICENSE) · Dibuat oleh [@FalhanRD](https://github.com/FalhanRD).
+Dirilis di bawah lisensi [MIT](LICENSE).
