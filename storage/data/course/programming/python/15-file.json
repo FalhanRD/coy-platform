@@ -1,0 +1,150 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "file",
+    "order": 15,
+    "level": "Menengah",
+    "title": "Modul & File I/O",
+    "concept": {
+        "summary": "<p>Python datang dengan pustaka standar yang sangat kaya (<i>batteries included</i>) seperti <code>math</code>, <code>json</code>, dan <code>datetime</code> yang dipakai lewat <code>import</code>. Untuk membaca dan menulis file secara aman, selalu gunakan <b><code>with open(...) as f:</code></b> agar file otomatis tertutup meski terjadi error.</p>",
+        "analogy": "Memakai `with open(...)` memastikan **file otomatis ditutup** begitu selesai dibaca atau ditulis, sama seperti menutup buku setelah selesai membaca tanpa takut lupa.",
+        "when": [
+            "Memakai modul bawaan (`import math`, `import json`) untuk menghemat kode.",
+            "Menyimpan atau membaca teks dan data JSON dari file."
+        ]
+    },
+    "anatomy": {
+        "intro": "Pola `import` dan mode `open()`:",
+        "head": [
+            "Sintaks",
+            "Peran"
+        ],
+        "rows": [
+            [
+                "`import math` / `from math import sqrt`",
+                "Mengimpor modul standar atau fungsi tertentu"
+            ],
+            [
+                "`with open(path, \"w\", encoding=\"utf-8\") as f:`",
+                "Menulis file (timpa jika sudah ada)"
+            ],
+            [
+                "`with open(path, \"r\", encoding=\"utf-8\") as f:`",
+                "Membaca file (`f.read()` atau loop `for baris in f:`)"
+            ],
+            [
+                "`json.dumps(obj)` / `json.loads(teks)`",
+                "Mengonversi dict/list ke JSON dan sebaliknya"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Modul Standar (math & json)",
+            "caption": "Memakai `math.sqrt` dan serialisasi `dict` ke JSON.",
+            "language": "python",
+            "code": [
+                "import math, json",
+                "",
+                "data = {\"bahasa\": \"Python\", \"akar16\": math.sqrt(16)}",
+                "teks_json = json.dumps(data)",
+                "print(\"JSON:\", teks_json)",
+                "kembali = json.loads(teks_json)",
+                "print(\"Bahasa:\", kembali[\"bahasa\"])"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Tulis & Baca File dengan with open",
+            "caption": "File otomatis tertutup setelah keluar dari blok `with`.",
+            "language": "python",
+            "code": [
+                "import os",
+                "",
+                "path = \"catatan_py.txt\"",
+                "with open(path, \"w\", encoding=\"utf-8\") as f:",
+                "    f.write(\"Halo dari Python File I/O!\")",
+                "",
+                "with open(path, \"r\", encoding=\"utf-8\") as f:",
+                "    print(\"Isi file:\", f.read())",
+                "",
+                "os.remove(path)"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Membuka file tanpa `with` dan lupa `.close()`",
+            "wrong": {
+                "code": [
+                    "f = open(\"data.txt\", \"w\")",
+                    "f.write(\"halo\")",
+                    "# lupa f.close() -> data bisa belum tersimpan!"
+                ],
+                "note": "Buffer bisa belum di-flush dan file handle bocor."
+            },
+            "right": {
+                "code": [
+                    "with open(\"data.txt\", \"w\", encoding=\"utf-8\") as f:",
+                    "    f.write(\"halo\")"
+                ],
+                "note": "Context manager `with` menjamin `.close()` otomatis dipanggil."
+            },
+            "why": "Context manager menjaga resource tetap aman bahkan bila terjadi exception di tengah penulisan."
+        }
+    ],
+    "challenge": {
+        "prompt": "Impor `math`, hitung akar kuadrat dari `81` memakai `math.sqrt(81)` lalu cetak hasilnya (`9.0`).",
+        "hint": "Tulis `import math` lalu `print(math.sqrt(81))`.",
+        "language": "python",
+        "starter": [
+            "# impor math lalu cetak akar 81",
+            ""
+        ],
+        "solution": [
+            "import math",
+            "print(math.sqrt(81))"
+        ],
+        "explanation": "`math.sqrt()` mengembalikan akar kuadrat dalam tipe `float`."
+    },
+    "tips": [
+        "Gunakan modul `pathlib.Path` untuk manipulasi path file lintas OS (Windows/Linux/macOS) yang lebih modern daripada string path manual."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Mengapa <code>with open(...) as f:</code> lebih disarankan daripada <code>open()</code> biasa?",
+            "options": [
+                "Lebih pendek saja",
+                "File otomatis tertutup saat keluar blok",
+                "Hanya with yang bisa baca file",
+                "Bisa membuka file yang tidak ada"
+            ],
+            "answerKey": "File otomatis tertutup saat keluar blok"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Mode <code>open()</code> untuk menambahkan teks di akhir file tanpa menghapus isi lama adalah ...",
+            "options": [
+                "\"r\"",
+                "\"w\"",
+                "\"a\"",
+                "\"x\""
+            ],
+            "answerKey": "\"a\""
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi untuk mengubah <code>dict</code> Python menjadi string JSON adalah ...",
+            "options": [
+                "json.loads()",
+                "json.dumps()",
+                "json.parse()",
+                "json.str()"
+            ],
+            "answerKey": "json.dumps()"
+        }
+    ]
+}

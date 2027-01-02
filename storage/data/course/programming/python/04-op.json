@@ -1,0 +1,148 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "op",
+    "order": 4,
+    "level": "Dasar",
+    "title": "Operator & Ekspresi",
+    "concept": {
+        "summary": "<p>Python punya operator aritmatika yang cukup praktis — pembagian biasa selalu menghasilkan desimal, sedangkan pembagian bulat dan pangkat punya simbol sendiri:</p><div class=\"op-chips\"><span class=\"op-chip\"><code>/</code> Bagi desimal</span><span class=\"op-chip\"><code>//</code> Bagi bulat</span><span class=\"op-chip\"><code>%</code> Sisa bagi</span><span class=\"op-chip\"><code>**</code> Pangkat</span><span class=\"op-chip\"><code>and</code> <code>or</code> <code>not</code> Logika</span></div>",
+        "analogy": "Operator di Python sama seperti **tombol kalkulator**, dengan tambahan praktis: `/` selalu menghasilkan desimal, `//` membuang koma, dan `**` langsung untuk pangkat.",
+        "when": [
+            "Menghitung pangkat (`2 ** 10`) tanpa memanggil `Math.pow`.",
+            "Menulis syarat logika yang mudah dibaca seperti `10 <= x <= 20` (chained comparison)."
+        ]
+    },
+    "anatomy": {
+        "intro": "Operator utama Python:",
+        "head": [
+            "Kelompok",
+            "Operator",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Aritmatika",
+                "`+  -  *  /  //  %  **`",
+                "`10 / 3 -> 3.33`, `10 // 3 -> 3`, `2 ** 3 -> 8`"
+            ],
+            [
+                "Assignment",
+                "`+=  -=  *=  //=`",
+                "`skor += 5`"
+            ],
+            [
+                "Perbandingan",
+                "`==  !=  <  >  <=  >=`",
+                "`0 <= nilai <= 100`"
+            ],
+            [
+                "Logika",
+                "`and  or  not`",
+                "`nilai >= 75 and hadir >= 80`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Aritmatika: / vs // vs **",
+            "caption": "Perbedaan pembagian float, pembagian bulat, modulo, dan pangkat.",
+            "language": "python",
+            "code": [
+                "a, b = 10, 3",
+                "print(\"Bagi float:\", round(a / b, 2))",
+                "print(\"Bagi bulat:\", a // b)",
+                "print(\"Sisa bagi:\", a % b)",
+                "print(\"Pangkat:\", a ** b)"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Logika & Chained Comparison",
+            "caption": "Python mengizinkan perbandingan berantai `75 <= nilai <= 100`.",
+            "language": "python",
+            "code": [
+                "nilai = 85",
+                "hadir = 90",
+                "lulus = (75 <= nilai <= 100) and hadir >= 80",
+                "print(\"Lulus:\", lulus, \"| Remedial:\", not lulus)"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai `&&`, `||`, atau `++` dari Java/C++",
+            "wrong": {
+                "code": [
+                    "if a > 0 && b > 0:",
+                    "    x++"
+                ],
+                "note": "SyntaxError di Python."
+            },
+            "right": {
+                "code": [
+                    "if a > 0 and b > 0:",
+                    "    x += 1"
+                ],
+                "note": "Gunakan `and`/`or`/`not` dan `+= 1`."
+            },
+            "why": "Python memilih kata kunci bahasa Inggris agar kode terbaca seperti kalimat."
+        }
+    ],
+    "challenge": {
+        "prompt": "Diketahui `total = 25` dan `orang = 4`. Cetak hasil pembagian desimal (`6.25`) dengan 2 angka di belakang koma.",
+        "hint": "Gunakan `print(f\"{total / orang:.2f}\")`.",
+        "language": "python",
+        "starter": [
+            "total = 25",
+            "orang = 4",
+            ""
+        ],
+        "solution": [
+            "total = 25",
+            "orang = 4",
+            "print(f\"{total / orang:.2f}\")"
+        ],
+        "explanation": "Operator `/` di Python otomatis menghasilkan float `6.25`."
+    },
+    "tips": [
+        "Gunakan `divmod(17, 5)` untuk mendapatkan hasil bagi dan sisa sekaligus `(3, 2)`."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>10 // 4</code> di Python adalah ...",
+            "options": [
+                "2.5",
+                "2",
+                "3",
+                "Error"
+            ],
+            "answerKey": "2"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Operator pangkat di Python adalah ...",
+            "options": [
+                "^",
+                "**",
+                "pow",
+                "^^"
+            ],
+            "answerKey": "**"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Operator logika DAN di Python adalah ...",
+            "options": [
+                "&&",
+                "AND",
+                "and",
+                "&"
+            ],
+            "answerKey": "and"
+        }
+    ]
+}

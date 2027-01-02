@@ -1,0 +1,142 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "str",
+    "order": 5,
+    "level": "Dasar",
+    "title": "String & Teks",
+    "concept": {
+        "summary": "<p>String (<code>str</code>) di Python bersifat <b>immutable</b> dan mendukung <b>indexing</b> (termasuk indeks negatif <code>-1</code> dari belakang) serta <b>slicing</b> (<code>s[awal:akhir]</code>). Tersedia puluhan method praktis seperti <code>.upper()</code>, <code>.strip()</code>, <code>.replace()</code>, dan <code>.split()</code>.</p>",
+        "analogy": "String di Python seperti **deretan huruf bernomor** yang bisa dihitung dari depan (`0, 1, 2`) maupun dari belakang (`-1` untuk huruf terakhir), dan bisa dipotong cepat dengan slicing.",
+        "when": [
+            "Membersihkan input teks, memecah kalimat menjadi daftar kata (`.split()`), atau membalik teks (`s[::-1]`).",
+            "Mengecek substring secara ekspresif dengan `\"Rust\" in kalimat`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Operasi string yang paling sering digunakan:",
+        "head": [
+            "Operasi",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Indexing & Slicing",
+                "`s[0]`, `s[-1]` (terakhir), `s[0:4]`, `s[::-1]` (balik)"
+            ],
+            [
+                "Panjang & cek",
+                "`len(s)`, `\"py\" in s.lower()`"
+            ],
+            [
+                "Ubah & pecah",
+                "`s.strip()`, `s.upper()`, `s.replace(\"a\", \"o\")`, `s.split()`"
+            ],
+            [
+                "Gabung",
+                "`\"-\".join([\"a\", \"b\", \"c\"])`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "Indexing, Slicing & Method",
+            "caption": "Mengakses karakter dari depan/belakang dan mengolah teks.",
+            "language": "python",
+            "code": [
+                "s = \"Belajar Python\"",
+                "print(\"Depan:\", s[:7], \"| Akhir:\", s[-6:])",
+                "print(\"Huruf terakhir:\", s[-1])",
+                "print(\"Kapital:\", s.upper())",
+                "print(\"Panjang:\", len(s))"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "split(), join() & Cek Substring",
+            "caption": "Memecah kalimat menjadi list kata lalu menggabungkannya lagi.",
+            "language": "python",
+            "code": [
+                "kalimat = \"  COY Platform Belajar  \"",
+                "kata = kalimat.strip().split()",
+                "print(\"Kata:\", kata)",
+                "print(\"Slug:\", \"-\".join(kata).lower())",
+                "print(\"Ada COY?\", \"COY\" in kalimat)"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Mencoba mengubah karakter string langsung (`s[0] = \"X\"`)",
+            "wrong": {
+                "code": [
+                    "s = \"halo\"",
+                    "s[0] = \"H\""
+                ],
+                "note": "TypeError: *`str` object does not support item assignment*."
+            },
+            "right": {
+                "code": [
+                    "s = \"halo\"",
+                    "s = \"H\" + s[1:]"
+                ],
+                "note": "Buat string baru memakai slicing atau `.replace()`."
+            },
+            "why": "String di Python bersifat immutable (tidak dapat diubah di tempat)."
+        }
+    ],
+    "challenge": {
+        "prompt": "Ubah `s = \"coy platform\"` menjadi huruf kapital semua (`\"COY PLATFORM\"`) lalu cetak.",
+        "hint": "Gunakan `print(s.upper())`.",
+        "language": "python",
+        "starter": [
+            "s = \"coy platform\"",
+            ""
+        ],
+        "solution": [
+            "s = \"coy platform\"",
+            "print(s.upper())"
+        ],
+        "explanation": "Method `.upper()` mengembalikan salinan string baru dalam huruf besar semua."
+    },
+    "tips": [
+        "Gunakan triple-quote `\"\"\"...\"\"\"` untuk menulis string multi-baris secara rapi."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>\"Python\"[-1]</code> adalah ...",
+            "options": [
+                "\"P\"",
+                "\"n\"",
+                "\"o\"",
+                "Error"
+            ],
+            "answerKey": "\"n\""
+        },
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>\"Halo Dunia\"[:4]</code> adalah ...",
+            "options": [
+                "\"Hal\"",
+                "\"Halo\"",
+                "\"Halo \"",
+                "\"Dunia\""
+            ],
+            "answerKey": "\"Halo\""
+        },
+        {
+            "type": "mcq",
+            "prompt": "Method untuk memecah kalimat berdasarkan spasi menjadi list kata adalah ...",
+            "options": [
+                ".cut()",
+                ".split()",
+                ".slice()",
+                ".explode()"
+            ],
+            "answerKey": ".split()"
+        }
+    ]
+}

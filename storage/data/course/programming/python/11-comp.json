@@ -1,0 +1,135 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "comp",
+    "order": 11,
+    "level": "Menengah",
+    "title": "List Comprehension & Lambda",
+    "concept": {
+        "summary": "<p><b>List Comprehension</b> adalah cara khas Python yang ringkas untuk membentuk list baru dengan pola <code>[ekspresi for item in iterabel if syarat]</code>. <b>Lambda</b> adalah fungsi anonim satu baris (<code>lambda x: x * 2</code>) yang sering dipakai sebagai key pengurutan (sepadan dengan <i>closure</i> di Rust).</p>",
+        "analogy": "List comprehension itu cara singkat menulis **loop `for` + `if` + `.append()` dalam satu baris** yang tetap mudah dibaca.",
+        "when": [
+            "Memetakan dan menyaring data list secara ekspresif dan cepat.",
+            "Mengurutkan list tuple/dict berdasarkan field tertentu memakai `sorted(..., key=lambda x: x[1])`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Sintaks comprehension dan lambda:",
+        "head": [
+            "Fitur",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "List comprehension",
+                "`[x * 2 for x in nums if x % 2 == 0]`"
+            ],
+            [
+                "Dict comprehension",
+                "`{x: x**2 for x in range(1, 5)}`"
+            ],
+            [
+                "Lambda + `sorted()`",
+                "`sorted(mhs, key=lambda x: x[\"nilai\"], reverse=True)`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "List & Dict Comprehension",
+            "caption": "Menyaring bilangan genap lalu mengalikannya dengan 10 dalam satu baris.",
+            "language": "python",
+            "code": [
+                "nums = [1, 2, 3, 4, 5, 6]",
+                "hasil = [x * 10 for x in nums if x % 2 == 0]",
+                "kuadrat = {x: x * x for x in range(1, 5)}",
+                "print(\"Hasil:\", hasil)",
+                "print(\"Kuadrat:\", kuadrat)"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Lambda sebagai Key Sorting",
+            "caption": "Mengurutkan daftar siswa berdasarkan skor tertinggi.",
+            "language": "python",
+            "code": [
+                "siswa = [(\"Ani\", 88), (\"Budi\", 95), (\"Citra\", 82)]",
+                "urut = sorted(siswa, key=lambda s: s[1], reverse=True)",
+                "print(\"Peringkat:\", urut)"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Membuat comprehension terlalu bersarang dan sulit dibaca",
+            "wrong": {
+                "code": [
+                    "[f(x) for row in grid for col in row for x in col if cond1(x) if cond2(x)]"
+                ],
+                "note": "Sulit di-debug oleh pembaca lain."
+            },
+            "right": {
+                "code": [
+                    "# Jika lebih dari 2 level, pakai loop for biasa agar jelas"
+                ],
+                "note": "Utamakan keterbacaan — comprehension ideal untuk 1–2 operasi sederhana."
+            },
+            "why": "Kelebihan Python adalah keterbacaan (*Readability counts*)."
+        }
+    ],
+    "challenge": {
+        "prompt": "Dari `nums = [1, 2, 3, 4, 5]`, buat list `ganjil_kuadrat` berisi kuadrat dari angka ganjil saja (`[1, 9, 25]`) memakai list comprehension lalu cetak.",
+        "hint": "Gunakan `[x * x for x in nums if x % 2 != 0]`.",
+        "language": "python",
+        "starter": [
+            "nums = [1, 2, 3, 4, 5]",
+            ""
+        ],
+        "solution": [
+            "nums = [1, 2, 3, 4, 5]",
+            "ganjil_kuadrat = [x * x for x in nums if x % 2 != 0]",
+            "print(ganjil_kuadrat)"
+        ],
+        "explanation": "Syarat `if x % 2 != 0` menyaring `1, 3, 5` lalu `x * x` mengkuadratkannya."
+    },
+    "tips": [
+        "Gunakan generator expression `(x*x for x in range(100000))` dengan tanda kurung biasa `()` jika hanya butuh `sum(...)` agar hemat RAM."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Hasil dari <code>[x * 2 for x in [1, 2, 3]]</code> adalah ...",
+            "options": [
+                "[1, 2, 3]",
+                "[2, 4, 6]",
+                "[1, 4, 9]",
+                "(2, 4, 6)"
+            ],
+            "answerKey": "[2, 4, 6]"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Fungsi anonim satu baris di Python dibuat dengan kata kunci ...",
+            "options": [
+                "fn",
+                "arrow",
+                "lambda",
+                "anon"
+            ],
+            "answerKey": "lambda"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Parameter <code>sorted()</code> untuk menentukan kriteria pengurutan kustom adalah ...",
+            "options": [
+                "by=",
+                "key=",
+                "order=",
+                "sort="
+            ],
+            "answerKey": "key="
+        }
+    ]
+}

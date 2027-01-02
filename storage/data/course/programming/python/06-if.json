@@ -1,0 +1,146 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "if",
+    "order": 6,
+    "level": "Dasar",
+    "title": "Percabangan: if, elif & else",
+    "concept": {
+        "summary": "<p>Percabangan di Python memakai <b><code>if</code></b>, <b><code>elif</code></b> (singkatan dari <i>else if</i>), dan <b><code>else</code></b> yang diakhiri titik dua (<code>:</code>). Untuk cabang ringkas satu baris, Python menyediakan <i>conditional expression</i>: <code>a if kondisi else b</code>.</p>",
+        "analogy": "Percabangan `if / elif / else` seperti **memeriksa syarat dari atas ke bawah**: begitu ada satu syarat yang cocok, bagian itu dijalankan dan sisanya dilewati.",
+        "when": [
+            "Menentukan grade nilai, diskon, atau validasi syarat bertingkat.",
+            "Memakai `match / case` (Python 3.10+) untuk pencocokan pola mirip `switch`/`match`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Struktur percabangan Python:",
+        "head": [
+            "Bentuk",
+            "Contoh"
+        ],
+        "rows": [
+            [
+                "Standar",
+                "`if x > 0: ... elif x < 0: ... else: ...`"
+            ],
+            [
+                "Ternary / 1 baris",
+                "`status = \"Lulus\" if nilai >= 75 else \"Remedial\"`"
+            ],
+            [
+                "Truthy / Falsy",
+                "`0`, `\"\"`, `[]`, `None` dianggap `False` dalam kondisi `if`"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "if / elif / else",
+            "caption": "Menentukan grade nilai dari atas ke bawah.",
+            "language": "python",
+            "code": [
+                "nilai = 84",
+                "if nilai >= 90:",
+                "    print(\"Grade A\")",
+                "elif nilai >= 80:",
+                "    print(\"Grade B\")",
+                "elif nilai >= 70:",
+                "    print(\"Grade C\")",
+                "else:",
+                "    print(\"Perlu mengulang\")"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "Conditional Expression (1 Baris)",
+            "caption": "Menentukan nilai variabel secara ringkas seperti `if` expression di Rust.",
+            "language": "python",
+            "code": [
+                "skor = 78",
+                "status = \"Lulus\" if skor >= 75 else \"Remedial\"",
+                "bonus = 10 if skor >= 90 else 0",
+                "print(f\"Status: {status}, Bonus: {bonus}\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Lupa tanda titik dua `:` atau menulis `else if`",
+            "wrong": {
+                "code": [
+                    "if x > 5",
+                    "    print(\"besar\")",
+                    "else if x == 5:",
+                    "    print(\"pas\")"
+                ],
+                "note": "SyntaxError: wajib ada `:` dan pakai `elif`."
+            },
+            "right": {
+                "code": [
+                    "if x > 5:",
+                    "    print(\"besar\")",
+                    "elif x == 5:",
+                    "    print(\"pas\")"
+                ],
+                "note": "Selalu akhiri header cabang dengan `:` dan gunakan `elif`."
+            },
+            "why": "Titik dua `:` menandai dimulainya blok berindentasi di Python."
+        }
+    ],
+    "challenge": {
+        "prompt": "Dengan `n = 15`, isi variabel `jenis` dengan `\"Genap\"` jika `n % 2 == 0` atau `\"Ganjil\"`, lalu cetak.",
+        "hint": "Gunakan `jenis = \"Genap\" if n % 2 == 0 else \"Ganjil\"`.",
+        "language": "python",
+        "starter": [
+            "n = 15",
+            ""
+        ],
+        "solution": [
+            "n = 15",
+            "jenis = \"Genap\" if n % 2 == 0 else \"Ganjil\"",
+            "print(jenis)"
+        ],
+        "explanation": "Conditional expression memilih `\"Genap\"` atau `\"Ganjil\"` berdasarkan sisa bagi 2."
+    },
+    "tips": [
+        "Untuk mengecek apakah variabel adalah `None`, selalu tulis `if x is None:` (bukan `== None`)."
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci pengganti <code>else if</code> di Python adalah ...",
+            "options": [
+                "elseif",
+                "elif",
+                "elsif",
+                "else_if"
+            ],
+            "answerKey": "elif"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Nilai yang dianggap falsy (bernilai False di <code>if</code>) di Python adalah ...",
+            "options": [
+                "\"0\"",
+                "[0]",
+                "0",
+                "1"
+            ],
+            "answerKey": "0"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Cara mengecek <code>x</code> bernilai <code>None</code> yang direkomendasikan adalah ...",
+            "options": [
+                "x == None",
+                "x is None",
+                "x === None",
+                "none(x)"
+            ],
+            "answerKey": "x is None"
+        }
+    ]
+}

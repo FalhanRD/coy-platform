@@ -1,0 +1,166 @@
+{
+    "schema": 2,
+    "course": "programming",
+    "lang": "python",
+    "slug": "error",
+    "order": 14,
+    "level": "Menengah",
+    "title": "Error Handling (try / except)",
+    "concept": {
+        "summary": "<p>Saat terjadi kesalahan runtime (seperti membagi dengan nol atau gagal mengubah teks menjadi angka), Python melempar <b>Exception</b>. Tangkap secara aman dengan blok <b><code>try / except / else / finally</code></b>, dan lempar error sendiri memakai <code>raise</code>.</p>",
+        "analogy": "`try / except` seperti **rencana cadangan**: jalankan kode utama di `try`, dan kalau muncul error (misal input bukan angka), tangani dengan rapi di `except` supaya program tidak langsung berhenti.",
+        "when": [
+            "Menangani input tidak valid (`ValueError`), pembagian nol (`ZeroDivisionError`), atau file tidak ditemukan (`FileNotFoundError`).",
+            "Memastikan resource tetap ditutup di blok `finally`."
+        ]
+    },
+    "anatomy": {
+        "intro": "Blok penanganan error di Python:",
+        "head": [
+            "Blok",
+            "Kapan Dijalankan"
+        ],
+        "rows": [
+            [
+                "`try:`",
+                "Kode berisiko error"
+            ],
+            [
+                "`except ValueError as e:`",
+                "Hanya jika terjadi `ValueError`"
+            ],
+            [
+                "`else:`",
+                "Hanya jika blok `try` sukses tanpa error"
+            ],
+            [
+                "`finally:`",
+                "Selalu dijalankan (sukses maupun error)"
+            ],
+            [
+                "`raise ValueError(\"...\")`",
+                "Melempar exception secara manual"
+            ]
+        ]
+    },
+    "examples": [
+        {
+            "id": "ex1",
+            "title": "try / except Spesifik",
+            "caption": "Menangkap `ValueError` dan `ZeroDivisionError` secara terpisah.",
+            "language": "python",
+            "code": [
+                "def bagi_teks(a, b):",
+                "    try:",
+                "        return int(a) / int(b)",
+                "    except ValueError:",
+                "        return \"Input bukan angka!\"",
+                "    except ZeroDivisionError:",
+                "        return \"Tidak bisa bagi nol!\"",
+                "",
+                "print(bagi_teks(\"10\", \"2\"))",
+                "print(bagi_teks(\"10\", \"0\"))",
+                "print(bagi_teks(\"abc\", \"2\"))"
+            ]
+        },
+        {
+            "id": "ex2",
+            "title": "raise & finally",
+            "caption": "Validasi manual dengan `raise` dan pembersihan di `finally`.",
+            "language": "python",
+            "code": [
+                "def cek_umur(u):",
+                "    if u < 0:",
+                "        raise ValueError(\"Umur tidak boleh negatif\")",
+                "    return f\"Umur valid: {u}\"",
+                "",
+                "try:",
+                "    print(cek_umur(-5))",
+                "except ValueError as e:",
+                "    print(\"Tertangkap:\", e)",
+                "finally:",
+                "    print(\"Pengecekan selesai.\")"
+            ]
+        }
+    ],
+    "pitfalls": [
+        {
+            "title": "Memakai `except:` kosong (bare except)",
+            "wrong": {
+                "code": [
+                    "try:",
+                    "    hasil = proses()",
+                    "except:",
+                    "    pass"
+                ],
+                "note": "Menyembunyikan semua bug termasuk kesalahan ketik nama variabel!"
+            },
+            "right": {
+                "code": [
+                    "try:",
+                    "    hasil = proses()",
+                    "except (ValueError, KeyError) as e:",
+                    "    print(\"Error:\", e)"
+                ],
+                "note": "Tangkap hanya jenis exception spesifik yang memang diharapkan."
+            },
+            "why": "Bare `except:` menutupi bug tak terduga dan membuat debugging sangat sulit."
+        }
+    ],
+    "challenge": {
+        "prompt": "Tangkap `ZeroDivisionError` saat menghitung `10 / 0` memakai `try / except`, lalu cetak `\"Tidak bisa bagi nol\"`.",
+        "hint": "Taruh `10 / 0` di dalam `try:` dan `print(\"Tidak bisa bagi nol\")` di `except ZeroDivisionError:`.",
+        "language": "python",
+        "starter": [
+            "try:",
+            "    ",
+            "except ZeroDivisionError:",
+            "    "
+        ],
+        "solution": [
+            "try:",
+            "    x = 10 / 0",
+            "except ZeroDivisionError:",
+            "    print(\"Tidak bisa bagi nol\")"
+        ],
+        "explanation": "`ZeroDivisionError` ditangkap sehingga program tetap berakhir normal."
+    },
+    "tips": [
+        "Bandingkan: Java/Python memakai `try/catch/except`, sedangkan Rust memakai nilai `Result<T, E>` tanpa exception!"
+    ],
+    "quiz": [
+        {
+            "type": "mcq",
+            "prompt": "Blok yang <b>selalu</b> dijalankan baik terjadi error maupun tidak adalah ...",
+            "options": [
+                "else",
+                "finally",
+                "always",
+                "after"
+            ],
+            "answerKey": "finally"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Kata kunci untuk melempar exception secara manual di Python adalah ...",
+            "options": [
+                "throw",
+                "raise",
+                "panic",
+                "emit"
+            ],
+            "answerKey": "raise"
+        },
+        {
+            "type": "mcq",
+            "prompt": "Exception yang muncul dari <code>int(\"abc\")</code> adalah ...",
+            "options": [
+                "TypeError",
+                "ValueError",
+                "IndexError",
+                "KeyError"
+            ],
+            "answerKey": "ValueError"
+        }
+    ]
+}
